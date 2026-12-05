@@ -244,6 +244,21 @@ textarea:focus-visible {
   color: #1A120E;
 }
 
+.druk-translate-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #F7EBC8;
+  background: rgba(201, 154, 43, 0.24);
+  border: 1px solid rgba(242, 217, 139, 0.4);
+  border-radius: 9999px;
+  padding: 0.2rem 0.55rem;
+  white-space: nowrap;
+}
+
+.druk-translate-pill[hidden] {
+  display: none;
+}
+
 .druk-topbar-btn {
   display: inline-flex;
   align-items: center;

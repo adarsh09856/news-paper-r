@@ -451,6 +451,7 @@ class DrukNewsroomController extends Controller
     {
         $toggles = [
             'enable_breaking_ticker',
+            'enable_auto_translate',
             'enable_visual_stories',
             'enable_glance_strip',
             'enable_reader_polls',

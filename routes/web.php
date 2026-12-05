@@ -62,6 +62,7 @@ Route::get('/home-two',[HomeController::class,'maanIndex'])->name('home-two');
 Route::get('/subscribe/ajax',[HomeController::class,'subscribeAjax'])->name('subscribe');
 Route::post('/subscribe/ajax',[HomeController::class,'subscribeAjax'])->name('subscribe.post');
 Route::post('/locale/switch',[NewsroomController::class,'setLocale'])->name('locale.switch');
+Route::post('/locale/translate',[NewsroomController::class,'translateBatch'])->name('locale.translate');
 Route::post('/news-tip',[NewsroomController::class,'submitNewsTip'])->name('news.tip.store');
 Route::post('/poll/vote',[NewsroomController::class,'votePoll'])->name('poll.vote');
 Route::get('/archive/search',[NewsroomController::class,'searchArchive'])->name('archive.search');

@@ -93,6 +93,7 @@ class BhutanNewsroomSeeder extends Seeder
             'bottom_sponsor_2_title' => ['Taste the highlands.', 'sponsor'],
             'bottom_sponsor_2_desc' => ['A bright placement for Bhutanese organic food, weave craft and responsible travel.', 'sponsor'],
             'enable_breaking_ticker' => ['1', 'features'],
+            'enable_auto_translate' => ['1', 'features'],
             'enable_visual_stories' => ['1', 'features'],
             'enable_glance_strip' => ['1', 'features'],
             'enable_reader_polls' => ['1', 'features'],

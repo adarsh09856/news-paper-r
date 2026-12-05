@@ -304,4 +304,87 @@ function recordNewsroomAudit(string $action, ?string $targetType = null, $target
     }
 }
 
+function drukAutoTranslate(string $text, string $target = 'dz'): string
+{
+    $safeTarget = $target === 'dz' ? 'dz' : 'en';
+    if (! preg_match('/^(\s*)(.*?)(\s*)$/us', $text, $ws)) {
+        return $text;
+    }
+    $lead = $ws[1];
+    $core = trim($ws[2]);
+    $trail = $ws[3];
+
+    if ($core === '' || preg_match('/^[\d\s\.,\-\+\:%•◆►▶‹›←→↑↓\|\(\)\/]+$/u', $core)) {
+        return $text;
+    }
+    if (filter_var($core, FILTER_VALIDATE_EMAIL) || str_starts_with($core, 'http://') || str_starts_with($core, 'https://')) {
+        return $text;
+    }
+
+    $hasTibetan = (bool) preg_match('/[\x{0F00}-\x{0FFF}]/u', $core);
+    $hasLatin = (bool) preg_match('/[A-Za-z]{2,}/', $core);
+    if ($safeTarget === 'dz' && ! $hasLatin) {
+        return $text;
+    }
+    if ($safeTarget === 'en' && ! $hasTibetan) {
+        return $text;
+    }
+
+    $pair = $safeTarget === 'dz' ? 'en|dz' : 'dz|en';
+
+    // Split text safely into <=380 char chunks on sentence boundaries to stay inside API bounds
+    $segments = preg_split('/(?<=[\.\!\?\;\:\n\x{0F0D}\x{0F0E}])\s+/u', $core) ?: [$core];
+    $chunks = [];
+    $buf = '';
+    foreach ($segments as $seg) {
+        if (mb_strlen($buf . ' ' . $seg) > 380 && $buf !== '') {
+            $chunks[] = trim($buf);
+            $buf = $seg;
+        } else {
+            $buf = trim($buf . ' ' . $seg);
+        }
+    }
+    if ($buf !== '') {
+        $chunks[] = $buf;
+    }
+
+    $out = [];
+    foreach ($chunks as $chunk) {
+        if (mb_strlen($chunk) > 420) {
+            $chunk = mb_substr($chunk, 0, 420);
+        }
+        $cacheKey = 'druk_tr_v1_' . str_replace('|', '_', $pair) . '_' . md5($chunk);
+        $cached = \Illuminate\Support\Facades\Cache::get($cacheKey);
+        if (is_string($cached) && $cached !== '') {
+            $out[] = $cached;
+            continue;
+        }
+
+        try {
+            $res = \Illuminate\Support\Facades\Http::timeout(6)
+                ->get('https://api.mymemory.translated.net/get', [
+                    'q' => $chunk,
+                    'langpair' => $pair,
+                    'de' => 'newsroom@drukgikhabar.bt',
+                ]);
+
+            if ($res->successful()) {
+                $json = $res->json();
+                $translated = trim((string) ($json['responseData']['translatedText'] ?? ''));
+                $status = (int) ($json['responseStatus'] ?? 0);
+                if ($status === 200 && $translated !== '' && ! str_contains(strtoupper($translated), 'MYMEMORY WARNING')) {
+                    \Illuminate\Support\Facades\Cache::put($cacheKey, $translated, now()->addDays(30));
+                    $out[] = $translated;
+                    continue;
+                }
+            }
+        } catch (Throwable) {
+            // Fall back cleanly to original text chunk if translation service is momentarily unreachable
+        }
+        $out[] = $chunk;
+    }
+
+    return $lead . implode(' ', $out) . $trail;
+}
+
 

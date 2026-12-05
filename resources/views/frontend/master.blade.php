@@ -64,6 +64,8 @@
     <script>
         window.DRUK_CONFIG = {
             localeUrl: @json(route('locale.switch')),
+            translateUrl: @json(route('locale.translate')),
+            autoTranslate: @json(newsroomFeature('enable_auto_translate', true)),
             pollVoteUrl: @json(route('poll.vote')),
             archiveUrl: @json(route('archive.search')),
             subscribeUrl: @json(route('subscribe.post'))

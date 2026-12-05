@@ -71,9 +71,20 @@ class NewsController extends Controller
             $news_image_urls = ['public/uploads/images/bhutan/hero-dzong.webp'];
         }
 
+        $dzTitle = trim((string) $request->input('dzongkha_title', ''));
+        $dzSummary = trim((string) $request->input('dzongkha_summary', ''));
+        if (newsroomFeature('enable_auto_translate', true)) {
+            if ($dzTitle === '' && trim((string) $request->title) !== '') {
+                $dzTitle = drukAutoTranslate((string) $request->title, 'dz');
+            }
+            if ($dzSummary === '' && trim((string) $request->summary) !== '') {
+                $dzSummary = drukAutoTranslate((string) $request->summary, 'dz');
+            }
+        }
+
         $data['title']            = $request->title;
-        $data['dzongkha_title']   = $request->input('dzongkha_title');
-        $data['dzongkha_summary'] = $request->input('dzongkha_summary');
+        $data['dzongkha_title']   = $dzTitle ?: null;
+        $data['dzongkha_summary'] = $dzSummary ?: null;
         $data['location']         = $request->input('location') ?: 'Thimphu';
         $data['summary']          = trim($request->summary);
         $data['description']      = trim($request->description);
@@ -167,9 +178,20 @@ class NewsController extends Controller
      }else{
          $news_image_urls = $news->image ;
      }
+        $dzTitle = trim((string) $request->input('dzongkha_title', $news->dzongkha_title ?? ''));
+        $dzSummary = trim((string) $request->input('dzongkha_summary', $news->dzongkha_summary ?? ''));
+        if (newsroomFeature('enable_auto_translate', true)) {
+            if ($dzTitle === '' && trim((string) $request->title) !== '') {
+                $dzTitle = drukAutoTranslate((string) $request->title, 'dz');
+            }
+            if ($dzSummary === '' && trim((string) $request->summary) !== '') {
+                $dzSummary = drukAutoTranslate((string) $request->summary, 'dz');
+            }
+        }
+
         $data['title']              = $request->title;
-        $data['dzongkha_title']     = $request->input('dzongkha_title', $news->dzongkha_title);
-        $data['dzongkha_summary']   = $request->input('dzongkha_summary', $news->dzongkha_summary);
+        $data['dzongkha_title']     = $dzTitle ?: null;
+        $data['dzongkha_summary']   = $dzSummary ?: null;
         $data['location']           = $request->input('location', $news->location ?? 'Thimphu');
         $data['summary']            = trim($request->summary);
         $data['description']        = trim($request->description);

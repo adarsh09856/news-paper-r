@@ -10,9 +10,201 @@
     return meta ? meta.getAttribute('content') : '';
   };
 
-  /* 1. Complete Full-Page Language Switcher (Dzongkha <-> English) */
+  /* 1. Complete Full-Page Language Switcher & Smart Automatic DOM Translator */
+  var trackedNodes = [];
+  var nodeOriginalText = new WeakMap();
+  var trackedSet = new WeakSet();
+  var trMemCache = Object.create(null);
+  var activeLang = 'en';
+  var langGen = 0;
+  var trAbort = null;
+  var trStatusEl = document.getElementById('druk-translate-status');
+
+  try {
+    var cachedRaw = localStorage.getItem('druk_tr_cache_v1');
+    if (cachedRaw) {
+      var parsed = JSON.parse(cachedRaw);
+      if (parsed && typeof parsed === 'object') trMemCache = parsed;
+    }
+  } catch (_) {}
+
+  function persistTrCache() {
+    try {
+      var keys = Object.keys(trMemCache);
+      if (keys.length > 260) {
+        keys.slice(0, keys.length - 260).forEach(function (k) { delete trMemCache[k]; });
+      }
+      localStorage.setItem('druk_tr_cache_v1', JSON.stringify(trMemCache));
+    } catch (_) {}
+  }
+
+  function setTranslateStatus(msg) {
+    if (!trStatusEl) return;
+    if (!msg) {
+      trStatusEl.textContent = '';
+      trStatusEl.setAttribute('hidden', '');
+    } else {
+      trStatusEl.textContent = msg;
+      trStatusEl.removeAttribute('hidden');
+    }
+  }
+
+  function shouldSkipTranslateElement(el) {
+    if (!el || el.nodeType !== 1) return true;
+    var tag = el.tagName;
+    if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'SVG' || tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'OPTION' || tag === 'CODE' || tag === 'PRE') {
+      return true;
+    }
+    if (el.closest('[data-en][data-dz], .font-dz, [data-no-translate], [translate="no"], [aria-hidden="true"], .druk-lang-btn, #druk-translate-status, .druk-rate-row strong, .druk-avatar-monogram, .druk-cal-tile, .druk-masthead-en, .druk-masthead-est')) {
+      return true;
+    }
+    return false;
+  }
+
+  function collectAutoTranslatableNodes() {
+    var roots = document.querySelectorAll('nav.druk-breadcrumb, main.druk-container');
+    var nodes = [];
+    roots.forEach(function (root) {
+      var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (node) {
+          var parent = node.parentElement;
+          if (!parent || shouldSkipTranslateElement(parent)) return NodeFilter.FILTER_REJECT;
+          var val = node.nodeValue || '';
+          var core = val.trim();
+          if (core.length < 3) return NodeFilter.FILTER_SKIP;
+          if (!/[A-Za-z]{2,}/.test(core)) return NodeFilter.FILTER_SKIP;
+          if (/^(WhatsApp|Facebook|X \/ Twitter|READ|RSS|LIVE|PDF|TODAY|ARCHIVE|Druk Gi Khabar|Bhutan)$/i.test(core)) return NodeFilter.FILTER_SKIP;
+          if (/^[\d\s.,+\-:%•◆►▶‹›←→↑↓|()/°]+$/u.test(core) || core.indexOf('@') !== -1 || /^https?:\/\//i.test(core)) {
+            return NodeFilter.FILTER_SKIP;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      var cur;
+      while ((cur = walker.nextNode())) {
+        if (!trackedSet.has(cur)) {
+          trackedSet.add(cur);
+          nodeOriginalText.set(cur, cur.nodeValue);
+          trackedNodes.push(cur);
+        }
+        nodes.push(cur);
+      }
+    });
+    return nodes;
+  }
+
+  function applyDzNodeValue(node, translatedCore) {
+    var orig = nodeOriginalText.get(node);
+    if (typeof orig !== 'string' || !translatedCore) return;
+    var match = orig.match(/^(\s*)(.*?)(\s*)$/);
+    var lead = match ? match[1] : '';
+    var trail = match ? match[3] : '';
+    node.nodeValue = lead + translatedCore.trim() + trail;
+    if (node.parentElement) node.parentElement.classList.add('font-dz');
+  }
+
+  function restoreEnglishNodes() {
+    trackedNodes.forEach(function (node) {
+      var orig = nodeOriginalText.get(node);
+      if (typeof orig === 'string') {
+        node.nodeValue = orig;
+      }
+      if (node.parentElement) node.parentElement.classList.remove('font-dz');
+    });
+  }
+
+  function runAutoTranslateToDz(myGen) {
+    if (!cfg.autoTranslate || !cfg.translateUrl) return;
+    var nodes = collectAutoTranslatableNodes();
+    if (!nodes.length) return;
+
+    var uncachedMap = Object.create(null);
+    var uncachedList = [];
+
+    nodes.forEach(function (node) {
+      var origCore = (nodeOriginalText.get(node) || '').trim();
+      var cacheKey = 'dz:' + origCore;
+      if (typeof trMemCache[cacheKey] === 'string' && trMemCache[cacheKey]) {
+        applyDzNodeValue(node, trMemCache[cacheKey]);
+      } else {
+        if (!uncachedMap[origCore]) {
+          uncachedMap[origCore] = [];
+          uncachedList.push(origCore);
+        }
+        uncachedMap[origCore].push(node);
+      }
+    });
+
+    if (!uncachedList.length) {
+      setTranslateStatus('');
+      return;
+    }
+
+    if (trAbort) { try { trAbort.abort(); } catch (_) {} }
+    trAbort = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    setTranslateStatus('Translating to Dzongkha…');
+
+    var batches = [];
+    for (var i = 0; i < uncachedList.length; i += 20) {
+      batches.push(uncachedList.slice(i, i + 20));
+    }
+
+    var cursor = 0;
+    var workers = Math.min(2, batches.length);
+
+    function nextWorker() {
+      if (myGen !== langGen || activeLang !== 'dz' || cursor >= batches.length) {
+        return Promise.resolve();
+      }
+      var batch = batches[cursor++];
+      return fetch(cfg.translateUrl, {
+        method: 'POST',
+        signal: trAbort ? trAbort.signal : undefined,
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': csrfToken(),
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ target: 'dz', texts: batch })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (myGen !== langGen || activeLang !== 'dz') return;
+          if (data && Array.isArray(data.translations)) {
+            batch.forEach(function (srcText, idx) {
+              var tr = data.translations[idx];
+              if (typeof tr === 'string' && tr.trim() && tr.trim() !== srcText) {
+                trMemCache['dz:' + srcText] = tr.trim();
+                (uncachedMap[srcText] || []).forEach(function (n) {
+                  applyDzNodeValue(n, tr.trim());
+                });
+              }
+            });
+            persistTrCache();
+          }
+        })
+        .catch(function () {})
+        .then(nextWorker);
+    }
+
+    var chain = [];
+    for (var w = 0; w < workers; w++) chain.push(nextWorker());
+    Promise.all(chain).then(function () {
+      if (myGen !== langGen || activeLang !== 'dz') return;
+      setTranslateStatus('✓ Dzongkha Active');
+      setTimeout(function () {
+        if (myGen === langGen) setTranslateStatus('');
+      }, 2200);
+    });
+  }
+
   function applyLang(lang) {
     var safeLang = lang === 'dz' ? 'dz' : 'en';
+    activeLang = safeLang;
+    langGen++;
+    var myGen = langGen;
+    if (trAbort) { try { trAbort.abort(); } catch (_) {} trAbort = null; }
+
     document.documentElement.setAttribute('data-druk-lang', safeLang);
     document.documentElement.setAttribute('lang', safeLang === 'dz' ? 'dz' : 'en');
 
@@ -36,6 +228,13 @@
         safeLang === 'dz' ? el.getAttribute('data-dz-placeholder') : el.getAttribute('data-en-placeholder')
       );
     });
+
+    if (safeLang === 'dz') {
+      runAutoTranslateToDz(myGen);
+    } else {
+      restoreEnglishNodes();
+      setTranslateStatus('');
+    }
   }
 
   // Hydrate active locale cleanly on load

@@ -27,6 +27,7 @@
                     English
                 </button>
             </div>
+            <span id="druk-translate-status" class="druk-translate-pill" role="status" aria-live="polite" hidden></span>
 
             <button type="button"
                     id="druk-search-toggle"

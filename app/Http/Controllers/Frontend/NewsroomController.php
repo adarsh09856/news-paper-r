@@ -28,6 +28,34 @@ class NewsroomController extends Controller
         return redirect()->back();
     }
 
+    public function translateBatch(Request $request)
+    {
+        if (! newsroomFeature('enable_auto_translate', true)) {
+            return response()->json([
+                'ok' => false,
+                'translations' => $request->input('texts', []),
+            ]);
+        }
+
+        $validated = $request->validate([
+            'target' => 'required|in:dz,en',
+            'texts' => 'required|array|min:1|max:30',
+            'texts.*' => 'nullable|string|max:2000',
+        ]);
+
+        $target = $validated['target'];
+        $results = [];
+        foreach ($validated['texts'] as $item) {
+            $results[] = drukAutoTranslate((string) $item, $target);
+        }
+
+        return response()->json([
+            'ok' => true,
+            'target' => $target,
+            'translations' => $results,
+        ]);
+    }
+
     public function submitNewsTip(Request $request)
     {
         if (! newsroomFeature('enable_news_tips', true)) {
