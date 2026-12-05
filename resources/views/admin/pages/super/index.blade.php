@@ -218,11 +218,11 @@
                             <tbody>
                                 @forelse($auditLogs as $log)
                                     <tr>
-                                        <td><strong>{{ $log->actor_name }}</strong></td>
-                                        <td>{{ $log->actor_role }}</td>
+                                        <td><strong>{{ $log->user_name ?: 'System' }}</strong></td>
+                                        <td>{{ $log->role_name ?: 'System' }}</td>
                                         <td><span class="badge badge-dark">{{ $log->action }}</span></td>
                                         <td class="small text-muted">{{ $log->target_type }}#{{ $log->target_id }}</td>
-                                        <td class="small">{{ $log->description }}</td>
+                                        <td class="small">{{ $log->details }}</td>
                                         <td class="small text-muted">{{ optional($log->created_at)->format('d M H:i') }}</td>
                                     </tr>
                                 @empty

@@ -473,13 +473,13 @@ class BhutanNewsroomSeeder extends Seeder
 
         if (\App\Models\NewsroomAuditLog::count() === 0) {
             \App\Models\NewsroomAuditLog::create([
-                'actor_id' => 1,
-                'actor_name' => 'Super Admin',
-                'actor_role' => 'Super Admin',
+                'user_id' => 1,
+                'user_name' => 'Super Admin',
+                'role_name' => 'Super Admin',
                 'action' => 'newsroom.initialized',
                 'target_type' => 'System',
                 'target_id' => 'druk-gi-khabar',
-                'description' => 'Druk Gi Khabar bilingual Bhutan newsroom & role governance initialized.',
+                'details' => 'Druk Gi Khabar bilingual Bhutan newsroom & role governance initialized.',
                 'ip_address' => '127.0.0.1',
             ]);
         }

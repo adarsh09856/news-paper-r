@@ -259,9 +259,9 @@
                                         <tbody>
                                             @forelse($auditLogs as $log)
                                                 <tr>
-                                                    <td><strong>{{ $log->actor_name }}</strong><br><small class="text-muted">{{ $log->actor_role }}</small></td>
+                                                    <td><strong>{{ $log->user_name ?: 'System' }}</strong><br><small class="text-muted">{{ $log->role_name ?: 'System' }}</small></td>
                                                     <td><span class="badge badge-dark">{{ $log->action }}</span></td>
-                                                    <td class="small">{{ \Illuminate\Support\Str::limit($log->description, 60) }}</td>
+                                                    <td class="small">{{ \Illuminate\Support\Str::limit($log->details, 60) }}</td>
                                                     <td class="small text-muted">{{ optional($log->created_at)->diffForHumans() }}</td>
                                                 </tr>
                                             @empty
