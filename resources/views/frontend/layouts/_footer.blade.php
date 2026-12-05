@@ -18,24 +18,61 @@
                data-dz="འབྲུག་རྒྱལ་ཡོངས་ཀྱི་ཐིམ་ཕུག་དང་རྫོང་ཁག་ཉི་ཤུའི་གནས་ཚུལ་དྲང་པོ་དང་གསལ་པོར་བཤད་པའི་སྐད་གཉིས་ཚགས་པར།">
                 {{ optional($footerCompany)->message ?: 'A bilingual Bhutanese newspaper reporting with care, culture and clarity — from Thimphu to every dzongkhag.' }}
             </p>
-            <div style="display:flex;gap:0.5rem;margin-top:1rem;">
-                @foreach(socials() as $soc)
-                    <a href="{{ $soc->url ?: '#' }}" target="_blank" rel="noopener noreferrer" class="druk-social-circle" aria-label="Social channel">
-                        <span style="font-size:0.78rem;font-weight:700;">◆</span>
+            @php
+                $iconSvgs = [
+                    'facebook' => '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>',
+                    'twitter'  => '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+                    'instagram'=> '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>',
+                    'linkedin' => '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002zM7 8.48H3V21h4V8.48zm6.32 0H9.34V21h3.94v-6.57c0-3.66 4.77-4 4.77 0V21H22v-7.93c0-6.17-7.06-5.94-8.72-2.91l.04-1.68z"/></svg>',
+                    'youtube'  => '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>',
+                    'default'  => '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+                ];
+                $labelsMap = [
+                    'facebook' => 'Facebook',
+                    'twitter' => 'X (Twitter)',
+                    'instagram' => 'Instagram',
+                    'linkedin' => 'LinkedIn',
+                    'youtube' => 'YouTube',
+                    'default' => 'Social channel',
+                ];
+                $rawSocials = socials();
+                $socialItems = $rawSocials->isNotEmpty()
+                    ? $rawSocials
+                    : collect([
+                        (object) ['url' => route('contactus'), 'icon_code' => 'facebook'],
+                        (object) ['url' => route('contactus'), 'icon_code' => 'twitter'],
+                        (object) ['url' => route('contactus'), 'icon_code' => 'instagram'],
+                        (object) ['url' => route('contactus'), 'icon_code' => 'youtube'],
+                    ]);
+            @endphp
+            <div style="display:flex;gap:0.5rem;margin-top:1rem;flex-wrap:wrap;">
+                @foreach($socialItems as $soc)
+                    @php
+                        $socKey = strtolower(trim(($soc->icon_code ?? '') . ' ' . ($soc->url ?? '')));
+                        $brand = match (true) {
+                            str_contains($socKey, 'facebook') => 'facebook',
+                            str_contains($socKey, 'twitter') || str_contains($socKey, 'x.com') => 'twitter',
+                            str_contains($socKey, 'instagram') => 'instagram',
+                            str_contains($socKey, 'linkedin') => 'linkedin',
+                            str_contains($socKey, 'youtube') => 'youtube',
+                            default => 'default',
+                        };
+                    @endphp
+                    <a href="{{ $soc->url ?: '#' }}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="druk-social-circle"
+                       aria-label="{{ $labelsMap[$brand] }}"
+                       title="{{ $labelsMap[$brand] }}">
+                        {!! $iconSvgs[$brand] !!}
                     </a>
                 @endforeach
-                @if(socials()->isEmpty())
-                    <a href="{{ route('contactus') }}" class="druk-social-circle" aria-label="Facebook">FB</a>
-                    <a href="{{ route('contactus') }}" class="druk-social-circle" aria-label="YouTube">YT</a>
-                    <a href="{{ route('contactus') }}" class="druk-social-circle" aria-label="Instagram">IG</a>
-                    <a href="{{ route('contactus') }}" class="druk-social-circle" aria-label="X">X</a>
-                @endif
             </div>
         </div>
 
         <div>
             <h4 style="font-weight:700;color:#FFFFFF;font-size:0.9rem;margin:0;" data-en="Newspaper Desks" data-dz="གསར་འགྱུར་སྡེ་ཚན།">Newspaper Desks</h4>
-            <ul style="list-style:none;padding:0;margin:0.85rem 0 0;font-size:0.86rem;color:rgba(255,255,255,0.74);display:grid;gap:0.45rem;grid-template-columns:1fr 1fr;">
+            <ul style="list-style:none;padding:0;margin:0.85rem 0 0;font-size:0.86rem;color:rgba(255,255,255,0.74);display:grid;gap:0.5rem 1rem;grid-template-columns:1fr 1fr;">
                 @foreach($footerCategories as $fCat)
                     @php $fSlug = strtolower($fCat->slug); @endphp
                     @if(Route::has($fSlug))

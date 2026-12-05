@@ -1635,7 +1635,11 @@ textarea:focus-visible {
 }
 
 @media (min-width: 768px) {
-  .druk-footer-grid { grid-template-columns: 4fr 2fr 3fr 3fr; }
+  .druk-footer-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (min-width: 1024px) {
+  .druk-footer-grid { grid-template-columns: 3.6fr 2.6fr 2.8fr 3fr; }
 }
 
 .druk-social-circle {
