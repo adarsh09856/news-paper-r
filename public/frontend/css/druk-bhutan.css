@@ -34,6 +34,7 @@
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
 }
 
 body.druk-body {
@@ -414,7 +415,8 @@ textarea:focus-visible {
 
 .druk-nav-links {
   display: none;
-  flex: 1;
+  flex: 1 1 0%;
+  min-width: 0;
   align-items: center;
   overflow-x: auto;
   scrollbar-width: none;
@@ -425,10 +427,11 @@ textarea:focus-visible {
 }
 
 .druk-nav-link {
-  padding: 0.9rem 0.65rem;
-  font-size: 0.79rem;
+  padding: 0.9rem 0.62rem;
+  font-size: 0.78rem;
   font-weight: 600;
   white-space: nowrap;
+  flex-shrink: 0;
   color: rgba(255, 255, 255, 0.94);
   transition: background-color 0.18s;
   border-bottom: 3px solid transparent;
@@ -452,8 +455,16 @@ textarea:focus-visible {
   .druk-nav-links { display: flex; }
 }
 
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .druk-nav-link {
+    padding: 0.9rem 0.45rem;
+    font-size: 0.74rem;
+  }
+}
+
 .druk-nav-right {
   margin-left: auto;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -1626,6 +1637,7 @@ textarea:focus-visible {
 .druk-footer {
   background: var(--footer-bg);
   color: var(--footer-ink);
+  overflow-x: clip;
 }
 
 .druk-footer-grid {
@@ -1634,12 +1646,17 @@ textarea:focus-visible {
   padding-block: 2.5rem;
 }
 
+.druk-footer-grid > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 @media (min-width: 768px) {
-  .druk-footer-grid { grid-template-columns: 1fr 1fr; }
+  .druk-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (min-width: 1024px) {
-  .druk-footer-grid { grid-template-columns: 3.6fr 2.6fr 2.8fr 3fr; }
+  .druk-footer-grid { grid-template-columns: minmax(0, 3.6fr) minmax(0, 2.6fr) minmax(0, 2.8fr) minmax(0, 3fr); }
 }
 
 .druk-social-circle {
@@ -1732,8 +1749,12 @@ dialog.druk-dialog::backdrop {
   padding-block: 2rem 3rem;
 }
 
+.druk-article-layout > * {
+  min-width: 0;
+}
+
 @media (min-width: 1024px) {
-  .druk-article-layout { grid-template-columns: 2fr 1fr; }
+  .druk-article-layout { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 }
 
 .druk-status-msg {
