@@ -250,6 +250,7 @@
     </section>
 
     {{-- 2. VISUAL STORIES & SHORTS HORIZONTAL CAROUSEL (INDIA TODAY STYLE) --}}
+    @if(newsroomFeature('enable_visual_stories', true))
     <section id="visual-stories" class="druk-carousel-section" role="region" aria-roledescription="carousel" aria-label="Bhutan Visual Stories and Shorts" data-carousel>
         <div class="druk-carousel-head">
             <div>
@@ -283,6 +284,7 @@
         </div>
         <p class="visually-hidden" role="status" aria-live="polite" data-carousel-status></p>
     </section>
+    @endif
 
     {{-- 3. TOP BHUTAN SPONSOR CALLOUT --}}
     <section aria-label="Advertisement" style="margin-bottom:2rem;">
@@ -380,6 +382,7 @@
     </section>
 
     {{-- 5. BHUTAN AT A GLANCE DATA RIBBON --}}
+    @if(newsroomFeature('enable_glance_strip', true))
     <section class="druk-glance-strip" aria-label="Bhutan civic snapshot">
         <div class="druk-glance-card">
             <div class="druk-kicker" data-en="KINGDOM COVERAGE" data-dz="རྫོང་ཁག་ཁྱབ་ཚད།">KINGDOM COVERAGE</div>
@@ -393,7 +396,7 @@
         </div>
         <div class="druk-glance-card">
             <div class="druk-kicker" data-en="GREEN PLEDGE" data-dz="ནགས་ཚལ་དམ་བཅའ།">GREEN PLEDGE</div>
-            <div class="druk-glance-val" data-en="60%+ Forest" data-dz="ནགས་ཚལ་ ༦༠%+">60%+ Forest</div>
+            <div class="druk-glance-val" data-en="{{ newsroomSetting('glance_forest_stat', '60%+ Forest') }}" data-dz="ནགས་ཚལ་ ༦༠%+">{{ newsroomSetting('glance_forest_stat', '60%+ Forest') }}</div>
             <div style="font-size:0.76rem;color:var(--muted);margin-top:0.2rem;" data-en="Carbon-negative constitutional shield" data-dz="རྩ་ཁྲིམས་ནགས་ཚལ་སྲུང་སྐྱོབ།">Carbon-negative constitutional shield</div>
         </div>
         <div class="druk-glance-card">
@@ -402,6 +405,7 @@
             <div style="font-size:0.76rem;color:var(--muted);margin-top:0.2rem;" data-en="Bilingual daily digital & PDF editions" data-dz="ཉིན་ལྟར་སྐད་གཉིས་PDFཔར་མ།">Bilingual daily digital &amp; PDF editions</div>
         </div>
     </section>
+    @endif
 
     {{-- 6. INDIA-TODAY MULTI-DESK HEAVYWEIGHT SPREADS (ALL 8 NEWS DESKS PACKED) --}}
     <div id="desks-showcase">

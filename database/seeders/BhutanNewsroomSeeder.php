@@ -93,13 +93,30 @@ class BhutanNewsroomSeeder extends Seeder
             'bottom_sponsor_2_title' => ['Taste the highlands.', 'sponsor'],
             'bottom_sponsor_2_desc' => ['A bright placement for Bhutanese organic food, weave craft and responsible travel.', 'sponsor'],
             'enable_breaking_ticker' => ['1', 'features'],
+            'enable_visual_stories' => ['1', 'features'],
+            'enable_glance_strip' => ['1', 'features'],
             'enable_reader_polls' => ['1', 'features'],
             'enable_news_tips' => ['1', 'features'],
             'enable_epaper_section' => ['1', 'features'],
             'enable_live_video' => ['1', 'features'],
             'enable_reader_comments' => ['1', 'features'],
             'enable_newsletter' => ['1', 'features'],
+            'enable_article_reading_tools' => ['1', 'features'],
+            'enable_article_share' => ['1', 'features'],
+            'enable_article_author_box' => ['1', 'features'],
+            'enable_article_sidebar_widgets' => ['1', 'features'],
+            'enable_article_more_stories' => ['1', 'features'],
+            'enable_article_ads' => ['1', 'features'],
+            'enable_article_cta_newsletter' => ['1', 'features'],
             'maintenance_banner' => ['', 'features'],
+            'glance_forest_stat' => ['60%+ Forest', 'masthead'],
+            'article_takeaways_label' => ['Key Takeaways • གནད་དོན་གཙོ་བོ།', 'article'],
+            'article_share_label' => ['Share this dispatch', 'article'],
+            'article_newsletter_title' => ['Stay ahead of every Bhutanese valley.', 'article'],
+            'article_newsletter_desc' => ['Receive Druk Gi Khabar’s morning bilingual briefing and downloadable PDF edition in your inbox.', 'article'],
+            'about_headline' => ['Druk Gi Khabar • འབྲུག་གི་གནས་ཚུལ།', 'editorial'],
+            'about_mission' => ['With correspondents reporting across Thimphu, Paro, Punakha, Bumthang, Trashigang, Haa, Phuentsholing and Gelephu, Druk Gi Khabar delivers verified daily dispatches in English and Dzongkha, alongside civic investigations, festival calendars and digital e-Paper editions.', 'editorial'],
+            'about_bureaus_note' => ['Independent bilingual journalism anchored in community accountability, cultural stewardship and accessible digital archives for readers inside Bhutan and abroad.', 'editorial'],
         ];
 
         foreach ($defaultSettings as $key => [$val, $group]) {
@@ -654,13 +671,25 @@ class BhutanNewsroomSeeder extends Seeder
 
         $firstInsertedNewsId = null;
         foreach ($stories as $s) {
+            $enrichedDesc = $s['desc'];
+            if (substr_count(strip_tags($enrichedDesc), ' ') < 110) {
+                $enrichedDesc .= '<h3>On-the-Ground Context in ' . e($s['loc']) . '</h3>'
+                    . '<p>Correspondents from Druk Gi Khabar’s ' . e($s['loc']) . ' desk spoke with local families, gewog coordinators and subject specialists tracking how this initiative unfolds across daily routines and seasonal priorities in ' . e($s['cat']) . '.</p>'
+                    . '<blockquote>“Lasting progress works best when every household can read, question and shape decisions in both Dzongkha and English.” — Regional Desk Briefing, ' . e($s['loc']) . '</blockquote>'
+                    . '<ul>'
+                    . '<li><strong>Focus Desk:</strong> ' . e($s['cat']) . ' coverage led by ' . e($s['loc']) . ' correspondent teams.</li>'
+                    . '<li><strong>Bilingual Access:</strong> Published with full Dzongkha headline &amp; summary for nationwide circulation.</li>'
+                    . '<li><strong>Community Follow-Up:</strong> Readers can submit verified local updates directly via the Thimphu &amp; regional tip desk.</li>'
+                    . '</ul>';
+            }
+
             $payload = [
                 'subcategory_id' => $subIds[$s['cat']],
                 'title' => $s['title'],
                 'dzongkha_title' => $s['dz'],
                 'dzongkha_summary' => $s['dz_sum'],
                 'summary' => $s['summary'],
-                'description' => $s['desc'],
+                'description' => $enrichedDesc,
                 'status' => 1,
                 'breaking_news' => $s['breaking'],
                 'date' => $s['date'],

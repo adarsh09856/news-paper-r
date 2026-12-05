@@ -4,6 +4,7 @@
 
 @section('main_content')
 @php
+    $lang = session('druk_locale', 'en');
     $articleUrl = function ($item, $fallbackSlug = null) {
         $slug = !empty($item->news_categoryslug) ? strtolower($item->news_categoryslug) : ($fallbackSlug ? strtolower($fallbackSlug) : 'national-news');
         if (Route::has($slug . '.details')) {
@@ -16,9 +17,9 @@
 <nav aria-label="Breadcrumb" class="druk-breadcrumb">
     <div class="druk-container">
         <ol>
-            <li><a href="{{ route('home') }}" style="color:var(--maroon);font-weight:700;">Home</a></li>
+            <li><a href="{{ route('home') }}" style="color:var(--maroon);font-weight:700;" data-en="Home" data-dz="མདུན་ཤོག">Home</a></li>
             <li aria-hidden="true">/</li>
-            <li aria-current="page">{{ $newscategorysingle->name }}</li>
+            <li aria-current="page" data-en="{{ $newscategorysingle->name }}" data-dz="{{ $newscategorysingle->dzongkha_name ?: $newscategorysingle->name }}">{{ $lang === 'dz' && !empty($newscategorysingle->dzongkha_name) ? $newscategorysingle->dzongkha_name : $newscategorysingle->name }}</li>
         </ol>
     </div>
 </nav>
@@ -28,25 +29,36 @@
         <div>
             <div class="druk-section-head">
                 <div>
-                    <div class="druk-kicker" data-en="CATEGORY ARCHIVE" data-dz="སྡེ་ཚན་མཛོད་ཁང་།">CATEGORY ARCHIVE</div>
-                    <h2 class="druk-sec-title" data-en="{{ $newscategorysingle->name }}" data-dz="{{ $newscategorysingle->dzongkha_name ?: $newscategorysingle->name }}">{{ session('druk_locale') === 'dz' && !empty($newscategorysingle->dzongkha_name) ? $newscategorysingle->dzongkha_name : $newscategorysingle->name }}</h2>
+                    <div class="druk-kicker" data-en="NEWSROOM DESK" data-dz="གསར་འགྱུར་སྡེ་ཚན།">NEWSROOM DESK</div>
+                    <h2 class="druk-sec-title" data-en="{{ $newscategorysingle->name }}" data-dz="{{ $newscategorysingle->dzongkha_name ?: $newscategorysingle->name }}">{{ $lang === 'dz' && !empty($newscategorysingle->dzongkha_name) ? $newscategorysingle->dzongkha_name : $newscategorysingle->name }}</h2>
                     @if(!empty($newscategorysingle->dzongkha_name))
                         <div class="druk-sec-dz">{{ $newscategorysingle->dzongkha_name }}</div>
                     @endif
                 </div>
             </div>
 
-            <div class="druk-grid-2">
+            <div class="druk-grid-cards">
                 @forelse($allnews as $news)
                     @php
                         $imgUrl = asset(primaryArticleImage($news->image, 'public/uploads/images/bhutan/hero-dzong.webp'));
+                        $storyHref = $articleUrl($news, $newscategorysingle->slug);
                     @endphp
                     <article class="druk-card">
                         <div class="druk-card-media">
-                            <a href="{{ $articleUrl($news, $newscategorysingle->slug) }}">
+                            <a href="{{ $storyHref }}">
                                 <img src="{{ $imgUrl }}" alt="{{ $news->title }}" loading="lazy" width="460" height="260">
                             </a>
-                            <span class="druk-card-cat">{{ strtoupper($news->news_category ?: $newscategorysingle->name) }}</span>
+                            <span class="druk-card-cat" data-en="{{ strtoupper($news->news_category ?: $newscategorysingle->name) }}" data-dz="{{ $news->news_category_dz ?: strtoupper($news->news_category ?: $newscategorysingle->name) }}">{{ strtoupper($news->news_category ?: $newscategorysingle->name) }}</span>
+                            <button type="button"
+                                    class="druk-bookmark-btn"
+                                    data-bookmark-id="{{ $news->id }}"
+                                    data-bookmark-title="{{ $news->title }}"
+                                    data-bookmark-url="{{ $storyHref }}"
+                                    aria-label="Save story {{ $news->title }}"
+                                    aria-pressed="false"
+                                    title="Save story to reading list">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                            </button>
                         </div>
                         <div class="druk-card-body">
                             <div class="druk-card-meta">
@@ -55,13 +67,13 @@
                                 <span>• {{ $news->reporter_name }}</span>
                             </div>
                             <h3 class="druk-card-title">
-                                <a href="{{ $articleUrl($news, $newscategorysingle->slug) }}" data-en="{{ $news->title }}" data-dz="{{ $news->dzongkha_title ?: $news->title }}">{{ session('druk_locale') === 'dz' && !empty($news->dzongkha_title) ? $news->dzongkha_title : $news->title }}</a>
+                                <a href="{{ $storyHref }}" data-en="{{ $news->title }}" data-dz="{{ $news->dzongkha_title ?: $news->title }}">{{ $lang === 'dz' && !empty($news->dzongkha_title) ? $news->dzongkha_title : $news->title }}</a>
                             </h3>
                             @if(!empty($news->dzongkha_title))
                                 <p class="druk-card-dz">{{ $news->dzongkha_title }}</p>
                             @endif
-                            <p class="druk-card-excerpt" data-en="{{ \Illuminate\Support\Str::limit($news->summary, 125) }}" data-dz="{{ \Illuminate\Support\Str::limit($news->dzongkha_summary ?: $news->summary, 125) }}">{{ \Illuminate\Support\Str::limit($news->summary, 125) }}</p>
-                            <a href="{{ $articleUrl($news, $newscategorysingle->slug) }}" class="druk-card-link" data-en="READ STORY →" data-dz="ལོ་རྒྱུས་ཀློག་པ། →">READ STORY →</a>
+                            <p class="druk-card-excerpt" data-en="{{ \Illuminate\Support\Str::limit($news->summary, 125) }}" data-dz="{{ \Illuminate\Support\Str::limit($news->dzongkha_summary ?: $news->summary, 125) }}">{{ \Illuminate\Support\Str::limit($lang === 'dz' && !empty($news->dzongkha_summary) ? $news->dzongkha_summary : $news->summary, 125) }}</p>
+                            <a href="{{ $storyHref }}" class="druk-card-link" data-en="READ STORY →" data-dz="ལོ་རྒྱུས་ཀློག་པ། →">READ STORY →</a>
                         </div>
                     </article>
                 @empty
@@ -78,41 +90,13 @@
             @endif
         </div>
 
-        <aside style="display:flex;flex-direction:column;gap:1.5rem;" aria-label="Category sidebar">
-            <div class="druk-sidebar-box">
-                <div class="druk-sidebar-top">
-                    <span style="font-size:0.68rem;font-weight:900;letter-spacing:0.16em;color:var(--maroon);">MOST READ IN {{ strtoupper($newscategorysingle->name) }}</span>
-                    <span class="font-dz" style="font-size:0.74rem;color:var(--muted);">ཀློག་མང་ཤོས།</span>
-                </div>
-                @forelse($popularallnews as $pop)
-                    <a href="{{ $articleUrl($pop, $newscategorysingle->slug) }}" class="druk-update-item">
-                        <span class="druk-update-time">{{ $pop->date ? date('d M', strtotime($pop->date)) : 'POP' }}</span>
-                        <span class="druk-update-headline">{{ \Illuminate\Support\Str::limit($pop->title, 65) }}</span>
-                    </a>
-                @empty
-                    <div class="druk-update-item"><span class="druk-update-headline">Fresh reports arriving from Bhutan bureaus.</span></div>
-                @endforelse
-            </div>
-
-            <div class="druk-sidebar-box">
-                <div class="druk-sidebar-top">
-                    <span style="font-size:0.68rem;font-weight:900;letter-spacing:0.16em;color:var(--maroon);">RECENT REPORTS</span>
-                    <span class="font-dz" style="font-size:0.74rem;color:var(--muted);">གསར་པ།</span>
-                </div>
-                @foreach($recentallnews as $rec)
-                    <a href="{{ $articleUrl($rec, $newscategorysingle->slug) }}" class="druk-update-item">
-                        <span class="druk-update-time">{{ $rec->date ? date('d M', strtotime($rec->date)) : 'NEW' }}</span>
-                        <span class="druk-update-headline">{{ \Illuminate\Support\Str::limit($rec->title, 65) }}</span>
-                    </a>
-                @endforeach
-            </div>
-
-            <div class="druk-sponsor-sand" style="min-height:150px;">
-                <span style="font-size:0.64rem;letter-spacing:0.22em;color:var(--maroon);font-weight:800;">ADVERTISEMENT</span>
-                <h3 class="font-display" style="font-size:1.3rem;margin:0.35rem 0;">{{ newsroomSetting('top_sponsor_title', 'Fly with the colours of home.') }}</h3>
-                <a href="{{ route('contactus') }}" class="druk-btn-maroon" style="width:fit-content;min-height:36px;font-size:0.74rem;">Advertise Here</a>
-            </div>
-        </aside>
+        @include('frontend.partials._editorial_sidebar', [
+            'sidebarTrending' => $popularallnews,
+            'sidebarLatest' => $recentallnews,
+            'sidebarPoll' => $activePoll ?? activePoll(),
+            'sidebarEpaper' => isset($bhutanEpapersList) ? $bhutanEpapersList->first() : bhutanEpapers()->first(),
+            'sidebarAd' => $adSlot ?? advertisement(),
+        ])
     </div>
 </main>
 @endsection

@@ -587,4 +587,152 @@
 
     onScrollSettled(false);
   });
+
+  /* 14. Scroll Progress Fallback & Accessible Reading Toolbar (Roving Tabindex, Font Scale, Print, Copy) */
+  var progressBar = document.getElementById('druk-read-progress');
+  if (progressBar && !CSS.supports('animation-timeline', 'scroll()')) {
+    var updateProgress = function () {
+      var scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      var pct = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+      progressBar.style.transform = 'scaleX(' + pct + ')';
+    };
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+  }
+
+  /* Article Reading Font Scale */
+  var articleBody = document.getElementById('druk-article-body');
+  function applyReadingScale(scale) {
+    var val = (scale === 'sm' || scale === 'lg') ? scale : 'md';
+    if (articleBody) articleBody.setAttribute('data-reading-scale', val);
+    document.querySelectorAll('[data-font-scale]').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-font-scale') === val ? 'true' : 'false');
+    });
+  }
+  try {
+    var savedScale = localStorage.getItem('druk_font_scale');
+    if (savedScale) applyReadingScale(savedScale);
+  } catch (_) {}
+
+  document.addEventListener('click', function (e) {
+    var scaleBtn = e.target.closest('[data-font-scale]');
+    if (scaleBtn) {
+      var nextScale = scaleBtn.getAttribute('data-font-scale');
+      applyReadingScale(nextScale);
+      try { localStorage.setItem('druk_font_scale', nextScale); } catch (_) {}
+    }
+
+    var printBtn = e.target.closest('[data-print-article]');
+    if (printBtn) {
+      window.print();
+    }
+  });
+
+  /* Toolbar focusgroup roving-tabindex fallback when native focusgroup unsupported */
+  if (!('focusGroup' in HTMLElement.prototype)) {
+    document.querySelectorAll('[role="toolbar"][focusgroup]').forEach(function (bar) {
+      var items = Array.prototype.slice.call(bar.querySelectorAll('button:not([hidden])'));
+      if (!items.length) return;
+      items.forEach(function (b, i) { b.tabIndex = i === 0 ? 0 : -1; });
+      bar.addEventListener('focusin', function (ev) {
+        if (items.indexOf(ev.target) !== -1) {
+          items.forEach(function (b) { b.tabIndex = b === ev.target ? 0 : -1; });
+        }
+      });
+      bar.addEventListener('keydown', function (ev) {
+        var cur = items.indexOf(ev.target);
+        if (cur === -1) return;
+        var rtl = getComputedStyle(bar).direction === 'rtl';
+        var vertical = bar.getAttribute('aria-orientation') === 'vertical';
+        var delta = 0;
+        if (!vertical && ev.key === 'ArrowRight') delta = rtl ? -1 : 1;
+        else if (!vertical && ev.key === 'ArrowLeft') delta = rtl ? 1 : -1;
+        else if (vertical && ev.key === 'ArrowDown') delta = 1;
+        else if (vertical && ev.key === 'ArrowUp') delta = -1;
+        else if (ev.key === 'Home') delta = -cur;
+        else if (ev.key === 'End') delta = items.length - 1 - cur;
+        else return;
+
+        ev.preventDefault();
+        var nextIdx = (cur + delta + items.length) % items.length;
+        if (ev.key === 'Home') nextIdx = 0;
+        if (ev.key === 'End') nextIdx = items.length - 1;
+        items[nextIdx].focus();
+      });
+    });
+  }
+
+  /* Copy button (Invoker Command --copy + progressive fallback, status outside button, VoiceOver dedup) */
+  var copyTimers = new WeakMap();
+  var lastCopyMessage = '';
+
+  function reportCopyStatus(button, ok) {
+    var tip = button.nextElementSibling;
+    clearTimeout(copyTimers.get(button));
+    button.removeAttribute('data-copied');
+    button.removeAttribute('data-failed');
+    var msg = ok ? 'Copied' : 'Copy failed';
+    if (msg === lastCopyMessage) msg += '\u00A0';
+    lastCopyMessage = msg;
+    if (tip) tip.textContent = '';
+    void button.offsetWidth;
+    button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+    if (tip) {
+      requestAnimationFrame(function () { tip.textContent = msg; });
+    }
+    copyTimers.set(button, setTimeout(function () {
+      button.removeAttribute('data-copied');
+      button.removeAttribute('data-failed');
+      if (tip) tip.textContent = '';
+    }, 2000));
+  }
+
+  function legacyCopyText(text) {
+    var prevFocus = document.activeElement;
+    var field = document.createElement('textarea');
+    field.value = text;
+    field.setAttribute('readonly', '');
+    field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0;';
+    document.body.appendChild(field);
+    field.select();
+    try {
+      return document.execCommand('copy');
+    } finally {
+      field.remove();
+      if (prevFocus && typeof prevFocus.focus === 'function') {
+        prevFocus.focus({ preventScroll: true });
+      }
+    }
+  }
+
+  function handleCopyCommand(button, target) {
+    if (!button || !target) return;
+    var text = target.matches('input, textarea') ? target.value : (target.textContent || '').trim();
+    if (!text) return;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(text).then(function () {
+        reportCopyStatus(button, true);
+      }).catch(function () {
+        reportCopyStatus(button, legacyCopyText(text));
+      });
+    } else {
+      reportCopyStatus(button, legacyCopyText(text));
+    }
+  }
+
+  if ('CommandEvent' in window) {
+    document.addEventListener('command', function (ev) {
+      if (ev.command && ev.command.indexOf('--copy') === 0) {
+        handleCopyCommand(ev.source, ev.target);
+      }
+    }, true);
+  } else {
+    document.addEventListener('click', function (ev) {
+      if (ev.defaultPrevented) return;
+      var btn = ev.target.closest('button[command^="--copy"]');
+      if (!btn) return;
+      var target = document.getElementById(btn.getAttribute('commandfor'));
+      if (target) handleCopyCommand(btn, target);
+    });
+  }
 })();

@@ -35,11 +35,15 @@ class DrukNewsroomController extends Controller
         $keys = [
             'masthead_dz', 'masthead_en', 'tagline_en', 'tagline_dz',
             'masthead_location', 'edition_volume', 'sunrise_time',
+            'glance_forest_stat',
             'weather_thimphu', 'weather_paro', 'weather_punakha',
             'weather_bumthang', 'weather_condition',
             'rate_usd', 'rate_inr', 'rate_eur',
             'editor_name', 'editor_role', 'editor_initial',
             'editor_title', 'editor_quote', 'editor_body',
+            'about_headline', 'about_mission', 'about_bureaus_note',
+            'article_takeaways_label', 'article_share_label',
+            'article_newsletter_title', 'article_newsletter_desc',
             'top_sponsor_kicker', 'top_sponsor_title', 'top_sponsor_subtitle',
             'bottom_sponsor_1_title', 'bottom_sponsor_1_desc',
             'bottom_sponsor_2_title', 'bottom_sponsor_2_desc',
@@ -49,6 +53,8 @@ class DrukNewsroomController extends Controller
             'weather_' => 'weather',
             'rate_' => 'weather',
             'editor_' => 'editorial',
+            'about_' => 'editorial',
+            'article_' => 'article',
             'top_sponsor_' => 'sponsor',
             'bottom_sponsor_' => 'sponsor',
         ];
@@ -445,12 +451,21 @@ class DrukNewsroomController extends Controller
     {
         $toggles = [
             'enable_breaking_ticker',
+            'enable_visual_stories',
+            'enable_glance_strip',
             'enable_reader_polls',
             'enable_news_tips',
             'enable_epaper_section',
             'enable_live_video',
             'enable_reader_comments',
             'enable_newsletter',
+            'enable_article_reading_tools',
+            'enable_article_share',
+            'enable_article_author_box',
+            'enable_article_sidebar_widgets',
+            'enable_article_more_stories',
+            'enable_article_ads',
+            'enable_article_cta_newsletter',
         ];
 
         foreach ($toggles as $key) {

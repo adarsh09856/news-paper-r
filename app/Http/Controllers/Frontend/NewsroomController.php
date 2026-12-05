@@ -213,9 +213,11 @@ class NewsroomController extends Controller
                 'blogsubcategories.name as subcategory_name',
                 'blogcategories.name as category_name',
                 DB::raw("CONCAT(users.first_name,' ',users.last_name) AS author_name"),
-                'users.bureau_location as author_location'
+                'users.bureau_location as author_location',
+                'users.beat_title as author_beat'
             )
             ->where('blogs.id', $id)
+            ->where('blogs.status', 1)
             ->firstOrFail();
 
         $relatedBlogs = Blog::join('users', 'blogs.user_id', '=', 'users.id')
@@ -223,10 +225,30 @@ class NewsroomController extends Controller
             ->where('blogs.id', '!=', $id)
             ->where('blogs.status', 1)
             ->orderByDesc('blogs.id')
-            ->limit(3)
+            ->limit(6)
             ->get();
 
-        return view('frontend.pages.blog_details', compact('blog', 'relatedBlogs'));
+        $latestDispatches = News::join('newssubcategories', 'news.subcategory_id', '=', 'newssubcategories.id')
+            ->join('newscategories', 'newssubcategories.category_id', '=', 'newscategories.id')
+            ->select(
+                'news.id', 'news.title', 'news.dzongkha_title', 'news.location', 'news.date',
+                'newscategories.name as news_category', 'newscategories.slug as news_categoryslug'
+            )
+            ->where('news.status', 1)
+            ->orderByDesc('news.date')
+            ->orderByDesc('news.id')
+            ->limit(5)
+            ->get();
+
+        $readMinutes = max(1, (int) ceil(str_word_count(strip_tags((string) $blog->description)) / 180));
+        $activePoll = activePoll();
+        $bhutanEpapersList = bhutanEpapers();
+        $adSlot = advertisement();
+
+        return view('frontend.pages.blog_details', compact(
+            'blog', 'relatedBlogs', 'latestDispatches', 'readMinutes',
+            'activePoll', 'bhutanEpapersList', 'adSlot'
+        ));
     }
 
     public function trackEpaperDownload(Epaper $epaper)

@@ -35,13 +35,17 @@
                                     <input type="text" name="masthead_en" class="form-control" value="{{ $settingsMap['masthead_en'] ?? 'DRUK GI KHABAR' }}">
                                 </div>
                                 <div class="row">
-                                    <div class="col-md-6 form-group">
+                                    <div class="col-md-4 form-group">
                                         <label>Location Stamp</label>
                                         <input type="text" name="masthead_location" class="form-control" value="{{ $settingsMap['masthead_location'] ?? 'THIMPHU • BHUTAN' }}">
                                     </div>
-                                    <div class="col-md-6 form-group">
+                                    <div class="col-md-4 form-group">
                                         <label>Edition Volume / Issue</label>
                                         <input type="text" name="edition_volume" class="form-control" value="{{ $settingsMap['edition_volume'] ?? 'Vol. 12 • Issue 214' }}">
+                                    </div>
+                                    <div class="col-md-4 form-group">
+                                        <label>Glance Conservation Stat</label>
+                                        <input type="text" name="glance_forest_stat" class="form-control" value="{{ $settingsMap['glance_forest_stat'] ?? '60%+ Forest' }}">
                                     </div>
                                 </div>
                                 <div class="form-group">
@@ -172,6 +176,52 @@
                                         <label>Bottom Sand Sponsor Copy</label>
                                         <input type="text" name="bottom_sponsor_2_desc" class="form-control" value="{{ $settingsMap['bottom_sponsor_2_desc'] ?? '' }}">
                                     </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6 mb-4">
+                        <div class="card druk-glass-card h-100">
+                            <div class="card-header"><h3 class="card-title font-weight-bold" style="color:#7A1C1C;">Article &amp; Post View Controls</h3></div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6 form-group">
+                                        <label>Key Takeaways Heading</label>
+                                        <input type="text" name="article_takeaways_label" class="form-control" value="{{ $settingsMap['article_takeaways_label'] ?? 'Key Takeaways • གནད་དོན་གཙོ་བོ།' }}">
+                                    </div>
+                                    <div class="col-md-6 form-group">
+                                        <label>Share Strip Heading</label>
+                                        <input type="text" name="article_share_label" class="form-control" value="{{ $settingsMap['article_share_label'] ?? 'Share this dispatch' }}">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>End-of-Article Briefing Title</label>
+                                    <input type="text" name="article_newsletter_title" class="form-control" value="{{ $settingsMap['article_newsletter_title'] ?? 'Stay ahead of every Bhutanese valley.' }}">
+                                </div>
+                                <div class="form-group mb-0">
+                                    <label>End-of-Article Briefing Copy</label>
+                                    <textarea name="article_newsletter_desc" rows="2" class="form-control">{{ $settingsMap['article_newsletter_desc'] ?? '' }}</textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6 mb-4">
+                        <div class="card druk-glass-card h-100">
+                            <div class="card-header"><h3 class="card-title font-weight-bold" style="color:#7A1C1C;">About Page &amp; Editorial Charter</h3></div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>About Page Main Heading</label>
+                                    <input type="text" name="about_headline" class="form-control" value="{{ $settingsMap['about_headline'] ?? 'Druk Gi Khabar • འབྲུག་གི་གནས་ཚུལ།' }}">
+                                </div>
+                                <div class="form-group">
+                                    <label>About Page Mission Paragraph</label>
+                                    <textarea name="about_mission" rows="2" class="form-control">{{ $settingsMap['about_mission'] ?? '' }}</textarea>
+                                </div>
+                                <div class="form-group mb-0">
+                                    <label>Editorial Independence &amp; Bureaus Charter</label>
+                                    <textarea name="about_bureaus_note" rows="2" class="form-control">{{ $settingsMap['about_bureaus_note'] ?? '' }}</textarea>
                                 </div>
                             </div>
                         </div>

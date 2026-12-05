@@ -67,12 +67,21 @@
                                 @php
                                     $featureList = [
                                         'enable_breaking_ticker' => 'Breaking News Wire Ticker',
-                                        'enable_reader_polls' => 'Homepage Reader Poll Widget',
+                                        'enable_visual_stories' => 'Homepage Visual Stories Carousel',
+                                        'enable_glance_strip' => 'Homepage Bhutan At A Glance Strip',
+                                        'enable_reader_polls' => 'Reader Poll Widgets (Home & Sidebar)',
                                         'enable_news_tips' => 'Public Citizen News Tip Form',
-                                        'enable_epaper_section' => 'Today’s e-Paper PDF Section',
+                                        'enable_epaper_section' => 'e-Paper PDF Publications Showcase',
                                         'enable_live_video' => 'Dark Live Video & Photo Showcase',
                                         'enable_reader_comments' => 'Reader Comment Threads',
                                         'enable_newsletter' => 'Morning Newsletter Signups',
+                                        'enable_article_reading_tools' => 'Article Progress Bar, Read Time, Font Size & Bookmark',
+                                        'enable_article_share' => 'Article Social Share & Copy Link Toolbar',
+                                        'enable_article_author_box' => 'Article Author / Correspondent Profile Box',
+                                        'enable_article_sidebar_widgets' => 'Article Sidebar Widgets (Trending, Wire, Markets & Poll)',
+                                        'enable_article_more_stories' => 'Article Extended Related & Cross-Desk Stories',
+                                        'enable_article_ads' => 'Article & Category Admin Sponsor Ad Slots',
+                                        'enable_article_cta_newsletter' => 'End-of-Article Morning Briefing CTA',
                                     ];
                                 @endphp
                                 @foreach($featureList as $fKey => $fLabel)
