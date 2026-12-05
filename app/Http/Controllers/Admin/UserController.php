@@ -53,11 +53,17 @@ class UserController extends Controller
             'present_address'=> 'required',
             'permanent_address'=> 'required',
             'appointed_date'=> 'required',
-            'uesr_type'=> 'required',
+            'user_type'=> 'required',
             'password'=>'required',
             'password_confirmation'=>'required|same:password',
 
         ]);
+        if ($validator->fails()) {
+            return redirect()->back()->withErrors($validator)->withInput();
+        }
+        if ((string) $request->user_type === '4' && ! auth()->user()->hasRole('super-admin')) {
+            abort(403, 'Only Super Admin can create a Super Admin user.');
+        }
         if ($request->hasFile('image')){
             $user_imagename         = $request->file('image')->getClientOriginalName();
             $user_image             = 'maanuserimage'.date('dmY_His').'_'.$user_imagename;
@@ -85,6 +91,8 @@ class UserController extends Controller
         $users->present_address     = $request->present_address ;
         $users->permanent_address   = $request->permanent_address ;
         $users->appointed_date      = date('Y-m-d', strtotime($request->appointed_date));
+        $users->bureau_location     = $request->input('bureau_location', 'Thimphu');
+        $users->beat_title          = $request->input('beat_title', 'News Correspondent');
         $users->image               = $user_image_urls;
         $users->save();
 
@@ -99,6 +107,7 @@ class UserController extends Controller
                 $users->save();
             }
         }
+        recordNewsroomAudit('user.created', 'User', $users->id, 'Created user ' . $users->email . ' (type ' . $users->user_type . ')');
         //session message
         $this->setSuccess('Inserted');
         //redirect route
@@ -129,6 +138,9 @@ class UserController extends Controller
      */
     public function maanUserUpdate(Request $request, User $user)
     {
+        if (($user->hasRole('super-admin') || (string) $request->user_type === '4') && ! auth()->user()->hasRole('super-admin')) {
+            abort(403, 'Only Super Admin can manage Super Admin accounts.');
+        }
 
         // validation posted data
         $request->validate([
@@ -181,6 +193,8 @@ class UserController extends Controller
         $user->present_address     = $request->present_address ;
         $user->permanent_address   = $request->permanent_address ;
         $user->appointed_date      = date('Y-m-d', strtotime($request->appointed_date));
+        $user->bureau_location     = $request->input('bureau_location', $user->bureau_location ?? 'Thimphu');
+        $user->beat_title          = $request->input('beat_title', $user->beat_title ?? 'News Correspondent');
         $user->image               = $user_image_urls;
         $user->save();
 
@@ -210,13 +224,21 @@ class UserController extends Controller
      */
     public function maanuserdestroy (User $user)
     {
+        if ($user->id === auth()->id()) {
+            $this->setError('You cannot delete your own active account.');
+            return redirect()->route('admin.user');
+        }
+        if ($user->hasRole('super-admin') && ! auth()->user()->hasRole('super-admin')) {
+            abort(403, 'Only Super Admin can delete a Super Admin account.');
+        }
 
         //data delete
-        if (File::exists($user->image)){
+        if ($user->image && File::exists($user->image)){
             unlink($user->image);
         }
         $user->roles()->detach();
         $user->permissions()->detach();
+        recordNewsroomAudit('user.deleted', 'User', $user->id, 'Deleted user ' . $user->email);
         $user->delete();
         //redirect route
         return redirect()->route('admin.user');

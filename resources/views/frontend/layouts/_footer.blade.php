@@ -1,105 +1,113 @@
-<footer>
-    <section class="maan-info-footer maan-data-background" data-background="{{ asset('public/frontend/img/footer/footer.jpg') }}">
-        <div class="container">
-            <div class="row align-items-center">
-                <div class="col-lg-4">
-                    <div class="logo">
-                        <a href="{{ URL('/') }}"><img src="{{ asset($settings->logo_footer) }}" alt="footer-logo"></a>
-                    </div>
-                </div>
-                <div class="col-lg-8">
-                    <div class="maan-text">
-                        <h6> {{ $settings->footer_content }}</h6>
-                    </div>
-                </div>
+@php
+    $footerCompany = company();
+    $footerCategories = newscategories()->take(6);
+@endphp
+<footer class="druk-footer">
+    <div class="pattern-thin" aria-hidden="true"></div>
+    <div class="druk-container druk-footer-grid">
+        <div>
+            <div class="font-dz" style="font-size:1.55rem;color:var(--gold-light);font-weight:700;">
+                {{ newsroomSetting('masthead_dz', 'འབྲུག་གི་གནས་ཚུལ།') }}
             </div>
-            <div class="row maan-link-footer">
-                <div class="col-lg-4 col-md-6">
-                    <div class="maan-title">
-                        <div class="maan-title-text">
-                            <h2>{{ __('Most Viewed Posts') }}</h2>
-                        </div>
-                    </div>
-                    <div class="maan-news-list">
-                        <ul>
-
-                            @foreach( popularsnews() as $popularnews)
-                                <li>
-                                    <div class="maan-list-img">
-                                        @if($popularnews->image)
-                                            @php
-                                                $images = json_decode($popularnews->image)
-                                            @endphp
-                                            @if($images !='')
-                                                @foreach($images as $image)
-                                                    <a href="@if($popularnews->news_categoryslug){{ route(strtolower($popularnews->news_categoryslug).'.details',$popularnews->id) }} @endif">
-                                                    <img src="{{ asset($image) }}" alt="list-news-img">
-                                                    </a>
-                                                @endforeach
-                                            @endif
-                                        @endif
-
-                                    </div>
-                                    <div class="maan-list-text">
-                                        <h4><a href="@if($popularnews->news_categoryslug){{ route(strtolower($popularnews->news_categoryslug).'.details',$popularnews->id) }} @endif">{{ $popularnews->title }}</a></h4>
-                                        <ul>
-                                            <li>
-                                                <span class="maan-icon"><svg viewBox="0 0 512 512"><path d="M347.216,301.211l-71.387-53.54V138.609c0-10.966-8.864-19.83-19.83-19.83c-10.966,0-19.83,8.864-19.83,19.83v118.978 c0,6.246,2.935,12.136,7.932,15.864l79.318,59.489c3.569,2.677,7.734,3.966,11.878,3.966c6.048,0,11.997-2.717,15.884-7.952 C357.766,320.208,355.981,307.775,347.216,301.211z"></path><path d="M256,0C114.833,0,0,114.833,0,256s114.833,256,256,256s256-114.833,256-256S397.167,0,256,0z M256,472.341 c-119.275,0-216.341-97.066-216.341-216.341S136.725,39.659,256,39.659c119.295,0,216.341,97.066,216.341,216.341 S375.275,472.341,256,472.341z"></path></svg></span>
-                                                <span class="maan-item-text">{{ (new \Illuminate\Support\Carbon($popularnews->date))->format('d M, Y') }}</span>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </div>
-                </div>
-                <div class="col-lg-4">
-                    <div class="maan-title">
-                        <div class="maan-title-text">
-                            <h2>{{ __("News Tag's") }}</h2>
-                        </div>
-                    </div>
-                    <div class="maan-news-tags">
-                        <ul>
-                             @foreach(newscategories() as $newscategory)
-                                <li><a href="{{route($newscategory->slug,strtolower($newscategory->name))}}">{{ $newscategory->name }}</a></li>
-                            @endforeach
-
-
-                        </ul>
-                    </div>
-                </div>
-                <div class="col-lg-4">
-                    <div class="maan-title">
-                        <div class="maan-title-text">
-                            <h2>{{ __("Download App") }}</h2>
-                        </div>
-                    </div>
-                    <div class="footer-app-download">
-                        <a href="@if (!empty($settings->play_store_url)){{url($settings->play_store_url)}}@endif" target="_blank" class="app-store"><img src="{{ asset('public/frontend/img/footer/playstore.png') }}" alt=""></a>
-                        <a href="@if (!empty($settings->app_store_url)){{url($settings->app_store_url)}}@endif"  target="_blank" class="app-store"><img src="{{ asset('public/frontend/img/footer/apple.png') }}" alt=""></a>
-                    </div>
-                    <div class="maan-email">
-                        <h4>Subscribe to Our Newsletter!</h4>
-                        <form>
-                            @csrf
-                            <div class="input-group">
-                                <label class="maan-icon" for="maanEmail">
-                                    <svg viewBox="0 0 512 512"><path d="M505.168,111.894L328.124,246.77l177.408,152.64c4.122-7.792,6.468-16.661,6.468-26.073V138.662 C512,128.971,509.521,119.85,505.168,111.894z"></path><path d="M456.049,82.711H55.95c-11.013,0-21.286,3.211-29.953,8.729l220.786,165.473c5.532,4.06,12.944,4.068,18.485,0.027 l218.79-166.682C475.815,85.468,466.251,82.711,456.049,82.711z"></path><path d="M303.725,265.359l-20.561,15.665c-8.109,5.987-17.616,8.981-27.119,8.981c-9.505,0-19.007-2.993-27.119-8.981 l-0.087-0.064l-20.533-15.389L27.253,421.346c8.396,5.039,18.213,7.943,28.697,7.943h400.1c10.552,0,20.43-2.939,28.862-8.038 L303.725,265.359z"></path><path d="M5.835,113.824C2.107,121.313,0,129.743,0,138.662v234.677c0,9.477,2.376,18.407,6.553,26.237l177.166-152.433 L5.835,113.824z"></path></svg>
-                                </label>
-                                <input type="email" class="form-control" placeholder="Enter Your Email Address" name="email" id="maanEmail">
-                            </div>
-                            <button type="button" class="d-btn subscribe">{{ __('Subscribe Now') }}</button>
-                        </form>
-                    </div>
-                </div>
+            <div class="font-display" style="letter-spacing:0.15em;font-weight:900;font-size:1.05rem;margin-top:0.2rem;">
+                {{ newsroomSetting('masthead_en', 'DRUK GI KHABAR') }}
             </div>
-            <div class="maan-main-footer">
-                <h6> © {!! $companyInfo->copyright !!} </h6>
+            <p style="font-size:0.86rem;color:rgba(255,255,255,0.72);margin-top:0.75rem;line-height:1.6;">
+                {{ optional($footerCompany)->message ?: 'A bilingual Bhutanese newspaper reporting with care, culture and clarity — from Thimphu to every dzongkhag.' }}
+            </p>
+            <div style="display:flex;gap:0.5rem;margin-top:1rem;">
+                @foreach(socials() as $soc)
+                    <a href="{{ $soc->url ?: '#' }}" target="_blank" rel="noopener noreferrer" class="druk-social-circle" aria-label="Social channel">
+                        <span style="font-size:0.78rem;font-weight:700;">◆</span>
+                    </a>
+                @endforeach
+                @if(socials()->isEmpty())
+                    <a href="{{ route('contactus') }}" class="druk-social-circle" aria-label="Contact Facebook">FB</a>
+                    <a href="{{ route('contactus') }}" class="druk-social-circle" aria-label="Contact YouTube">YT</a>
+                    <a href="{{ route('contactus') }}" class="druk-social-circle" aria-label="Contact Instagram">IG</a>
+                    <a href="{{ route('contactus') }}" class="druk-social-circle" aria-label="Contact X">X</a>
+                @endif
             </div>
         </div>
-    </section>
+
+        <div>
+            <h4 style="font-weight:700;color:#FFFFFF;font-size:0.9rem;margin:0;">Categories</h4>
+            <ul style="list-style:none;padding:0;margin:0.85rem 0 0;font-size:0.86rem;color:rgba(255,255,255,0.74);display:grid;gap:0.5rem;">
+                @foreach($footerCategories as $fCat)
+                    @php $fSlug = strtolower($fCat->slug); @endphp
+                    @if(Route::has($fSlug))
+                        <li><a href="{{ route($fSlug, [$fCat->name]) }}">{{ $fCat->name }}</a></li>
+                    @endif
+                @endforeach
+                <li><a href="{{ route('photogallery') }}">Photo Gallery</a></li>
+                <li><a href="{{ route('aboutus') }}">About Newsroom</a></li>
+            </ul>
+        </div>
+
+        <div>
+            <h4 style="font-weight:700;color:#FFFFFF;font-size:0.9rem;margin:0;">Contact</h4>
+            <ul style="list-style:none;padding:0;margin:0.85rem 0 0;font-size:0.86rem;color:rgba(255,255,255,0.74);display:grid;gap:0.65rem;">
+                <li>📍 {{ optional($footerCompany)->address_line1 ?: 'Norzin Lam, Thimphu, Bhutan' }}</li>
+                <li>✉ {{ optional($footerCompany)->email ?: 'newsroom@drukgikhabar.bt' }}</li>
+                <li>☎ {{ optional($footerCompany)->phone ?: '+975 2 000 000' }}</li>
+                <li><a href="{{ route('contactus') }}" style="color:var(--gold-light);text-decoration:underline;">Write to the Newsroom →</a></li>
+            </ul>
+        </div>
+
+        <div id="newsletter">
+            <h4 style="font-weight:700;color:#FFFFFF;font-size:0.9rem;margin:0;">Morning Newsletter</h4>
+            <p style="font-size:0.86rem;color:rgba(255,255,255,0.74);margin:0.65rem 0 0;">A short bilingual briefing, every weekday morning from Thimphu.</p>
+            @if(newsroomFeature('enable_newsletter', true))
+                <form id="druk-newsletter-form" action="{{ route('subscribe.post') }}" method="POST" style="display:flex;margin-top:0.85rem;">
+                    @csrf
+                    <label for="newsletter-email" class="visually-hidden">Email address</label>
+                    <input type="email"
+                           id="newsletter-email"
+                           name="email"
+                           required
+                           placeholder="Email address"
+                           style="min-width:0;flex:1;min-height:44px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.22);border-radius:0.25rem 0 0 0.25rem;padding:0.55rem 0.8rem;color:#FFFFFF;font-size:max(1rem, 0.86rem);">
+                    <button type="submit" style="background:var(--gold);color:#1A120E;border:0;padding-inline:0.95rem;font-weight:800;font-size:0.85rem;border-radius:0 0.25rem 0.25rem 0;cursor:pointer;">Join</button>
+                </form>
+                <div id="druk-newsletter-status" role="status" aria-live="polite" hidden style="font-size:0.78rem;margin-top:0.5rem;"></div>
+            @else
+                <p style="font-size:0.78rem;color:rgba(255,255,255,0.5);margin-top:0.5rem;">Newsletter signups are paused by newsroom administration.</p>
+            @endif
+        </div>
+    </div>
+
+    <div style="border-top:1px solid rgba(255,255,255,0.1);">
+        <div class="druk-container" style="padding-block:1rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;font-size:0.76rem;color:rgba(255,255,255,0.6);">
+            <span>© {{ date('Y') }} {{ optional($footerCompany)->copyright ?: 'Druk Gi Khabar • Thimphu, Bhutan' }}</span>
+            <span>{{ newsroomSetting('tagline_en', 'Truth • Culture • Gross National Happiness') }}</span>
+        </div>
+    </div>
 </footer>
 
+<button type="button" class="druk-back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">Back to top ↑</button>
 
+{{-- Global e-Paper Modal Dialog --}}
+<dialog id="druk-epaper-dialog" class="druk-dialog" aria-labelledby="druk-epaper-dialog-title">
+    <div class="druk-dialog-head">
+        <div>
+            <div style="font-size:0.68rem;letter-spacing:0.2em;color:var(--gold-light);font-weight:800;">DRUK GI KHABAR • E-PAPER EDITION</div>
+            <h3 id="druk-epaper-dialog-title" class="font-display" data-modal-title style="margin:0.2rem 0 0;font-size:1.35rem;">Edition Preview</h3>
+        </div>
+        <button type="button" data-close-dialog style="background:rgba(255,255,255,0.15);color:#FFFFFF;border:0;width:36px;height:36px;border-radius:999px;cursor:pointer;font-size:1.1rem;" aria-label="Close modal">✕</button>
+    </div>
+    <div class="druk-dialog-body">
+        <div class="pattern-thin" style="margin-bottom:1rem;border-radius:999px;"></div>
+        <div class="font-dz" data-modal-dz style="font-size:1.65rem;color:var(--maroon);font-weight:700;">འབྲུག་གི་གནས་ཚུལ།</div>
+        <div data-modal-date style="font-size:0.8rem;font-weight:700;color:var(--muted);margin-top:0.25rem;"></div>
+        <div style="margin-top:1rem;border:1px solid var(--line);background:var(--paper);border-radius:0.45rem;padding:1.15rem;">
+            <div style="height:8px;width:100%;background:var(--maroon);border-radius:2px;"></div>
+            <div style="height:7px;width:76%;background:var(--gold);border-radius:2px;margin-top:0.5rem;"></div>
+            <div style="height:6px;width:88%;background:#D8C9A8;border-radius:2px;margin-top:0.5rem;"></div>
+            <p data-modal-summary class="druk-prose" style="margin:1rem 0 0;font-size:0.92rem;color:var(--ink);"></p>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:0.75rem;margin-top:1.25rem;">
+            <button type="button" data-close-dialog class="druk-pill">Close</button>
+            <a href="#" data-modal-download class="druk-btn-maroon" target="_blank" rel="noopener noreferrer">Download / Record Read</a>
+        </div>
+    </div>
+</dialog>

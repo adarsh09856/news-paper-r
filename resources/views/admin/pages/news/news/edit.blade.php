@@ -65,6 +65,16 @@
                         </span>
                                                 @enderror
                                             </div>
+                                            <div class="row">
+                                                <div class="col-md-7 form-group">
+                                                    <label for="dzongkha_title">{{ __('Dzongkha Subtitle (optional)') }}</label>
+                                                    <input type="text" class="form-control" name="dzongkha_title" id="dzongkha_title" placeholder="e.g. ཐིམ་ཕུག་གི་ཞོགས་པ།" value="{{$news->dzongkha_title}}">
+                                                </div>
+                                                <div class="col-md-5 form-group">
+                                                    <label for="location">{{ __('Dzongkhag / Bureau Location') }}</label>
+                                                    <input type="text" class="form-control" name="location" id="location" placeholder="Thimphu" value="{{$news->location ?: 'Thimphu'}}">
+                                                </div>
+                                            </div>
                                             <div class="form-group">
                                                 <label for="exampleInputSummary">{{ __('Summary') }}</label>
                                                 <textarea class="form-control" name="summary" id="summary">{{$news->summary}}</textarea>

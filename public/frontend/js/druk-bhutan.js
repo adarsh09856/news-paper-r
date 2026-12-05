@@ -1,0 +1,393 @@
+/* ==========================================================================
+   Druk Gi Khabar — Interactive Newsroom Controller (Zero-Dependency Vanilla ES)
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  var cfg = window.DRUK_CONFIG || {};
+  var csrfToken = function () {
+    var meta = document.querySelector('meta[name="csrf-token"]');
+    return meta ? meta.getAttribute('content') : '';
+  };
+
+  /* 1. Language Switcher (Dzongkha / English) */
+  function applyLang(lang) {
+    document.documentElement.setAttribute('data-druk-lang', lang);
+    document.querySelectorAll('[data-lang-btn]').forEach(function (btn) {
+      var active = btn.getAttribute('data-lang-btn') === lang;
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.classList.toggle('is-active', active);
+    });
+    document.querySelectorAll('[data-en][data-dz]').forEach(function (el) {
+      el.textContent = lang === 'dz' ? el.getAttribute('data-dz') : el.getAttribute('data-en');
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var langBtn = e.target.closest('[data-lang-btn]');
+    if (langBtn) {
+      var lang = langBtn.getAttribute('data-lang-btn');
+      applyLang(lang);
+      try { localStorage.setItem('druk_lang', lang); } catch (_) {}
+      if (cfg.localeUrl) {
+        fetch(cfg.localeUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': csrfToken(),
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({ lang: lang })
+        }).catch(function () {});
+      }
+    }
+  });
+
+  /* 2. Top Expandable Search Bar */
+  var searchToggle = document.getElementById('druk-search-toggle');
+  var searchClose = document.getElementById('druk-search-close');
+  var searchDrawer = document.getElementById('druk-search-drawer');
+  var searchInput = document.getElementById('druk-top-search');
+  var searchLive = document.getElementById('druk-search-live');
+
+  function toggleSearch(open) {
+    if (!searchDrawer) return;
+    if (open) {
+      searchDrawer.removeAttribute('hidden');
+      if (searchInput) searchInput.focus();
+    } else {
+      searchDrawer.setAttribute('hidden', '');
+    }
+    if (searchToggle) searchToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  if (searchToggle) {
+    searchToggle.addEventListener('click', function () {
+      var isHidden = searchDrawer && searchDrawer.hasAttribute('hidden');
+      toggleSearch(isHidden);
+    });
+  }
+  if (searchClose) {
+    searchClose.addEventListener('click', function () { toggleSearch(false); });
+  }
+  if (searchInput && searchLive) {
+    searchInput.addEventListener('input', function () {
+      var q = searchInput.value.trim().toLowerCase();
+      if (!q) {
+        searchLive.textContent = '';
+        return;
+      }
+      var cards = Array.prototype.slice.call(document.querySelectorAll('[data-story-card]'));
+      var matches = cards.filter(function (card) {
+        return (card.getAttribute('data-search-text') || '').toLowerCase().indexOf(q) !== -1;
+      }).map(function (card) {
+        return card.getAttribute('data-story-title');
+      });
+      searchLive.textContent = matches.length
+        ? matches.length + ' local match' + (matches.length > 1 ? 'es' : '') + ': ' + matches.slice(0, 3).join(' • ') + ' (Press Enter to search full archive)'
+        : 'Press Enter to search the complete Druk Gi Khabar archive.';
+    });
+  }
+
+  /* 3. Mobile Popover Fallback for legacy engines */
+  var navBtn = document.getElementById('druk-nav-toggle');
+  var drawer = document.getElementById('druk-mobile-drawer');
+  if (navBtn && drawer && typeof HTMLElement.prototype.showPopover !== 'function') {
+    navBtn.addEventListener('click', function () {
+      var open = drawer.classList.toggle('is-fallback-open');
+      navBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+
+  /* 4. Breaking News Ticker Controls */
+  var tickerItems = Array.prototype.slice.call(document.querySelectorAll('[data-ticker-item]'));
+  var tickerCounter = document.getElementById('druk-ticker-counter');
+  var tickerIndex = 0;
+
+  function renderTicker(idx) {
+    if (!tickerItems.length) return;
+    tickerIndex = (idx + tickerItems.length) % tickerItems.length;
+    tickerItems.forEach(function (el, i) {
+      el.hidden = i !== tickerIndex;
+    });
+    if (tickerCounter) {
+      tickerCounter.textContent = (tickerIndex + 1) + ' / ' + tickerItems.length;
+    }
+  }
+
+  var prevBtn = document.getElementById('druk-ticker-prev');
+  var nextBtn = document.getElementById('druk-ticker-next');
+  if (prevBtn) prevBtn.addEventListener('click', function () { renderTicker(tickerIndex - 1); });
+  if (nextBtn) nextBtn.addEventListener('click', function () { renderTicker(tickerIndex + 1); });
+  if (tickerItems.length > 1) {
+    setInterval(function () {
+      if (!document.hidden) renderTicker(tickerIndex + 1);
+    }, 7000);
+  }
+
+  /* 5. Sidebar Tabs (Latest / Most Read / Comments) */
+  document.addEventListener('click', function (e) {
+    var tabBtn = e.target.closest('[data-tab-target]');
+    if (!tabBtn) return;
+    var target = tabBtn.getAttribute('data-tab-target');
+    var container = tabBtn.closest('[data-tabs-root]') || document;
+    container.querySelectorAll('[data-tab-target]').forEach(function (btn) {
+      var on = btn === tabBtn;
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      btn.classList.toggle('is-active', on);
+    });
+    container.querySelectorAll('[data-tab-panel]').forEach(function (panel) {
+      panel.hidden = panel.getAttribute('data-tab-panel') !== target;
+    });
+  });
+
+  /* 6. Today's News Category Filter Pills & Bookmarks */
+  function getSavedIds() {
+    try { return JSON.parse(localStorage.getItem('druk_saved_stories') || '[]'); } catch (_) { return []; }
+  }
+  function saveIds(ids) {
+    try { localStorage.setItem('druk_saved_stories', JSON.stringify(ids)); } catch (_) {}
+  }
+  function syncBookmarkUI() {
+    var ids = getSavedIds();
+    document.querySelectorAll('[data-bookmark-id]').forEach(function (btn) {
+      var on = ids.indexOf(btn.getAttribute('data-bookmark-id')) !== -1;
+      btn.classList.toggle('is-saved', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  syncBookmarkUI();
+
+  document.addEventListener('click', function (e) {
+    var pill = e.target.closest('[data-filter-cat]');
+    if (pill) {
+      var cat = pill.getAttribute('data-filter-cat');
+      document.querySelectorAll('[data-filter-cat]').forEach(function (p) {
+        var on = p === pill;
+        p.classList.toggle('is-active', on);
+        p.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      var shown = 0;
+      document.querySelectorAll('[data-story-card]').forEach(function (card) {
+        var match = cat === 'All' || card.getAttribute('data-story-cat') === cat;
+        card.style.display = match ? '' : 'none';
+        if (match) shown++;
+      });
+      var emptyMsg = document.getElementById('druk-today-empty');
+      if (emptyMsg) emptyMsg.hidden = shown > 0;
+    }
+
+    var bmBtn = e.target.closest('[data-bookmark-id]');
+    if (bmBtn) {
+      var id = bmBtn.getAttribute('data-bookmark-id');
+      var ids = getSavedIds();
+      var idx = ids.indexOf(id);
+      if (idx === -1) ids.push(id); else ids.splice(idx, 1);
+      saveIds(ids);
+      syncBookmarkUI();
+    }
+  });
+
+  /* 7. AJAX News Tip Submission */
+  var tipForm = document.getElementById('druk-tip-form');
+  if (tipForm) {
+    tipForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var statusEl = document.getElementById('druk-tip-status');
+      var btn = tipForm.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+
+      fetch(tipForm.getAttribute('action'), {
+        method: 'POST',
+        headers: {
+          'X-CSRF-TOKEN': csrfToken(),
+          'Accept': 'application/json'
+        },
+        body: new FormData(tipForm)
+      })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (res) {
+          if (statusEl) {
+            statusEl.hidden = false;
+            statusEl.className = 'druk-status-msg' + (res.ok ? '' : ' is-error');
+            statusEl.textContent = (res.d && res.d.message) || (res.ok ? 'Tip sent to the Thimphu editorial desk.' : 'Please enter at least 8 characters describing your tip.');
+          }
+          if (res.ok) tipForm.reset();
+        })
+        .catch(function () {
+          if (statusEl) {
+            statusEl.hidden = false;
+            statusEl.className = 'druk-status-msg is-error';
+            statusEl.textContent = 'Could not reach the newsroom right now. Please try again.';
+          }
+        })
+        .finally(function () { if (btn) btn.disabled = false; });
+    });
+  }
+
+  /* 8. AJAX Reader Poll Voting */
+  document.addEventListener('click', function (e) {
+    var optBtn = e.target.closest('[data-poll-option]');
+    if (!optBtn || !cfg.pollVoteUrl) return;
+    var pollId = optBtn.getAttribute('data-poll-id');
+    var optionId = optBtn.getAttribute('data-poll-option');
+    var statusEl = document.getElementById('druk-poll-status');
+
+    fetch(cfg.pollVoteUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-TOKEN': csrfToken(),
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify({ poll_id: pollId, option_id: optionId })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.d || !res.d.options) return;
+        res.d.options.forEach(function (opt) {
+          var row = document.querySelector('[data-poll-option="' + opt.id + '"]');
+          if (!row) return;
+          var selected = Number(opt.id) === Number(res.d.selected_option_id);
+          row.classList.toggle('is-selected', selected);
+          var countEl = row.querySelector('[data-poll-pct]');
+          if (countEl) countEl.textContent = opt.percentage + '% (' + opt.votes_count + ')';
+          var barEl = document.querySelector('[data-poll-bar="' + opt.id + '"]');
+          if (barEl) barEl.style.width = opt.percentage + '%';
+        });
+        if (statusEl) {
+          statusEl.textContent = 'Thank you for voting! Total reader votes: ' + res.d.total_votes;
+        }
+      })
+      .catch(function () {});
+  });
+
+  /* 9. AJAX Archive Search & Quick Date Chips */
+  var archiveForm = document.getElementById('druk-archive-form');
+  var archiveResults = document.getElementById('druk-archive-results');
+
+  function runArchiveLookup() {
+    if (!archiveForm || !cfg.archiveUrl) return;
+    var day = document.getElementById('archive-day').value;
+    var month = document.getElementById('archive-month').value;
+    var year = document.getElementById('archive-year').value;
+    var url = cfg.archiveUrl + '?day=' + encodeURIComponent(day) + '&month=' + encodeURIComponent(month) + '&year=' + encodeURIComponent(year);
+
+    fetch(url, { headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (!archiveResults) return;
+        archiveResults.hidden = false;
+        if (!data.items || !data.items.length) {
+          archiveResults.innerHTML = '<div class="druk-status-msg">No archived stories matched ' + (data.label || 'that date') + '.</div>';
+          return;
+        }
+        var html = '<div class="druk-status-msg" style="margin-bottom:0.85rem;">Showing ' + data.items.length + ' edition stories for <strong>' + data.label + '</strong></div>';
+        html += '<div class="druk-grid-3">';
+        data.items.forEach(function (item) {
+          html += '<a href="' + item.url + '" style="border:1px solid var(--line);border-radius:0.35rem;padding:0.85rem;background:var(--surface);display:flex;flex-direction:column;gap:0.25rem;">' +
+            '<span style="font-size:0.7rem;font-weight:800;color:var(--maroon);">' + item.date + ' • ' + item.category + '</span>' +
+            '<strong style="font-size:0.9rem;">' + item.title + '</strong>' +
+            '<span style="font-size:0.76rem;color:var(--muted);">' + item.location + '</span>' +
+            '</a>';
+        });
+        html += '</div>';
+        archiveResults.innerHTML = html;
+      })
+      .catch(function () {});
+  }
+
+  if (archiveForm) {
+    archiveForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      runArchiveLookup();
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var chip = e.target.closest('[data-archive-day]');
+    if (!chip) return;
+    document.querySelectorAll('[data-archive-day]').forEach(function (c) { c.classList.remove('is-active'); });
+    chip.classList.add('is-active');
+    var daySel = document.getElementById('archive-day');
+    var monthSel = document.getElementById('archive-month');
+    var yearSel = document.getElementById('archive-year');
+    if (daySel) daySel.value = chip.getAttribute('data-archive-day');
+    if (monthSel && chip.getAttribute('data-archive-month')) monthSel.value = chip.getAttribute('data-archive-month');
+    if (yearSel && chip.getAttribute('data-archive-year')) yearSel.value = chip.getAttribute('data-archive-year');
+    runArchiveLookup();
+  });
+
+  /* 10. AJAX Morning Newsletter Form */
+  var nlForm = document.getElementById('druk-newsletter-form');
+  if (nlForm) {
+    nlForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var statusEl = document.getElementById('druk-newsletter-status');
+      fetch(nlForm.getAttribute('action'), {
+        method: 'POST',
+        headers: {
+          'X-CSRF-TOKEN': csrfToken(),
+          'Accept': 'application/json'
+        },
+        body: new FormData(nlForm)
+      })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (res) {
+          if (statusEl) {
+            statusEl.hidden = false;
+            statusEl.style.color = res.ok ? '#F2D98B' : '#FCA5A5';
+            statusEl.textContent = (res.d && res.d.message) || (res.ok ? 'Subscribed to Morning Briefing!' : 'Please enter a valid email.');
+          }
+          if (res.ok) nlForm.reset();
+        })
+        .catch(function () {});
+    });
+  }
+
+  /* 11. Native <dialog> Modals (Editor Full Message, e-Paper Reader, Live Cinema) */
+  document.addEventListener('click', function (e) {
+    var openBtn = e.target.closest('[data-open-dialog]');
+    if (openBtn) {
+      var dlg = document.getElementById(openBtn.getAttribute('data-open-dialog'));
+      if (dlg) {
+        if (openBtn.hasAttribute('data-epaper-title')) {
+          var t = dlg.querySelector('[data-modal-title]');
+          var d = dlg.querySelector('[data-modal-date]');
+          var s = dlg.querySelector('[data-modal-summary]');
+          var dl = dlg.querySelector('[data-modal-download]');
+          var dz = dlg.querySelector('[data-modal-dz]');
+          if (t) t.textContent = openBtn.getAttribute('data-epaper-title');
+          if (d) d.textContent = openBtn.getAttribute('data-epaper-meta') || '';
+          if (s) s.textContent = openBtn.getAttribute('data-epaper-summary') || '';
+          if (dz) dz.textContent = openBtn.getAttribute('data-epaper-dz') || 'འབྲུག་གི་གནས་ཚུལ།';
+          if (dl && openBtn.getAttribute('data-epaper-url')) {
+            dl.setAttribute('href', openBtn.getAttribute('data-epaper-url'));
+          }
+        }
+        if (typeof dlg.showModal === 'function') dlg.showModal();
+      }
+    }
+
+    var closeBtn = e.target.closest('[data-close-dialog]');
+    if (closeBtn) {
+      var parentDlg = closeBtn.closest('dialog');
+      if (parentDlg && typeof parentDlg.close === 'function') parentDlg.close();
+    }
+  });
+
+  /* 12. Live Video Toggle Preview */
+  var livePlayBtn = document.getElementById('druk-live-play-btn');
+  var liveTitle = document.getElementById('druk-live-title');
+  var liveSub = document.getElementById('druk-live-sub');
+  if (livePlayBtn) {
+    livePlayBtn.addEventListener('click', function () {
+      var playing = livePlayBtn.getAttribute('data-playing') === '1';
+      var next = !playing;
+      livePlayBtn.setAttribute('data-playing', next ? '1' : '0');
+      livePlayBtn.innerHTML = next ? '<span style="font-weight:900;font-size:0.75rem;">LIVE</span>' : '▶';
+      if (liveTitle) liveTitle.textContent = next ? 'Live broadcast stream active — Thimphu Bureau' : (liveTitle.getAttribute('data-default-title') || 'Thimphu at Dusk • Live Video Feed');
+      if (liveSub) liveSub.textContent = next ? 'Connected to Druk Gi Khabar live studio channel.' : 'Tap play to preview the live newsroom feed.';
+    });
+  }
+})();

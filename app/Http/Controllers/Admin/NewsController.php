@@ -29,7 +29,7 @@ class NewsController extends Controller
 
         $newscategories     = Newscategory::where('type','news')->get();
         $newsspecialities   = Newsspeciality::all();
-        $newsreporters      = User::where('user_type','0')->get();
+        $newsreporters      = User::whereIn('user_type',['0','2','3','4'])->get();
         return view('admin.pages.news.news.create',compact('newscategories','newsspecialities','newsreporters'));
     }
 
@@ -50,9 +50,10 @@ class NewsController extends Controller
         ]);
 
 
+        $news_image_urls = [];
         if ($request->hasFile('image')){
             $request->validate([
-                'image.*'=>'required|image|mimes:jpeg,png,jpg,gif,svg|max:200',
+                'image.*'=>'required|image|mimes:jpeg,png,jpg,gif,svg,webp|max:4096',
             ]);
             foreach ($request->file('image') as $image) {
                 $news_imagename         = $image->getClientOriginalName();
@@ -61,15 +62,15 @@ class NewsController extends Controller
                 $news_destinationPath   = base_path() . '/public/uploads/images/newsimages/';
                 $news_success           = $image->move($news_destinationPath, $news_image);
             }
-            if ($news_success){
+            if (!empty($news_success)){
                 $news_image_urls = $news_image_url ;
 
             }
-        }else{
-            $news_image_urls = '' ;
         }
 
         $data['title']          = $request->title;
+        $data['dzongkha_title'] = $request->input('dzongkha_title');
+        $data['location']       = $request->input('location', 'Thimphu');
         $data['summary']        = trim($request->summary);
         $data['description']    = trim($request->description);
         $data['subcategory_id'] = $request->subcategory_id;
@@ -91,7 +92,8 @@ class NewsController extends Controller
         }
         $data['image']          = json_encode($news_image_urls);
         $data['user_id']        = Auth::user()->id;
-        News::create($data);
+        $createdNews = News::create($data);
+        recordNewsroomAudit('news.created', 'News', $createdNews->id, 'Published/saved article: ' . $createdNews->title);
 
         //post count
         $postcount                  = Newscategory::where('id',$request->category_id)->value('post_counter');
@@ -107,7 +109,7 @@ class NewsController extends Controller
     {
         $newscategories         = Newscategory::where('type','news')->get();
         $newsspecialities       = Newsspeciality::all();
-        $newsreporters          = User::where('user_type','0')->get();
+        $newsreporters          = User::whereIn('user_type',['0','2','3','4'])->get();
         $newscategoryid         = Newssubcategory::where('id',$news->subcategory_id)->value('category_id');
         $newssubcategories      = Newssubcategory::where('category_id',$newscategoryid)->get();
         if ($request->ajax()){
@@ -134,7 +136,7 @@ class NewsController extends Controller
      ]);
      if ($request->hasFile('image')){
          $request->validate([
-             'image.*'=>'required|image|mimes:jpeg,png,jpg,gif,svg|max:200',
+             'image.*'=>'required|image|mimes:jpeg,png,jpg,gif,svg,webp|max:4096',
          ]);
          $getimages = json_decode($news->image);
          if ($getimages){
@@ -159,6 +161,8 @@ class NewsController extends Controller
          $news_image_urls = $news->image ;
      }
         $data['title']              = $request->title;
+        $data['dzongkha_title']     = $request->input('dzongkha_title', $news->dzongkha_title);
+        $data['location']           = $request->input('location', $news->location ?? 'Thimphu');
         $data['summary']            = trim($request->summary);
         $data['description']        = trim($request->description);
         $data['subcategory_id']     = $request->subcategory_id;
@@ -181,6 +185,7 @@ class NewsController extends Controller
         $data['image']          = $news_image_urls;
         $data['user_id']        = Auth::user()->id;
         News::where('id',$news->id)->update($data);
+        recordNewsroomAudit('news.updated', 'News', $news->id, 'Updated article: ' . $request->title);
         //session message
         $this->setSuccess('Updated');
         //redirect route
@@ -190,26 +195,26 @@ class NewsController extends Controller
     public function maanNewsDestroy(News $news)
     {
         $images = json_decode($news->image);
-
-        foreach ($images as $image){
-            if (File::exists($image)){
-                unlink($image);
+        if (is_array($images)) {
+            foreach ($images as $image){
+                if ($image && File::exists($image)){
+                    unlink($image);
+                }
             }
         }
 
+        recordNewsroomAudit('news.deleted', 'News', $news->id, 'Deleted article: ' . $news->title);
         $news->delete();
         //post count
         $postcount = Newssubcategory::join('newscategories','newssubcategories.category_id','=','newscategories.id')
             ->where('newssubcategories.id',$news->subcategory_id)
             ->select('newscategories.id','newscategories.post_counter')
             ->first();
-        if ($postcount->post_counter==0){
-            $datapost['post_counter']= 0;
-        }else{
-            $datapost['post_counter']= $postcount->post_counter - 1;
+        if ($postcount) {
+            $datapost['post_counter'] = max(0, (int) $postcount->post_counter - 1);
+            Newscategory::where('id',$postcount->id)->update($datapost);
         }
 
-        Newscategory::where('id',$postcount->id)->update($datapost);
         return redirect()->route('admin.news');
     }
 }

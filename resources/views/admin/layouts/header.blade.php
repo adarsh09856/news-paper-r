@@ -1,93 +1,63 @@
-<nav class="main-header navbar navbar-expand navbar-white navbar-light">
-    <!-- Left navbar links -->
-    <ul class="navbar-nav">
+<nav class="main-header navbar navbar-expand navbar-light">
+    <ul class="navbar-nav align-items-center">
         <li class="nav-item">
-            <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
-        </li>
-        <li class="nav-item d-none d-sm-inline-block">
-            <a href="{{URL('/') }}" class="nav-link">{{ __('Frontend') }}</a>
-        </li>
-        <li class="nav-item dropdown  theme-color">
-            <a class="nav-link" data-toggle="dropdown" href="#">
-                <i class="far fa-bell"></i>
-                <span class="badge badge-warning navbar-badge pulse-animation">New</span>
+            <a class="nav-link" data-widget="pushmenu" href="#" role="button" aria-label="Toggle sidebar">
+                <i class="fas fa-bars" style="color:#7A1C1C;"></i>
             </a>
-            <div class="dropdown-menu dropdown-menu-lg dropdown-menu-left">
-                <a href="#" class="dropdown-item theme-color violet @if($settings->theme_color=='theme-violet') active @endif " id="theme-violet" data-id="theme-violet" data-color="theme-violet" data-colortext="Violet">
-                    {{__('Theme Violet')}}
-                </a>
-                <div class="dropdown-divider"></div>
-                <a href="#" class="dropdown-item theme-color brown @if($settings->theme_color=='theme-brown') active @endif" id="theme-brown" data-color="theme-brown" data-colortext="Brown">
-                    {{__('Theme Brown')}}
-                </a>
-                <div class="dropdown-divider"></div>
-                <a href="#" class="dropdown-item theme-color blue @if($settings->theme_color=='theme-blue') active @endif" id="theme-blue" data-color="theme-blue" data-colortext="Blue">
-                    {{__('Theme Blue')}}
-                </a>
-                <div class="dropdown-divider"></div>
-                <a href="#" class="dropdown-item theme-color magenta @if($settings->theme_color=='theme-magenta') active @endif" id="theme-magenta" data-color="theme-magenta" data-colortext="Magenta">
-                    {{__('Theme Magenta')}}
-                </a>
-                <div class="dropdown-divider"></div>
-                <a href="#" class="dropdown-item theme-color green @if($settings->theme_color=='theme-green') active @endif" id="theme-green" data-color="theme-green" data-colortext="Green">
-                    {{__('Theme Green')}}
-                </a>
-                <div class="dropdown-divider"></div>
-                <a href="#" class="dropdown-item theme-color orange @if($settings->theme_color=='theme-orange') active @endif" id="theme-orange" data-color="theme-orange" data-colortext=Orange">
-                    {{__('Theme Orange')}}
-                </a>
-                <div class="dropdown-divider"></div>
-                <a href="#" class="dropdown-item theme-color pink @if($settings->theme_color=='theme-pink') active @endif" id="theme-pink" data-color="theme-pink" data-colortext="Pink">
-                    {{__('Theme Pink')}}
-                </a>
-                <div class="dropdown-divider"></div>
-                <a href="#" class="dropdown-item theme-color dark @if($settings->theme_color=='theme-dark') active @endif" id="theme-dark" data-color="theme-dark" data-colortext="Dark">
-                    {{__('Theme Dark')}}
-                </a>
-                <div class="dropdown-divider"></div>
-                <a href="#" class="dropdown-item theme-color red @if($settings->theme_color=='theme-red') active @endif" id="theme-red" data-color="theme-red" data-colortext="Red">
-                    {{__('Theme Red')}}
-                </a>
-                <div class="dropdown-divider"></div>
-                <a href="#" class="dropdown-item theme-color maroon @if($settings->theme_color=='theme-maroon') active @endif" id="theme-maroon" data-color="theme-maroon" data-colortext="Maroon">
-                    {{__('Theme Maroon')}}
-                </a>
-                <div class="dropdown-divider"></div>
-                <a href="#" class="dropdown-item theme-color rose @if($settings->theme_color=='theme-rose') active @endif" id="theme-rose" data-color="theme-rose" data-colortext="Rose">
-                    {{__('Theme Rose')}}
-                </a>
-                <div class="dropdown-divider"></div>
-                <a href="#" class="dropdown-item theme-color black-white @if($settings->theme_color=='black-white') active @endif" id="black-white" data-color="black-white" data-colortext="Black & White">
-                    {{__('Black & White')}}
-                </a>
-
-            </div>
         </li>
-
+        <li class="nav-item d-none d-md-flex align-items-center ml-2">
+            <span class="badge-role-pill {{ Auth::user()->hasRole('super-admin') ? 'is-super' : '' }}">
+                <i class="fas fa-shield-alt"></i>
+                {{ Auth::user()->roleLabel() }} • {{ Auth::user()->bureau_location ?: 'Thimphu' }}
+            </span>
+        </li>
     </ul>
 
-    <!-- Right navbar links -->
+    <ul class="navbar-nav ml-auto align-items-center">
+        <li class="nav-item mr-2">
+            <a href="{{ route('admin.newsroom.tips') }}" class="nav-link" title="Reader News Tips">
+                <i class="fas fa-inbox" style="color:#7A1C1C;"></i>
+                @if(recentNewsroomTipsCount() > 0)
+                    <span class="badge badge-danger navbar-badge">{{ recentNewsroomTipsCount() }}</span>
+                @endif
+            </a>
+        </li>
 
-    <ul class="navbar-nav ml-auto">
+        <li class="nav-item mr-2 d-none d-sm-inline-block">
+            <a href="{{ route('home') }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-druk-gold">
+                <i class="fas fa-external-link-alt mr-1"></i> Live Paper
+            </a>
+        </li>
 
         <li class="nav-item dropdown">
-            <a class="nav-link" data-toggle="dropdown" href="#">
-                <i class="fas fa-user-circle fa-fw"></i>
-                {{ optional(auth()->user())->user_name }}
+            <a class="nav-link d-flex align-items-center" data-toggle="dropdown" href="#">
+                <span class="mr-2 font-weight-bold d-none d-sm-inline" style="color:#211815;">
+                    {{ Auth::user()->first_name }} {{ Auth::user()->last_name }}
+                </span>
+                <span class="badge-role-pill">
+                    <i class="fas fa-user-circle"></i>
+                </span>
             </a>
-            <div class="dropdown-menu dropdown-menu-md dropdown-menu-right">
-                <a href="{{ route('logout') }}" class="dropdown-item btn btn-danger">
-                    {{ __('Log Out') }}
-                    <i class="fas fa-logout right"></i>
-                    <span class="float-right text-muted text-sm"></span>
+            <div class="dropdown-menu dropdown-menu-right shadow border-0" style="border-radius:12px;">
+                <div class="dropdown-header text-left">
+                    <strong class="d-block">{{ Auth::user()->first_name }} {{ Auth::user()->last_name }}</strong>
+                    <small class="text-muted">{{ Auth::user()->email }}</small>
+                </div>
+                <div class="dropdown-divider"></div>
+                @if(Auth::user()->hasRole('super-admin'))
+                    <a href="{{ route('admin.super.control') }}" class="dropdown-item">
+                        <i class="fas fa-crown mr-2 text-warning"></i> Super Command Center
+                    </a>
+                @endif
+                <a href="{{ route('admin.dashboard') }}" class="dropdown-item">
+                    <i class="fas fa-tachometer-alt mr-2 text-secondary"></i> Dashboard
                 </a>
-
+                <div class="dropdown-divider"></div>
+                <a href="{{ route('logout') }}" class="dropdown-item text-danger font-weight-bold">
+                    <i class="fas fa-sign-out-alt mr-2"></i> Sign Out
+                </a>
             </div>
         </li>
-
-
-
     </ul>
-    <!-- Raw Links -->
-
 </nav>
+<div class="druk-brocade-strip" aria-hidden="true"></div>

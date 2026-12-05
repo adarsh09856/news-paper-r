@@ -1,147 +1,115 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="en">
 <head>
-    @php
-    $settings = settings();
-    @endphp
-    <meta charset="{{ config('app.charset') }}">
-    <meta name="viewport" content="{{ __('width=device-width, initial-scale=1') }}">
-    <!-- favicon -->
-    <link rel="icon" href="{{ asset($settings->favicon) }}">
-
-    <title>{{ $settings->title }}</title>
-
-    <!-- Google Font: Source Sans Pro -->
-    <link rel="stylesheet" href="{{ asset('public/admin/fonts/google-font-sans.css') }}">
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="{{ asset('public/admin/plugins/fontawesome-free/css/all.min.css') }}">
-    <!-- icheck bootstrap -->
-    <link rel="stylesheet" href="{{ asset('public/admin/plugins/icheck-bootstrap/icheck-bootstrap.min.css') }}">
-    <!-- Theme style -->
-    <link rel="stylesheet" href="{{ asset('public/admin/dist/css/adminlte.min.css') }}">
-    <link rel="stylesheet" href="{{ asset('public/admin/css/login.css') }}">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Staff Console Login — Druk Gi Khabar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700;900&family=Inter:wght@400;500;600;700;800&family=Noto+Serif+Tibetan:wght@600;700&display=swap" rel="stylesheet">
     <style>
-        .forgetsec a{
-            color: black;
-            font-size: 13px;
-            padding: 4px;
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Inter', system-ui, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background:
+                linear-gradient(135deg, rgba(38, 9, 9, 0.84), rgba(20, 10, 8, 0.72)),
+                url('{{ asset('public/uploads/images/bhutan/hero-dzong.webp') }}') center/cover no-repeat;
+            color: #FFFDF6;
         }
-        .forgetpass{
-            padding-right: 20px;
+        .login-glass {
+            width: 100%;
+            max-width: 440px;
+            border-radius: 18px;
+            background: rgba(34, 14, 13, 0.72);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(242, 217, 139, 0.35);
+            box-shadow: 0 32px 64px -16px rgba(0, 0, 0, 0.65);
+            overflow: hidden;
         }
+        .brocade {
+            height: 6px;
+            background: repeating-linear-gradient(90deg, #7A1C1C 0 24px, #C99A2B 24px 36px, #4D0F0F 36px 48px, #E4D8BE 48px 54px);
+        }
+        .login-body { padding: 2rem; }
+        .dz { font-family: 'Noto Serif Tibetan', serif; font-size: 1.65rem; color: #F2D98B; font-weight: 700; text-align: center; }
+        .title { font-family: 'Fraunces', serif; font-size: 1.45rem; letter-spacing: 0.12em; font-weight: 900; text-align: center; margin: 0.2rem 0 0; }
+        .sub { text-align: center; font-size: 0.82rem; color: rgba(255, 255, 255, 0.72); margin: 0.35rem 0 1.5rem; }
+        label { display: block; font-size: 0.78rem; font-weight: 700; color: #F2D98B; margin-bottom: 0.35rem; }
+        input[type="email"], input[type="password"] {
+            width: 100%;
+            min-height: 46px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.08);
+            color: #FFFFFF;
+            padding: 0.6rem 0.9rem;
+            font-size: max(1rem, 0.92rem);
+            margin-bottom: 1rem;
+        }
+        input:focus { outline: 2px solid #C99A2B; border-color: #C99A2B; }
+        .btn-submit {
+            width: 100%;
+            min-height: 46px;
+            border: 0;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #C99A2B, #E6BA4E);
+            color: #1F120E;
+            font-weight: 800;
+            font-size: 0.95rem;
+            cursor: pointer;
+            margin-top: 0.4rem;
+        }
+        .btn-submit:hover { filter: brightness(1.07); }
+        .alert-err {
+            background: rgba(220, 38, 38, 0.22);
+            border: 1px solid rgba(248, 113, 113, 0.55);
+            color: #FECACA;
+            padding: 0.7rem 0.9rem;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            margin-bottom: 1rem;
+        }
+        .back-link { display: block; text-align: center; margin-top: 1.25rem; font-size: 0.8rem; color: rgba(255, 255, 255, 0.72); text-decoration: none; }
+        .back-link:hover { color: #F2D98B; text-decoration: underline; }
     </style>
-
-
 </head>
 <body>
-    
-<!-- /.login-box -->
+    <main class="login-glass">
+        <div class="brocade" aria-hidden="true"></div>
+        <div class="login-body">
+            <div class="dz">{{ newsroomSetting('masthead_dz', 'འབྲུག་གི་གནས་ཚུལ།') }}</div>
+            <h1 class="title">DRUK GI KHABAR</h1>
+            <p class="sub">Editorial &amp; Super Admin Command Console</p>
 
-<div class="new-login-section">
-    <div class="row">
-        <div class="col-md-6">
-            <div class="login-bg"><img src="{{ asset('public/admin/img/login/login-bgjpg.jpg') }}" alt=""></div>
+            @if(session('error'))
+                <div class="alert-err" role="alert">{{ session('error') }}</div>
+            @endif
+            @if($errors->any())
+                <div class="alert-err" role="alert">{{ $errors->first() }}</div>
+            @endif
+
+            <form action="{{ route('login') }}" method="POST">
+                @csrf
+                <div>
+                    <label for="staff-email">Staff Email</label>
+                    <input id="staff-email" type="email" name="email" value="{{ old('email') }}" required autocomplete="email" placeholder="superadmin@gmail.com">
+                </div>
+                <div>
+                    <label for="staff-password">Password</label>
+                    <input id="staff-password" type="password" name="password" required autocomplete="current-password" placeholder="Enter password">
+                </div>
+                <button type="submit" class="btn-submit">Sign In to Console</button>
+            </form>
+
+            <a href="{{ route('home') }}" class="back-link">← Return to Druk Gi Khabar Homepage</a>
         </div>
-    </div>
-    <div class="login-form-section">
-        <div class="row">
-            <div class="col-md-6">
-                <div class="login-left-img">
-                    <img src="{{ asset('public/admin/img/login/login-left.png') }}" alt="">
-                </div>
-            </div>
-            <div class="col-md-6">
-
-                <div id="loginMessage">
-                    @if (session()->has('message'))
-                        <div class="alert alert-{{session('type')}}">
-                            {{session('message')}}
-                        </div>
-
-                    @endif
-                </div>
-                <div class="new-login-form">
-                    <form action="{{ route('login') }}" method="post">
-                        @csrf
-                        <h2>{{ __('Welcome to') }} <span>{{ __('Maan News') }}</span></h2>
-                        <p> {{ __('Welcome back, Please login in to your account') }}</p>
-                        <div class="login-input-item">
-                            <div class="input-group">
-                                <span class="left-img"><img src="{{ asset('public/admin/img/login/user.svg') }}" alt="icon"></span>
-                                <input type="email" name="email" id="email" class="form-control" placeholder="Email">
-                            </div>
-                        </div>
-                        <div class="login-input-item">
-                            <div class="input-group">
-                                <span class="left-img"><img src="{{ asset('public/admin/img/login/lock.svg') }}" alt="icon"></span>
-                                <div class="input-wrp">
-                                    <input type="password"  name="password" id="password"  class="form-control passwordhide" placeholder="Password">
-                                    <span class="hide-pass"><img src="{{ asset('public/admin/img/login/eye-slash.svg') }}" alt="icon"></span>
-                                    <span class="hideicon"><img src="{{ asset('public/admin/img/login/eye-slash.svg') }}" alt="icon"></span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="remember-check">
-                            <label>
-                                <input type="checkbox">
-                                <span>{{ __('Remember me') }}</span>
-                            </label>
-                            <a href="#" class="forget-pass">{{ __('Forgot Password?') }}</a>
-                        </div>
-                        <button type="submit" class="login-btn">{{ __('LogIn') }}</button>
-                        <div class="login-button-group">
-                            <a href="#" class="login-btn" onclick="copy('superadmin21@gmail.com', 'superadmin21')" data-toggle="tooltip" data-placement="top">
-                                <i class="fas fa-lock"></i>
-                                {{ __('Super Admin') }}
-                            </a>
-
-                            <a href="#"  class="login-btn" onclick="copy('admin21@gmail.com', 'admin21')" data-toggle="tooltip" data-placement="top">
-                                <i class="fas fa-lock"></i>
-                                {{ __('Admin') }}
-                            </a>
-
-                            <a href="#"  class="login-btn" onclick="copy('editor21@gmail.com', 'editor21')" data-toggle="tooltip" data-placement="top">
-                                <i class="fas fa-lock"></i>
-                                {{ __('Editor') }}
-                            </a>
-                            <a href="#"  class="login-btn" onclick="copy('reporter21@gmail.com', 'reporter21')" data-toggle="tooltip" data-placement="top">
-                                <i class="fas fa-lock"></i>
-                                {{ __('Reporter') }}
-                            </a>
-                            <a href="#"  class="login-btn" onclick="copy('accountant21@gmail.com', 'accountant21')" data-toggle="tooltip" data-placement="top">
-                                <i class="fas fa-lock"></i>
-                                {{ __('Accountant') }}
-                            </a>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- jQuery -->
-<script src="{{ asset('public/admin/plugins/jquery/jquery.min.js') }}"></script>
-<!-- Bootstrap 4 -->
-<script src="{{ asset('public/admin/plugins/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
-<!-- AdminLTE App -->
-<script src="{{ asset('public/admin/dist/js/adminlte.min.js') }}"></script>
-<!-- Login JS -->
-<script src="{{ asset('public/admin/js/login.js') }}"></script>
-
-<script>
-        $(".hide-pass").click(function() {
-            $(".passwordhide").attr("type", "text");
-            $(".hide-pass").hide();
-            $(".hideicon").show();
-        });
-        
-        $(".hideicon").click(function() {
-            $(".passwordhide").attr("type", "password");
-            $(".hideicon").hide();
-            $(".hide-pass").show();
-        });
-</script>
-
+    </main>
 </body>
 </html>

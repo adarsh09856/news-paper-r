@@ -20,8 +20,7 @@
     <link rel="stylesheet" href="{{ asset('public/admin/plugins/tempusdominus-bootstrap-4/css/tempusdominus-bootstrap-4.min.css') }}">
     <!-- iCheck -->
     <link rel="stylesheet" href="{{ asset('public/admin/plugins/icheck-bootstrap/icheck-bootstrap.min.css') }}">
-    <!-- JQVMap -->
-    <link rel="stylesheet" href="{{ asset('public/admin/plugins/jqvmap/jqvmap.min.css') }}">
+    {{-- JQVMap CSS removed to eliminate SVG dimension console error --}}
     <!-- Theme style -->
     <link rel="stylesheet" href="{{ asset('public/admin/dist/css/adminlte.min.css') }}">
     <!-- overlayScrollbars -->
@@ -35,8 +34,13 @@
     <!-- toastr -->
     <link rel="stylesheet" href="{{ asset('public/admin/plugins/toastr/toastr.css') }}">
     <!-- toastr -->
+    <!-- Google Font: Fraunces, Inter & Noto Serif Tibetan -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700;900&family=Inter:wght@400;500;600;700;800&family=Noto+Serif+Tibetan:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('public/admin/css/druk-admin-glass.css') }}?v=20261205">
 </head>
-<body  class="hold-transition sidebar-mini layout-fixed">
+<body class="hold-transition sidebar-mini layout-fixed druk-admin-body">
 <div class="wrapper">
 
     <!-- Preloader -->
@@ -137,17 +141,7 @@
 <script src="{{ asset('public/admin/plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js') }}"></script>
 <!-- AdminLTE App -->
 <script src="{{ asset('public/admin/dist/js/adminlte.js') }}"></script>
-<!-- AdminLTE for demo purposes -->
-<script src="{{ asset('public/admin/dist/js/demo.js') }}"></script>
-
-@if (\Route::current()->getName() == 'admin.dashboard')
-    <!-- Sparkline -->
-    <script src="{{ asset('public/admin/plugins/sparklines/sparkline.js') }}"></script>
-    <!-- JQVMap -->
-    <script src="{{ asset('public/admin/plugins/jqvmap/jquery.vmap.min.js') }}"></script>
-    <script src="{{ asset('public/admin/plugins/jqvmap/maps/jquery.vmap.usa.js') }}"></script>
-    <script src="{{ asset('public/admin/dist/js/pages/dashboard.js') }}"></script>
-@endif
+<!-- Druk Gi Khabar Executive Console Charts use bundled Chart.min.js -->
 @if(\Route::current()->getName() != 'admin.dashboard')
     <audio id="myAudio">
 

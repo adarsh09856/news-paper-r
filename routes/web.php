@@ -18,6 +18,7 @@ use App\Http\Controllers\Frontend\SignupController;
 use App\Http\Controllers\Frontend\SigninController;
 use App\Http\Controllers\Maan\MaanuserController;
 use App\Http\Controllers\Frontend\SearchController;
+use App\Http\Controllers\Frontend\NewsroomController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\UserController;
@@ -59,6 +60,13 @@ Route::get('/',[HomeController::class,'maanIndex'])->name('home');
 Route::get('/home-one',[HomeController::class,'maanIndex'])->name('home-one');
 Route::get('/home-two',[HomeController::class,'maanIndex'])->name('home-two');
 Route::get('/subscribe/ajax',[HomeController::class,'subscribeAjax'])->name('subscribe');
+Route::post('/subscribe/ajax',[HomeController::class,'subscribeAjax'])->name('subscribe.post');
+Route::post('/locale/switch',[NewsroomController::class,'setLocale'])->name('locale.switch');
+Route::post('/news-tip',[NewsroomController::class,'submitNewsTip'])->name('news.tip.store');
+Route::post('/poll/vote',[NewsroomController::class,'votePoll'])->name('poll.vote');
+Route::get('/archive/search',[NewsroomController::class,'searchArchive'])->name('archive.search');
+Route::get('/blog/read/{id}/{slug?}',[NewsroomController::class,'blogDetails'])->name('blog.details');
+Route::get('/epaper/download/{epaper}',[NewsroomController::class,'trackEpaperDownload'])->name('epaper.download');
 //route search
 Route::get('/search',[SearchController::class,'maanSearch'])->name('search');
 
@@ -297,6 +305,41 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function (){
     Route::get('/publish/status/ajax',[AjaxController::class,'maanPublishStatus'])->name('publish.status.ajax');
     //route theme color change
     Route::get('/publish/theme-color/ajax',[AjaxController::class,'maanPublishThemeColor'])->name('publish.theme-color.ajax');
+
+    // Druk Gi Khabar Newsroom Controls (Super Admin, Admin, Editor)
+    Route::group(['middleware' => ['role:super-admin,admin,editor'], 'prefix' => 'newsroom', 'as' => 'newsroom.'], function () {
+        Route::get('/settings', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'settingsIndex'])->name('settings');
+        Route::post('/settings', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'settingsUpdate'])->name('settings.update');
+
+        Route::get('/events', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'eventsIndex'])->name('events');
+        Route::post('/events', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'eventsStore'])->name('events.store');
+        Route::put('/events/{event}', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'eventsUpdate'])->name('events.update');
+        Route::delete('/events/{event}', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'eventsDestroy'])->name('events.destroy');
+
+        Route::get('/polls', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'pollsIndex'])->name('polls');
+        Route::post('/polls', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'pollsStore'])->name('polls.store');
+        Route::post('/polls/{poll}/activate', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'pollsActivate'])->name('polls.activate');
+        Route::delete('/polls/{poll}', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'pollsDestroy'])->name('polls.destroy');
+
+        Route::get('/epapers', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'epapersIndex'])->name('epapers');
+        Route::post('/epapers', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'epapersStore'])->name('epapers.store');
+        Route::delete('/epapers/{epaper}', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'epapersDestroy'])->name('epapers.destroy');
+    });
+
+    // Reader News Tips Inbox (also accessible to Reporters for assigned tips)
+    Route::group(['middleware' => ['role:super-admin,admin,editor,reporter'], 'prefix' => 'newsroom', 'as' => 'newsroom.'], function () {
+        Route::get('/tips', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'tipsIndex'])->name('tips');
+        Route::put('/tips/{tip}', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'tipsUpdate'])->name('tips.update');
+        Route::delete('/tips/{tip}', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'tipsDestroy'])->name('tips.destroy');
+    });
+
+    // Super Admin Exclusive Command Center
+    Route::group(['middleware' => ['role:super-admin'], 'prefix' => 'super-control', 'as' => 'super.'], function () {
+        Route::get('/', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'superControlIndex'])->name('control');
+        Route::post('/features', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'superFeaturesUpdate'])->name('features.update');
+        Route::post('/users/{user}/role', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'superUserRoleUpdate'])->name('user.role');
+        Route::post('/system-action', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'superSystemAction'])->name('system.action');
+    });
 });
 //route maan user
 Route::prefix('maanuser')->name('maanuser.')->group(function (){

@@ -27,27 +27,13 @@ class AuthServiceProvider extends ServiceProvider
     {
         $this->registerPolicies();
 
-        Gate::define('isSuperAdmin', function (User $user) {
-
-            return $user->roles()->first()->slug == 'super-admin' ;
-
-        });
-        Gate::define('isAdmin', function (User $user) {
-
-            return $user->roles->first()->slug == 'admin' ;
-        });
-        Gate::define('isEditor', function (User $user) {
-
-            return $user->roles->first()->slug == 'editor' ;
-        });
-        Gate::define('isAccountent', function (User $user) {
-
-            return $user->roles->first()->slug == 'accountent' ;
-        });
-        Gate::define('isReporter', function (User $user) {
-
-            return $user->roles->first()->slug == 'reporter' ;
-        });
+        Gate::define('isSuperAdmin', fn (User $user) => $user->hasRole('super-admin'));
+        Gate::define('isAdmin', fn (User $user) => $user->hasRole('admin'));
+        Gate::define('isEditor', fn (User $user) => $user->hasRole('editor'));
+        Gate::define('isAccountent', fn (User $user) => $user->hasRole('accountent'));
+        Gate::define('isReporter', fn (User $user) => $user->hasRole('reporter'));
+        Gate::define('canManageNewsroom', fn (User $user) => $user->hasRole('super-admin') || $user->hasRole('admin') || $user->hasRole('editor'));
+        Gate::define('canManageSystem', fn (User $user) => $user->hasRole('super-admin'));
 
         Passport::routes();
 //        Passport::tokensExpireIn(now()->addDays(30));

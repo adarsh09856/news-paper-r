@@ -1,53 +1,68 @@
-<div class="maan-top-bar">
-    <div class="container">
-        <div class="row align-items-center">
+@php
+    $lang = session('druk_locale', 'dz');
+    $weatherThimphu = newsroomSetting('weather_thimphu', '8°C');
+    $displayDate = \Carbon\Carbon::now()->format('l, d M Y');
+@endphp
+<div class="druk-topbar">
+    <div class="druk-container druk-topbar-inner">
+        <div class="druk-topbar-meta">
+            <span class="hidden-sm">{{ $displayDate }}</span>
+            <span aria-hidden="true">•</span>
+            <span>☀ Thimphu {{ $weatherThimphu }}</span>
+            <span class="font-dz" style="opacity: 0.78;">ཐིམ་ཕུག།</span>
+        </div>
 
-            <div class="col-sm-6 col-md-9 col-xl-10 date-time">
-                <div class="maan-current-date">
-                    <span class="icon"><svg viewBox="0 0 477.867 477.867"><path d="M119.467,0C110.041,0,102.4,7.641,102.4,17.067V51.2h34.133V17.067C136.533,7.641,128.892,0,119.467,0z"></path><path d="M358.4,0c-9.426,0-17.067,7.641-17.067,17.067V51.2h34.133V17.067C375.467,7.641,367.826,0,358.4,0z"></path> <path d="M426.667,51.2h-51.2v68.267c0,9.426-7.641,17.067-17.067,17.067s-17.067-7.641-17.067-17.067V51.2h-204.8v68.267 c0,9.426-7.641,17.067-17.067,17.067s-17.067-7.641-17.067-17.067V51.2H51.2C22.923,51.2,0,74.123,0,102.4v324.267 c0,28.277,22.923,51.2,51.2,51.2h375.467c28.277,0,51.2-22.923,51.2-51.2V102.4C477.867,74.123,454.944,51.2,426.667,51.2z M443.733,426.667c0,9.426-7.641,17.067-17.067,17.067H51.2c-9.426,0-17.067-7.641-17.067-17.067V204.8h409.6V426.667z"></path><path d="M353.408,243.942c-6.664-6.669-17.472-6.672-24.141-0.009L204.8,368.401l-56.201-56.201 c-6.669-6.664-17.477-6.66-24.141,0.009c-6.664,6.669-6.66,17.477,0.009,24.141l68.267,68.267c6.665,6.663,17.468,6.663,24.132,0 L353.4,268.083C360.068,261.419,360.072,250.611,353.408,243.942z"></path></svg></span>
-                    <span class="maan-current-week" id="maan-current-week-day"></span> {{ __(':') }} <span class="maan-current-day" id="maan-current-date"> </span>
-
-                </div>
-                <div class="digital-clock" id="clock"></div>
-
-
+        <div class="druk-topbar-actions">
+            <div class="druk-lang-group" role="group" aria-label="Language toggle">
+                <button type="button"
+                        class="druk-lang-btn {{ $lang === 'dz' ? 'is-active' : '' }}"
+                        data-lang-btn="dz"
+                        aria-pressed="{{ $lang === 'dz' ? 'true' : 'false' }}">
+                    Dzongkha
+                </button>
+                <button type="button"
+                        class="druk-lang-btn {{ $lang !== 'dz' ? 'is-active' : '' }}"
+                        data-lang-btn="en"
+                        aria-pressed="{{ $lang !== 'dz' ? 'true' : 'false' }}">
+                    English
+                </button>
             </div>
-            <div class="col-sm-4 col-md-3  col-xl-2">
-                <div class="maan-social-link">
-                    <ul>
-                        @foreach($socials as $social)
-                            <li><a href="{{$social->url}}"><i class="{{$social->icon_code}}"></i></a></li>
-                        @endforeach
 
-                    </ul>
-                </div>
-            </div>
+            <button type="button"
+                    id="druk-search-toggle"
+                    class="druk-topbar-btn"
+                    aria-expanded="false"
+                    aria-controls="druk-search-drawer">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <span>Search</span>
+            </button>
+
+            <a href="{{ route('home') }}#epaper" class="druk-btn-gold">e-Paper</a>
+            <a href="#newsletter" class="druk-link-underline">Subscribe</a>
+            @if(Auth::guard('maanuser')->check())
+                <a href="{{ route('maanuser.index') }}" class="druk-link-underline">Reader Portal</a>
+            @else
+                <a href="{{ route('signin') }}" class="druk-link-underline">Sign In</a>
+            @endif
+        </div>
+    </div>
+
+    <div id="druk-search-drawer" class="druk-search-drawer" hidden>
+        <div class="druk-container">
+            <search>
+                <form action="{{ route('search') }}" method="GET" class="druk-search-form">
+                    <label for="druk-top-search" class="visually-hidden">Search headlines, topics or districts</label>
+                    <input type="search"
+                           id="druk-top-search"
+                           name="search"
+                           class="druk-search-input"
+                           value="{{ request('search') }}"
+                           placeholder="Search headlines, Dzongkha titles, topics or districts...">
+                    <button type="submit" class="druk-btn-gold" style="min-height:44px;padding-inline:1rem;">Search</button>
+                    <button type="button" id="druk-search-close" class="druk-topbar-btn" style="background:rgba(255,255,255,0.12);border-radius:0.25rem;min-height:44px;padding-inline:0.8rem;">Close</button>
+                </form>
+            </search>
+            <div id="druk-search-live" role="status" aria-live="polite" style="font-size:0.78rem;color:#F7EBC8;margin-top:0.45rem;"></div>
         </div>
     </div>
 </div>
-<script>
-    function currentTime() {
-        var date = new Date(); /* creating object of Date class */
-        var hour = date.getHours();
-        var min = date.getMinutes();
-        var sec = date.getSeconds();
-        hour = updateTime(hour);
-        min = updateTime(min);
-        sec = updateTime(sec);
-        var midday = "AM";
-        midday = (hour >= 12) ? "PM" : "AM";
-        hour = (hour == 0) ? 12 : ((hour > 12) ? (hour - 12): hour);
-        document.getElementById("clock").innerText = hour + " : " + min + " : " + sec + " " + midday; /* adding time to the div */
-        var t = setTimeout(function(){ currentTime() }, 1000); /* setting timer */
-    }
-
-    function updateTime(k) {
-        if (k < 10) {
-            return "0" + k;
-        }
-        else {
-            return k;
-        }
-    }
-    currentTime(); /* calling currentTime() function to initiate the process */
-</script>

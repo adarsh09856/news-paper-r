@@ -84,8 +84,9 @@ class NewscategoryController extends Controller
             }
         }
 
-        $newscategories->name     = trim($request->name) ;
-        $newscategories->slug     = trim(strtolower($request->slug)) ;
+        $newscategories->name          = trim($request->name) ;
+        $newscategories->dzongkha_name = trim((string) $request->input('dzongkha_name', ''));
+        $newscategories->slug          = trim(strtolower($request->slug)) ;
         $newscategories->type     = trim(strtolower($request->type)) ;
         $newscategories->image    = $image_urls ;
         $newscategories->user_id  = Auth()->user()->id;
@@ -150,7 +151,14 @@ class NewscategoryController extends Controller
 
         Newscategory::updateOrCreate(
             ['id'=>$newscategory->id],
-            ['name'=>$request->name,'slug'=>trim(strtolower($request->slug)),'type'=>trim(strtolower($request->type)),'image'=>$image_urls,'user_id'=> Auth()->user()->id]
+            [
+                'name'=>$request->name,
+                'dzongkha_name'=>trim((string) $request->input('dzongkha_name', $newscategory->dzongkha_name)),
+                'slug'=>trim(strtolower($request->slug)),
+                'type'=>trim(strtolower($request->type)),
+                'image'=>$image_urls,
+                'user_id'=> Auth()->user()->id
+            ]
         );
         //session message
         $this->setSuccess('Updated');

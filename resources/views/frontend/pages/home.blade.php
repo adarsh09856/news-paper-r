@@ -1,1280 +1,738 @@
 @extends('frontend.master')
+
 @section('meta_content')
-    @include('frontend.pages.meta')
-
+    @php $siteSeo = seooptimization(); $siteSettings = settings(); @endphp
+    <meta name="keywords" content="{{ optional($siteSeo)->keywords ?: 'Druk Gi Khabar, Bhutan News, Dzongkha, Thimphu' }}">
+    <meta name="title" content="{{ optional($siteSeo)->meta_title ?: 'Druk Gi Khabar • འབྲུག་གི་གནས་ཚུལ།' }}">
+    <meta name="description" content="{{ optional($siteSeo)->meta_description ?: 'A bilingual Bhutanese newspaper reporting with care, culture and clarity.' }}">
+    <meta property="og:image" content="{{ asset('public/uploads/images/bhutan/hero-dzong.webp') }}">
 @endsection
+
 @section('main_content')
-    <!-- Maan Top News Start -->
-    <section class="maan-top-news-section">
-        <div class="container">
-            <div class="row">
-                @foreach($latestnews->take(3) as $lastnews)
-                <div class="@if($loop->first) col-lg-6 topnews-big-card  @else col-lg-3 @endif">
-                    <div class="card maan-card-img">
-                        @if ($lastnews->image)
-                            @php
-                                $images = json_decode($lastnews->image);
-                            @endphp
-                            @if($images!='')
-                                @foreach ($images as $image)
-                                    @if (File::exists($image))
-                                        <a class="topnews-thumb" href="
-                                    @if($lastnews->news_categoryslug)
-                                        @if(Route::has(strtolower($lastnews->news_categoryslug)))
-                                        {{ route( strtolower($lastnews->news_categoryslug).'.details',['id'=>$lastnews->id,'slug'=>\Illuminate\Support\Str::slug($lastnews->title)]) }}
-                                        @endif
-                                        @endif
-                                            ">
-                                        <img loading="lazy" src="{{ asset($image) }}" alt="{{ asset($image) }}" >
+@php
+    $articleUrl = function ($item) {
+        $slug = !empty($item->news_categoryslug) ? strtolower($item->news_categoryslug) : 'national-news';
+        if (Route::has($slug . '.details')) {
+            return route($slug . '.details', ['id' => $item->id, 'slug' => \Illuminate\Support\Str::slug($item->title)]);
+        }
+        $firstCat = newscategories()->first();
+        if ($firstCat && Route::has(strtolower($firstCat->slug) . '.details')) {
+            return route(strtolower($firstCat->slug) . '.details', ['id' => $item->id, 'slug' => \Illuminate\Support\Str::slug($item->title)]);
+        }
+        return url('/');
+    };
 
-                                        </a>
-                                    @endif
-                                @endforeach
-                            @endif
+    $heroLead = $latestnews->first();
+    $heroSide = $latestnews->slice(1, 2);
+    $todayStories = $latestnews->take(9);
+    $todayCats = $todayStories->pluck('news_category')->filter()->unique()->values();
+    $firstLeadId = optional($heroLead)->id;
+    $activePollOptions = optional($activePoll)->options ?? collect();
+    $totalPollVotes = max(1, (int) $activePollOptions->sum('votes_count'));
+@endphp
 
+<main class="druk-container">
+    {{-- 1. HERO GRID + SIDEBAR UPDATES TABS --}}
+    <section class="druk-hero-section" aria-label="Lead stories and latest updates">
+        @if($heroLead)
+            @php
+                $heroImg = asset(primaryArticleImage($heroLead->image, 'public/uploads/images/bhutan/hero-dzong.webp'));
+                $heroCatSlug = !empty($heroLead->news_categoryslug) ? strtolower($heroLead->news_categoryslug) : null;
+                $heroCatUrl = ($heroCatSlug && Route::has($heroCatSlug)) ? route($heroCatSlug, [$heroLead->news_category]) : url('/#national');
+            @endphp
+            <article class="druk-hero-lead">
+                <img src="{{ $heroImg }}"
+                     alt="{{ $heroLead->title }}"
+                     fetchpriority="high"
+                     loading="eager"
+                     width="800"
+                     height="520">
+                <div class="druk-hero-scrim" aria-hidden="true"></div>
+                <div class="druk-hero-content">
+                    <span class="druk-badge-gold">
+                        {{ strtoupper($heroLead->news_category ?: 'NATIONAL') }} • {{ $heroLead->date ? date('d M', strtotime($heroLead->date)) : 'TODAY' }}
+                    </span>
+                    <h2 class="druk-hero-title">
+                        <a href="{{ $articleUrl($heroLead) }}">{{ $heroLead->title }}</a>
+                    </h2>
+                    @if(!empty($heroLead->dzongkha_title))
+                        <p class="druk-hero-dz">{{ $heroLead->dzongkha_title }}</p>
+                    @endif
+                    <p class="druk-hero-summary">{{ \Illuminate\Support\Str::limit($heroLead->summary, 155) }}</p>
+                    <div class="druk-hero-cta">
+                        <a href="{{ $articleUrl($heroLead) }}" class="druk-cta-solid">Read the story</a>
+                        <a href="{{ $heroCatUrl }}" class="druk-cta-outline">More from {{ $heroLead->location ?: 'Thimphu' }}</a>
+                    </div>
+                </div>
+            </article>
+        @endif
+
+        <div class="druk-hero-stack">
+            @foreach($heroSide as $idx => $sideItem)
+                @php
+                    $fallbackSide = $idx === 0 ? 'public/uploads/images/bhutan/mask-dance.webp' : 'public/uploads/images/bhutan/rice-terraces.webp';
+                    $sideImg = asset(primaryArticleImage($sideItem->image, $fallbackSide));
+                @endphp
+                <article class="druk-hero-subcard">
+                    <img src="{{ $sideImg }}" alt="{{ $sideItem->title }}" loading="lazy" width="480" height="320">
+                    <div class="druk-hero-scrim" aria-hidden="true"></div>
+                    <div class="druk-hero-subcard-body">
+                        <span style="font-size:0.65rem;font-weight:900;letter-spacing:0.12em;color:var(--gold-light);text-transform:uppercase;">
+                            {{ strtoupper($sideItem->news_category ?: 'FEATURED') }}
+                        </span>
+                        <h3 class="druk-hero-subcard-title">
+                            <a href="{{ $articleUrl($sideItem) }}">{{ $sideItem->title }}</a>
+                        </h3>
+                        <span style="font-size:0.75rem;color:rgba(255,255,255,0.75);">
+                            {{ $sideItem->date ? date('d M', strtotime($sideItem->date)) : 'Today' }} • {{ $sideItem->location ?: 'Bhutan' }}
+                        </span>
+                    </div>
+                </article>
+            @endforeach
+        </div>
+
+        <aside class="druk-sidebar-box" data-tabs-root aria-label="Newsroom updates">
+            <div class="druk-sidebar-top">
+                <span style="font-size:0.68rem;font-weight:900;letter-spacing:0.16em;color:var(--maroon);">LATEST UPDATES</span>
+                <span class="font-dz" style="font-size:0.74rem;color:var(--muted);">གསར་བརྗེ།</span>
+            </div>
+
+            <div class="druk-tab-row" role="tablist" aria-label="Updates tabs">
+                <button type="button" class="druk-tab-btn is-active" role="tab" aria-selected="true" data-tab-target="latest">Latest</button>
+                <button type="button" class="druk-tab-btn" role="tab" aria-selected="false" data-tab-target="popular">Most Read</button>
+                <button type="button" class="druk-tab-btn" role="tab" aria-selected="false" data-tab-target="comments">Comments</button>
+            </div>
+
+            <div class="druk-tab-panel" data-tab-panel="latest" role="tabpanel">
+                @foreach($latestnews->take(4) as $upd)
+                    <a href="{{ $articleUrl($upd) }}" class="druk-update-item">
+                        <span class="druk-update-time">{{ $upd->date ? date('d M', strtotime($upd->date)) : 'NOW' }}</span>
+                        <span class="druk-update-headline">{{ \Illuminate\Support\Str::limit($upd->title, 66) }}</span>
+                    </a>
+                @endforeach
+            </div>
+
+            <div class="druk-tab-panel" data-tab-panel="popular" role="tabpanel" hidden>
+                @foreach($popularsnews->take(4) as $pop)
+                    <a href="{{ $articleUrl($pop) }}" class="druk-update-item">
+                        <span class="druk-update-time">{{ number_format((int) $pop->viewers) }} reads</span>
+                        <span class="druk-update-headline">{{ \Illuminate\Support\Str::limit($pop->title, 66) }}</span>
+                    </a>
+                @endforeach
+            </div>
+
+            <div class="druk-tab-panel" data-tab-panel="comments" role="tabpanel" hidden>
+                @forelse($recentComments->take(4) as $cmt)
+                    <div class="druk-update-item">
+                        <span class="druk-update-time">{{ $cmt->name }}</span>
+                        <span class="druk-update-headline">“{{ \Illuminate\Support\Str::limit($cmt->comment, 60) }}”</span>
+                    </div>
+                @empty
+                    <div class="druk-update-item">
+                        <span class="druk-update-time">Readers</span>
+                        <span class="druk-update-headline">Join the conversation on today’s articles below.</span>
+                    </div>
+                @endforelse
+            </div>
+
+            <a href="#archive" class="druk-sidebar-cta">View all updates</a>
+        </aside>
+    </section>
+
+    {{-- 2. TOP BHUTAN SPONSOR CALLOUT --}}
+    <section aria-label="Advertisement" style="margin-bottom:2rem;">
+        <div class="druk-ad-label">— ADVERTISEMENT —</div>
+        <div class="druk-sponsor-top">
+            <div>
+                <div style="font-size:0.75rem;font-weight:800;color:var(--maroon);letter-spacing:0.14em;text-transform:uppercase;">
+                    {{ newsroomSetting('top_sponsor_kicker', 'BHUTAN • JOURNEY • TRUST') }}
+                </div>
+                <h3 class="font-display" style="font-size:1.5rem;margin:0.25rem 0 0;">
+                    {{ newsroomSetting('top_sponsor_title', 'Fly with the colours of home.') }}
+                </h3>
+                <p style="font-size:0.88rem;color:var(--muted);margin:0.25rem 0 0;">
+                    {{ newsroomSetting('top_sponsor_subtitle', 'A premium placement for a Bhutanese brand. 300 × 250 • Thimphu') }}
+                </p>
+            </div>
+            <a href="{{ route('contactus') }}" class="druk-btn-maroon" style="flex-shrink:0;">Advertise Here</a>
+        </div>
+    </section>
+
+    {{-- 3. TODAY'S NEWS WITH DYNAMIC CATEGORY FILTERING & BOOKMARKS --}}
+    <section id="national" style="padding-bottom:2.5rem;">
+        <div class="druk-section-head">
+            <div>
+                <div class="druk-kicker">EVERYDAY POST</div>
+                <h2 class="druk-sec-title">Today’s News</h2>
+                <div class="druk-sec-dz">དེ་རིང་གི་གནས་ཚུལ།</div>
+            </div>
+            <a href="{{ route('search') }}" class="druk-head-action">All stories →</a>
+        </div>
+
+        <div class="druk-pills-row" role="group" aria-label="Filter stories by category">
+            <button type="button" class="druk-pill is-active" data-filter-cat="All" aria-pressed="true">All</button>
+            @foreach($todayCats as $tCat)
+                <button type="button" class="druk-pill" data-filter-cat="{{ $tCat }}" aria-pressed="false">{{ $tCat }}</button>
+            @endforeach
+        </div>
+
+        <div class="druk-grid-3">
+            @foreach($todayStories->take(6) as $idx => $story)
+                @php
+                    $cardImg = asset(primaryArticleImage($story->image, 'public/uploads/images/bhutan/hero-dzong.webp'));
+                @endphp
+                <article class="druk-card"
+                         data-story-card
+                         data-story-cat="{{ $story->news_category }}"
+                         data-story-title="{{ $story->title }}"
+                         data-search-text="{{ $story->title }} {{ $story->dzongkha_title }} {{ $story->news_category }} {{ $story->location }}">
+                    <div class="druk-card-media">
+                        <a href="{{ $articleUrl($story) }}">
+                            <img src="{{ $cardImg }}" alt="{{ $story->title }}" loading="lazy" width="420" height="240">
+                        </a>
+                        <span class="druk-card-cat">{{ strtoupper($story->news_category ?: 'NEWS') }}</span>
+                        <button type="button"
+                                class="druk-bookmark-btn"
+                                data-bookmark-id="{{ $story->id }}"
+                                aria-label="Save story {{ $story->title }}"
+                                aria-pressed="false"
+                                title="Save story for offline reading list">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                        </button>
+                    </div>
+                    <div class="druk-card-body">
+                        <div class="druk-card-meta">
+                            <span>🕒 {{ $story->date ? date('d M Y', strtotime($story->date)) : 'Today' }}</span>
+                            <span>• {{ $story->location ?: 'Thimphu' }}</span>
+                        </div>
+                        <h3 class="druk-card-title">
+                            <a href="{{ $articleUrl($story) }}">{{ $story->title }}</a>
+                        </h3>
+                        @if(!empty($story->dzongkha_title))
+                            <p class="druk-card-dz">{{ $story->dzongkha_title }}</p>
                         @endif
-                            <span class="maan-tag-@if($loop->iteration==1)parpul @elseif($loop->iteration==2)green @elseif($loop->iteration==3)blue @elseif($loop->iteration==4)red  @endif">{{ $lastnews->news_category }}</span>
-                        <div class="card-body maan-card-body">
-                            <div class="maan-text">
-                                <h4>
-                                    <a href="
-                                    @if($lastnews->news_categoryslug)
-                                    @if(Route::has(strtolower($lastnews->news_categoryslug)))
-                                    {{ route( strtolower($lastnews->news_categoryslug).'.details',['id'=>$lastnews->id,'slug'=>\Illuminate\Support\Str::slug($lastnews->title)]) }}
-                                    @endif
-                                    @endif
-                                        ">
-                                        {{ $lastnews->title }}
-
-                                    </a>
-                                </h4>
-                                <ul>
-                                    @if($loop->first)
-                                        <li class="author">
-                                            <span class="maan-icon">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="14.485" height="16.182" viewBox="0 0 14.485 16.182">
-                                                <g  transform="translate(-24.165)">
-                                                    <g   data-name="Group 466" transform="translate(27.207)">
-                                                    <g   data-name="Group 465" transform="translate(0)">
-                                                        <path   data-name="Path 845" d="M114.993,0a4.2,4.2,0,1,0,4.2,4.2A4.213,4.213,0,0,0,114.993,0Z" transform="translate(-110.791)" fill="#fff"/>
-                                                    </g>
-                                                    </g>
-                                                    <g    data-name="Group 468" transform="translate(24.165 8.704)">
-                                                    <g   data-name="Group 467" transform="translate(0)">
-                                                        <path   data-name="Path 846" d="M38.619,250.9a3.918,3.918,0,0,0-.422-.771,5.222,5.222,0,0,0-3.614-2.275.773.773,0,0,0-.532.128,4.478,4.478,0,0,1-5.284,0,.688.688,0,0,0-.532-.128,5.185,5.185,0,0,0-3.614,2.275,4.516,4.516,0,0,0-.422.771.39.39,0,0,0,.018.349,7.318,7.318,0,0,0,.5.734,6.97,6.97,0,0,0,.844.954,11,11,0,0,0,.844.734,8.367,8.367,0,0,0,9.981,0,8.065,8.065,0,0,0,.844-.734,8.47,8.47,0,0,0,.844-.954,6.429,6.429,0,0,0,.5-.734A.313.313,0,0,0,38.619,250.9Z" transform="translate(-24.165 -247.841)" fill="#fff"/>
-                                                    </g>
-                                                    </g>
-                                                </g>
-                                                </svg>
-                                            </span>
-                                            <span class="maan-item-text"><a href="#">{{ $lastnews->reporter_name }}</a></span>
-                                        </li>
-                                    @endif
-                                    <li class="author-date">
-                                        <span class="maan-icon"><svg viewBox="0 0 512 512"><path d="M347.216,301.211l-71.387-53.54V138.609c0-10.966-8.864-19.83-19.83-19.83c-10.966,0-19.83,8.864-19.83,19.83v118.978 c0,6.246,2.935,12.136,7.932,15.864l79.318,59.489c3.569,2.677,7.734,3.966,11.878,3.966c6.048,0,11.997-2.717,15.884-7.952 C357.766,320.208,355.981,307.775,347.216,301.211z"/><path d="M256,0C114.833,0,0,114.833,0,256s114.833,256,256,256s256-114.833,256-256S397.167,0,256,0z M256,472.341 c-119.275,0-216.341-97.066-216.341-216.341S136.725,39.659,256,39.659c119.295,0,216.341,97.066,216.341,216.341 S375.275,472.341,256,472.341z"/></svg></span>
-                                        <span class="maan-item-text">{{ (new \Illuminate\Support\Carbon($lastnews->date))->format('d M, Y') }}</span>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
+                        <p class="druk-card-excerpt">{{ \Illuminate\Support\Str::limit($story->summary, 115) }}</p>
+                        <a href="{{ $articleUrl($story) }}" class="druk-card-link">READ STORY →</a>
                     </div>
-                </div>
-
-                @endforeach
-            </div>
+                </article>
+            @endforeach
         </div>
+        <div id="druk-today-empty" class="druk-status-msg" hidden>No stories matched this category in today’s featured lineup.</div>
     </section>
-    <!-- Maan Top News End -->
-    <!-- Maan Top Categories Start -->
-    <section class="maan-top-categories-section maan-slide">
-        <div class="container">
-            <div class="maan-title-border-none">
-                <div class="maan-title-text">
-                    <h2>{{ __('Top Categories') }}</h2>
-                </div>
-            </div>
-            <div class="row">
-                @foreach($newscategories as $newscategory)
-                <div class="col-sm-6 col-lg-4 col-xl-3">
-                    <div class="card maan-card-img">
-                        <a class="topcategories-thumb" href="  @if(Route::has(strtolower($newscategory->slug))){{ route(strtolower($newscategory->slug),$newscategory->name) }}@endif">
 
-                        <img loading="lazy" src="{{ asset($newscategory->image) }}" alt="{{$newscategory->name}}">
-
-                        </a>
-                        <div class="card-body maan-card-body">
-                            <a href="  @if(Route::has(strtolower($newscategory->slug))){{ route(strtolower($newscategory->slug),$newscategory->name) }}@endif">
-
-                                <span>{{ $newscategory->name }}</span>
-                                <span>{{ $newscategory->post_counter }} {{ __('Post') }}</span>
-                            </a>
-                        </div>
+    {{-- 4. EDITORIAL LETTER + REPORTERS PANEL + EVENTS + POLL + VALLEY WEATHER --}}
+    <section class="druk-grid-2" style="padding-bottom:2.5rem;">
+        <div style="display:flex;flex-direction:column;gap:1.5rem;">
+            {{-- Editor's Message --}}
+            <div class="druk-panel-white">
+                <div class="druk-section-head" style="margin-bottom:1rem;">
+                    <div>
+                        <div class="druk-kicker">EDITOR’S MESSAGE</div>
+                        <h2 class="druk-sec-title" style="font-size:clamp(1.4rem,2.4vw,1.9rem);">
+                            {{ newsroomSetting('editor_title', 'A paper that listens first') }}
+                        </h2>
+                        <div class="druk-sec-dz">རྩོམ་སྒྲིག་པའི་འཕྲིན།</div>
                     </div>
                 </div>
 
-                @endforeach
-
-            </div>
-        </div>
-    </section>
-    <!-- Maan Top Categories End -->
-    <!-- Maan Most Popular Start -->
-    <section class="maan-most-popular-section maan-slide-section">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-6">
-                    <div class="maan-title">
-                        <div class="maan-title-text">
-                            <h2>{{ __('Most Popular') }}</h2>
-                        </div>
+                <div style="display:flex;gap:1rem;align-items:flex-start;">
+                    <div class="druk-avatar-monogram" aria-hidden="true">{{ newsroomSetting('editor_initial', 'D') }}</div>
+                    <div style="min-width:0;">
+                        <p class="font-display" style="font-size:1.08rem;font-style:italic;line-height:1.5;margin:0;">
+                            {{ newsroomSetting('editor_quote', '“Good journalism begins in the village, the classroom and the market — not only in the capital.”') }}
+                        </p>
+                        <p style="font-size:0.86rem;font-weight:800;margin:0.75rem 0 0;">
+                            {{ newsroomSetting('editor_name', 'Dorji Wangchuk') }}
+                            <span style="font-weight:400;color:var(--muted);">• {{ newsroomSetting('editor_role', 'Editor-in-Chief') }}</span>
+                        </p>
+                        <p class="druk-prose" style="font-size:0.86rem;color:var(--muted);margin:0.45rem 0 0;">
+                            {{ newsroomSetting('editor_body', 'Our promise is simple: clear reporting, respect for culture and space for every reader’s voice.') }}
+                        </p>
+                        <button type="button" data-open-dialog="druk-editor-dialog" class="druk-btn-maroon" style="margin-top:0.85rem;font-size:0.75rem;min-height:38px;padding:0.45rem 0.9rem;">
+                            Read full message
+                        </button>
                     </div>
-                    <div class="maan-slide">
-                        @foreach($popularsnews as $popularnews)
-                        <div class="card maan-big-post">
-                            <div class="maan-post-img">
-                                @if ($popularnews->image)
-                                    @php
-                                        $images = json_decode($popularnews->image);
-                                    @endphp
-                                    @if($images!='')
-                                        @foreach ($images as $image)
-                                            @if (File::exists($image))
-                                                <a href="@if($popularnews->news_categoryslug){{ route( strtolower($popularnews->news_categoryslug).'.details',['id'=>$popularnews->id,'slug'=>\Illuminate\Support\Str::slug($popularnews->title)]) }} @endif">
-                                                    <img loading="lazy" src="{{ asset($image) }}" alt="top-news">
-                                                </a>
-                                            @endif
-                                        @endforeach
-                                    @endif
+                </div>
+            </div>
 
-                                @endif
+            {{-- Reporters Across Bhutan & Real News Tip Intake --}}
+            <div class="druk-panel-maroon">
+                <div style="display:flex;align-items:center;gap:0.45rem;color:var(--gold-light);font-size:0.72rem;font-weight:900;letter-spacing:0.14em;">
+                    <span>👥 REPORT PANEL • གསར་འགོད་པ།</span>
+                </div>
+                <h3 class="font-display" style="font-size:1.55rem;margin:0.45rem 0 0;color:#FFFFFF;">Reporters across Bhutan</h3>
 
-                                <span class="maan-tag-@if($loop->iteration==1)parpul @elseif($loop->iteration==2)green @elseif($loop->iteration==3)blue @elseif($loop->iteration==4)red  @endif">{{ $popularnews->news_category }}</span>
+                <div style="margin-top:0.9rem;">
+                    @forelse($bhutanReporters as $rep)
+                        <div class="druk-reporter-row">
+                            <div>
+                                <strong style="font-size:0.88rem;display:block;">{{ $rep->first_name }} {{ $rep->last_name }}</strong>
+                                <span style="font-size:0.76rem;color:rgba(255,255,255,0.72);">{{ $rep->beat_title ?: 'District Correspondent' }}</span>
                             </div>
-                            <div class="card-body maan-card-body pb-0">
-                                <div class="maan-text">
-                                    <h4><a href="@if($popularnews->news_categoryslug){{ route( strtolower($popularnews->news_categoryslug).'.details',['id'=>$popularnews->id,'slug'=>\Illuminate\Support\Str::slug($popularnews->title)]) }} @endif">{{ $popularnews->title }}</a></h4>
-                                    <ul>
-                                        <li class="author">
-                                            <span class="maan-icon">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="12.007" height="13.414" viewBox="0 0 12.007 13.414">
-                                            <g  transform="translate(-24.165)">
-                                                <g   data-name="Group 466" transform="translate(26.687)">
-                                                <g   data-name="Group 465" transform="translate(0)">
-                                                    <path   data-name="Path 845" d="M114.274,0a3.483,3.483,0,1,0,3.483,3.483A3.492,3.492,0,0,0,114.274,0Z" transform="translate(-110.791)" fill="#888"/>
-                                                </g>
-                                                </g>
-                                                <g    data-name="Group 468" transform="translate(24.165 7.215)">
-                                                <g   data-name="Group 467" transform="translate(0)">
-                                                    <path   data-name="Path 846" d="M36.147,250.375a3.247,3.247,0,0,0-.35-.639,4.329,4.329,0,0,0-3-1.886.641.641,0,0,0-.441.106,3.712,3.712,0,0,1-4.38,0,.571.571,0,0,0-.441-.106,4.3,4.3,0,0,0-3,1.886,3.743,3.743,0,0,0-.35.639.323.323,0,0,0,.015.289,6.067,6.067,0,0,0,.411.608,5.778,5.778,0,0,0,.7.791,9.112,9.112,0,0,0,.7.608,6.936,6.936,0,0,0,8.274,0,6.685,6.685,0,0,0,.7-.608,7.021,7.021,0,0,0,.7-.791,5.329,5.329,0,0,0,.411-.608A.26.26,0,0,0,36.147,250.375Z" transform="translate(-24.165 -247.841)" fill="#888"/>
-                                                </g>
-                                                </g>
-                                            </g>
-                                            </svg>
+                            <span class="druk-reporter-loc">📍 {{ $rep->bureau_location ?: 'Thimphu' }}</span>
+                        </div>
+                    @empty
+                        <div class="druk-reporter-row">
+                            <div><strong>Tashi Dema</strong><div style="font-size:0.76rem;color:rgba(255,255,255,0.72);">National &amp; Parliament</div></div>
+                            <span class="druk-reporter-loc">📍 Thimphu</span>
+                        </div>
+                    @endforelse
+                </div>
 
-                                            </span>
-                                            <span class="maan-item-text"><a href="#">{{ $popularnews->reporter_name }}</a></span>
-                                        </li>
-                                        <li class=author-date>
-                                            <span class="maan-icon"><svg viewBox="0 0 512 512"><path d="M347.216,301.211l-71.387-53.54V138.609c0-10.966-8.864-19.83-19.83-19.83c-10.966,0-19.83,8.864-19.83,19.83v118.978 c0,6.246,2.935,12.136,7.932,15.864l79.318,59.489c3.569,2.677,7.734,3.966,11.878,3.966c6.048,0,11.997-2.717,15.884-7.952 C357.766,320.208,355.981,307.775,347.216,301.211z"></path><path d="M256,0C114.833,0,0,114.833,0,256s114.833,256,256,256s256-114.833,256-256S397.167,0,256,0z M256,472.341 c-119.275,0-216.341-97.066-216.341-216.341S136.725,39.659,256,39.659c119.295,0,216.341,97.066,216.341,216.341 S375.275,472.341,256,472.341z"></path></svg></span>
-                                            <span class="maan-item-text">{{ (new \Illuminate\Support\Carbon($popularnews->date))->format('d M, Y') }}</span>
-                                        </li>
-                                    </ul>
+                @if(newsroomFeature('enable_news_tips', true))
+                    <div class="druk-tip-box">
+                        <strong style="font-size:0.9rem;color:var(--maroon);">Submit a news tip to the newsroom</strong>
+                        <p style="font-size:0.76rem;color:var(--muted);margin:0.2rem 0 0.7rem;">Delivered directly to our editors in Thimphu for verification and reporter assignment.</p>
+
+                        <form id="druk-tip-form" action="{{ route('news.tip.store') }}" method="POST">
+                            @csrf
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+                                <div>
+                                    <label for="tip-sender" class="visually-hidden">Your name</label>
+                                    <input type="text" id="tip-sender" name="sender_name" class="druk-input" placeholder="Your name (optional)">
+                                </div>
+                                <div>
+                                    <label for="tip-location" class="visually-hidden">Dzongkhag or Location</label>
+                                    <input type="text" id="tip-location" name="location" class="druk-input" placeholder="Dzongkhag (e.g. Paro)">
                                 </div>
                             </div>
+                            <div style="margin-top:0.5rem;">
+                                <label for="tip-content" class="visually-hidden">What happened, where and when?</label>
+                                <textarea id="tip-content" name="tip_content" required minlength="8" class="druk-input" style="min-height:78px;padding-top:0.55rem;" placeholder="What happened, where and when?"></textarea>
+                            </div>
+                            <button type="submit" class="druk-btn-maroon" style="margin-top:0.6rem;min-height:40px;font-size:0.78rem;padding:0.45rem 1rem;">
+                                Send tip to editors
+                            </button>
+                            <div id="druk-tip-status" role="status" aria-live="polite" hidden></div>
+                        </form>
+                    </div>
+                @endif
+            </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:1.5rem;">
+            {{-- Upcoming Events --}}
+            <div class="druk-panel-white">
+                <div class="druk-section-head" style="margin-bottom:1rem;">
+                    <div>
+                        <div class="druk-kicker">UPCOMING EVENTS</div>
+                        <h2 class="druk-sec-title" style="font-size:clamp(1.4rem,2.4vw,1.9rem);">Mark the season</h2>
+                        <div class="druk-sec-dz">འབྱུང་འགྱུར་གྱི་དུས་ཆེན།</div>
+                    </div>
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:1rem;">
+                    @foreach($bhutanEventsList as $ev)
+                        <div class="druk-event-row">
+                            <div class="druk-cal-tile">
+                                <div class="druk-cal-month">{{ $ev->month_label }}</div>
+                                <div class="druk-cal-day">{{ $ev->day_label }}</div>
+                            </div>
+                            <div>
+                                <h3 class="font-display" style="font-size:1.08rem;margin:0;line-height:1.25;">{{ $ev->title }}</h3>
+                                <div style="font-size:0.76rem;color:var(--maroon);font-weight:700;margin-top:0.2rem;">📍 {{ $ev->location }}</div>
+                                <p style="font-size:0.84rem;color:var(--muted);margin:0.25rem 0 0;">{{ $ev->description }}</p>
+                            </div>
                         </div>
+                    @endforeach
+                </div>
+            </div>
+
+            {{-- Live Reader Poll --}}
+            @if(newsroomFeature('enable_reader_polls', true) && $activePoll)
+                <div class="druk-poll-box">
+                    <div style="font-size:0.72rem;font-weight:900;letter-spacing:0.14em;color:var(--maroon);">
+                        {{ $activePoll->kicker ?: 'READER POLL' }} • <span class="font-dz">{{ $activePoll->dzongkha_question ?: 'འདྲི་བ།' }}</span>
+                    </div>
+                    <h3 class="font-display" style="font-size:1.25rem;margin:0.45rem 0 0.75rem;">{{ $activePoll->question }}</h3>
+
+                    <div>
+                        @foreach($activePollOptions as $opt)
+                            @php
+                                $pct = round(($opt->votes_count / $totalPollVotes) * 100);
+                            @endphp
+                            <div>
+                                <button type="button"
+                                        class="druk-poll-opt"
+                                        data-poll-id="{{ $activePoll->id }}"
+                                        data-poll-option="{{ $opt->id }}">
+                                    <span>{{ $opt->label }}</span>
+                                    <span data-poll-pct style="font-size:0.76rem;font-weight:800;opacity:0.85;">{{ $pct }}% ({{ $opt->votes_count }})</span>
+                                </button>
+                                <div class="druk-poll-bar">
+                                    <div class="druk-poll-bar-fill" data-poll-bar="{{ $opt->id }}" style="width:{{ $pct }}%;"></div>
+                                </div>
+                            </div>
                         @endforeach
-
                     </div>
+
+                    <p id="druk-poll-status" role="status" aria-live="polite" style="font-size:0.78rem;color:var(--muted);margin:0.8rem 0 0;">
+                        Choose an option above to cast your live vote ({{ $activePollOptions->sum('votes_count') }} total votes).
+                    </p>
                 </div>
-                <div class="col-lg-6">
-                    <div class="news-tab">
-                        <ul class="nav nav-pills" id="pills-tab" role="tablist">
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link active" id="all-news-tab" data-bs-toggle="pill" data-bs-target="#all-news" type="button">{{ __('All') }}</button>
-                            </li>
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link" id="food-news-tab" data-bs-toggle="pill" data-bs-target="#world-news" type="button" >{{ __('World') }}</button>
-                            </li>
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link" id="life-style-news-tab" data-bs-toggle="pill" data-bs-target="#life-style-news" type="button">{{ __('Life Style') }}</button>
-                            </li>
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link" id="racing-news-tab" data-bs-toggle="pill" data-bs-target="#entertainment-news" type="button" >{{ __('Entertainment') }}</button>
-                            </li>
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link" id="sports-news-tab" data-bs-toggle="pill" data-bs-target="#sports-news" type="button" >{{ __('Sports') }}</button>
-                            </li>
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link" id="technology-news-tab" data-bs-toggle="pill" data-bs-target="#technology-news" type="button" >{{ __('Technology') }}</button>
-                            </li>
-                        </ul>
-                        <div class="tab-content" id="pills-tabContent">
-                            <div class="tab-pane fade show active" id="all-news">
-                                <div class="maan-news-list">
-                                    <ul>
-                                        @foreach($popularsnewsall as $popularnewsall)
-                                            @if($loop->iteration<=3)
-                                        <li>
-                                            <div class="maan-list-img">
-                                                @if ($popularnewsall->image)
-                                                    @php
-                                                        $images = json_decode($popularnewsall->image);
-                                                    @endphp
-                                                    @if($images!='')
-                                                        @foreach ($images as $image)
-                                                            @if (File::exists($image))
-                                                                <a href="@if($popularnewsall->news_categoryslug){{ route(strtolower($popularnewsall->news_categoryslug).'.details',['id'=>$popularnewsall->id,'slug'=>\Illuminate\Support\Str::slug($popularnewsall->title)]) }}@endif">
-                                                                     <img loading="lazy" src="{{ asset($image) }}" alt="{{ asset($image) }}">
-                                                                </a>
-                                                            @endif
-                                                        @endforeach
-                                                    @endif
+            @endif
 
-                                                @endif
-
-                                            </div>
-                                            <div class="maan-list-text">
-                                                <span class="maan-tag-@if($loop->iteration==1)green @elseif($loop->iteration==2)red @elseif($loop->iteration==3)blue @elseif($loop->iteration==4)parpul  @endif">{{ $popularnewsall->news_category }}</span>
-                                                <h4><a href="@if($popularnewsall->news_categoryslug){{ route(strtolower($popularnewsall->news_categoryslug).'.details',['id'=>$popularnewsall->id,'slug'=>\Illuminate\Support\Str::slug($popularnewsall->title)]) }}@endif">{{ $popularnewsall->title }}</a></h4>
-                                                <ul>
-                                                    <li class="author">
-                                                        <span class="maan-icon">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="12.007" height="13.414" viewBox="0 0 12.007 13.414">
-                                                            <g  transform="translate(-24.165)">
-                                                                <g   data-name="Group 466" transform="translate(26.687)">
-                                                                <g   data-name="Group 465" transform="translate(0)">
-                                                                    <path   data-name="Path 845" d="M114.274,0a3.483,3.483,0,1,0,3.483,3.483A3.492,3.492,0,0,0,114.274,0Z" transform="translate(-110.791)" fill="#888"/>
-                                                                </g>
-                                                                </g>
-                                                                <g    data-name="Group 468" transform="translate(24.165 7.215)">
-                                                                <g   data-name="Group 467" transform="translate(0)">
-                                                                    <path   data-name="Path 846" d="M36.147,250.375a3.247,3.247,0,0,0-.35-.639,4.329,4.329,0,0,0-3-1.886.641.641,0,0,0-.441.106,3.712,3.712,0,0,1-4.38,0,.571.571,0,0,0-.441-.106,4.3,4.3,0,0,0-3,1.886,3.743,3.743,0,0,0-.35.639.323.323,0,0,0,.015.289,6.067,6.067,0,0,0,.411.608,5.778,5.778,0,0,0,.7.791,9.112,9.112,0,0,0,.7.608,6.936,6.936,0,0,0,8.274,0,6.685,6.685,0,0,0,.7-.608,7.021,7.021,0,0,0,.7-.791,5.329,5.329,0,0,0,.411-.608A.26.26,0,0,0,36.147,250.375Z" transform="translate(-24.165 -247.841)" fill="#888"/>
-                                                                </g>
-                                                                </g>
-                                                            </g>
-                                                            </svg>
-
-                                                        </span>
-                                                        <span class="maan-item-text"><a href="#">{{ $popularnewsall->reporter_name }}</a></span>
-                                                    </li>
-                                                    <li class="author-date">
-                                                        <span class="maan-icon"><svg viewBox="0 0 512 512"><path d="M347.216,301.211l-71.387-53.54V138.609c0-10.966-8.864-19.83-19.83-19.83c-10.966,0-19.83,8.864-19.83,19.83v118.978 c0,6.246,2.935,12.136,7.932,15.864l79.318,59.489c3.569,2.677,7.734,3.966,11.878,3.966c6.048,0,11.997-2.717,15.884-7.952 C357.766,320.208,355.981,307.775,347.216,301.211z"></path><path d="M256,0C114.833,0,0,114.833,0,256s114.833,256,256,256s256-114.833,256-256S397.167,0,256,0z M256,472.341 c-119.275,0-216.341-97.066-216.341-216.341S136.725,39.659,256,39.659c119.295,0,216.341,97.066,216.341,216.341 S375.275,472.341,256,472.341z"></path></svg></span>
-                                                        <span class="maan-item-text">{{ (new \Illuminate\Support\Carbon($popularnewsall->date))->format('d M, Y') }}</span>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                        </li>
-                                                @endif
-                                        @endforeach
-
-                                    </ul>
-                                </div>
-                            </div>
-                            <div class="tab-pane fade" id="world-news" >
-                                <div class="maan-news-list">
-                                    <ul>
-                                        @foreach($popularsnewsworld as $popularnewsworld)
-
-                                        <li>
-                                            <div class="maan-list-img">
-                                                @if($popularnewsworld->image)
-                                                    @php
-                                                        $images = json_decode($popularnewsworld->image);
-                                                    @endphp
-                                                    @if($images!='')
-                                                        @foreach ($images as $image)
-                                                            @if (File::exists($image))
-                                                                <a href="@if($popularnewsworld->news_categoryslug){{ route(strtolower($popularnewsworld->news_categoryslug).'.details',['id'=>$popularnewsworld->id,'slug'=>\Illuminate\Support\Str::slug($popularnewsworld->title)]) }}@endif">
-                                                                <img loading="lazy" src="{{ asset($image) }}" alt="list-news-img">
-                                                                </a>
-                                                            @endif
-                                                        @endforeach
-                                                    @endif
-                                                    @endif
-
-                                            </div>
-                                            <div class="maan-list-text">
-                                                <span class="maan-tag-@if($loop->iteration==1)green @elseif($loop->iteration==2)red @elseif($loop->iteration==3)blue @elseif($loop->iteration==4)parpul  @endif">{{ $popularnewsworld->news_category }}</span>
-                                                <h4><a href="@if($popularnewsworld->news_categoryslug){{ route(strtolower($popularnewsworld->news_categoryslug).'.details',['id'=>$popularnewsworld->id,'slug'=>\Illuminate\Support\Str::slug($popularnewsworld->title)]) }}@endif">{{ $popularnewsworld->title }}</a></h4>
-                                                <ul>
-                                                    <li class="author">
-                                                        <span class="maan-icon">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="12.007" height="13.414" viewBox="0 0 12.007 13.414">
-                                                            <g  transform="translate(-24.165)">
-                                                                <g   data-name="Group 466" transform="translate(26.687)">
-                                                                <g   data-name="Group 465" transform="translate(0)">
-                                                                    <path   data-name="Path 845" d="M114.274,0a3.483,3.483,0,1,0,3.483,3.483A3.492,3.492,0,0,0,114.274,0Z" transform="translate(-110.791)" fill="#888"/>
-                                                                </g>
-                                                                </g>
-                                                                <g    data-name="Group 468" transform="translate(24.165 7.215)">
-                                                                <g   data-name="Group 467" transform="translate(0)">
-                                                                    <path   data-name="Path 846" d="M36.147,250.375a3.247,3.247,0,0,0-.35-.639,4.329,4.329,0,0,0-3-1.886.641.641,0,0,0-.441.106,3.712,3.712,0,0,1-4.38,0,.571.571,0,0,0-.441-.106,4.3,4.3,0,0,0-3,1.886,3.743,3.743,0,0,0-.35.639.323.323,0,0,0,.015.289,6.067,6.067,0,0,0,.411.608,5.778,5.778,0,0,0,.7.791,9.112,9.112,0,0,0,.7.608,6.936,6.936,0,0,0,8.274,0,6.685,6.685,0,0,0,.7-.608,7.021,7.021,0,0,0,.7-.791,5.329,5.329,0,0,0,.411-.608A.26.26,0,0,0,36.147,250.375Z" transform="translate(-24.165 -247.841)" fill="#888"/>
-                                                                </g>
-                                                                </g>
-                                                            </g>
-                                                            </svg>
-
-
-                                                        </span>
-                                                        <span class="maan-item-text"><a href="#">{{ $popularnewsworld->reporter_name }}</a></span>
-                                                    </li>
-                                                    <li class="author-date">
-                                                        <span class="maan-icon"><svg viewBox="0 0 512 512"><path d="M347.216,301.211l-71.387-53.54V138.609c0-10.966-8.864-19.83-19.83-19.83c-10.966,0-19.83,8.864-19.83,19.83v118.978 c0,6.246,2.935,12.136,7.932,15.864l79.318,59.489c3.569,2.677,7.734,3.966,11.878,3.966c6.048,0,11.997-2.717,15.884-7.952 C357.766,320.208,355.981,307.775,347.216,301.211z"></path><path d="M256,0C114.833,0,0,114.833,0,256s114.833,256,256,256s256-114.833,256-256S397.167,0,256,0z M256,472.341 c-119.275,0-216.341-97.066-216.341-216.341S136.725,39.659,256,39.659c119.295,0,216.341,97.066,216.341,216.341 S375.275,472.341,256,472.341z"></path></svg></span>
-                                                        <span class="maan-item-text">{{ (new \Illuminate\Support\Carbon($popularnewsworld->date))->format('d M, Y') }}</span>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                        </li>
-
-                                        @endforeach
-
-                                    </ul>
-                                </div>
-                            </div>
-                            <div class="tab-pane fade" id="life-style-news">
-                                <div class="maan-news-list">
-                                    <ul>
-                                        @foreach($popularsnewslifestyle as $popularnewslifestyle)
-
-                                            <li>
-                                                <div class="maan-list-img">
-                                                    @if($popularnewslifestyle->image)
-                                                        @php
-                                                            $images = json_decode($popularnewslifestyle->image);
-                                                        @endphp
-                                                        @if($images!='')
-                                                            @foreach ($images as $image)
-                                                                @if (File::exists($image))
-                                                                    <a href="@if($popularnewslifestyle->news_categoryslug){{ route(strtolower($popularnewslifestyle->news_categoryslug).'.details',['id'=>$popularnewslifestyle->id,'slug'=>\Illuminate\Support\Str::slug($popularnewslifestyle->title)]) }}@endif">
-                                                                    <img loading="lazy" src="{{ asset($image) }}" alt="list-news-img">
-                                                                    </a>
-                                                                @endif
-                                                            @endforeach
-                                                        @endif
-                                                    @endif
-
-                                                </div>
-                                                <div class="maan-list-text">
-                                                    <span class="maan-tag-@if($loop->iteration==1)green @elseif($loop->iteration==2)red @elseif($loop->iteration==3)blue @elseif($loop->iteration==4)parpul  @endif">{{ $popularnewslifestyle->news_category }}</span>
-                                                    <h4><a href="@if($popularnewslifestyle->news_categoryslug){{ route(strtolower($popularnewslifestyle->news_categoryslug).'.details',['id'=>$popularnewslifestyle->id,'slug'=>\Illuminate\Support\Str::slug($popularnewslifestyle->title)]) }}@endif">{{ $popularnewslifestyle->title }}</a></h4>
-                                                    <ul>
-                                                        <li class="author">
-                                                            <span class="maan-icon">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="12.007" height="13.414" viewBox="0 0 12.007 13.414">
-                                                            <g  transform="translate(-24.165)">
-                                                                <g   data-name="Group 466" transform="translate(26.687)">
-                                                                <g   data-name="Group 465" transform="translate(0)">
-                                                                    <path   data-name="Path 845" d="M114.274,0a3.483,3.483,0,1,0,3.483,3.483A3.492,3.492,0,0,0,114.274,0Z" transform="translate(-110.791)" fill="#888"/>
-                                                                </g>
-                                                                </g>
-                                                                <g    data-name="Group 468" transform="translate(24.165 7.215)">
-                                                                <g   data-name="Group 467" transform="translate(0)">
-                                                                    <path   data-name="Path 846" d="M36.147,250.375a3.247,3.247,0,0,0-.35-.639,4.329,4.329,0,0,0-3-1.886.641.641,0,0,0-.441.106,3.712,3.712,0,0,1-4.38,0,.571.571,0,0,0-.441-.106,4.3,4.3,0,0,0-3,1.886,3.743,3.743,0,0,0-.35.639.323.323,0,0,0,.015.289,6.067,6.067,0,0,0,.411.608,5.778,5.778,0,0,0,.7.791,9.112,9.112,0,0,0,.7.608,6.936,6.936,0,0,0,8.274,0,6.685,6.685,0,0,0,.7-.608,7.021,7.021,0,0,0,.7-.791,5.329,5.329,0,0,0,.411-.608A.26.26,0,0,0,36.147,250.375Z" transform="translate(-24.165 -247.841)" fill="#888"/>
-                                                                </g>
-                                                                </g>
-                                                            </g>
-                                                            </svg>
-
-
-                                                            </span>
-                                                            <span class="maan-item-text"><a href="#">{{ $popularnewslifestyle->reporter_name }}</a></span>
-                                                        </li>
-                                                        <li class=author-date>
-                                                            <span class="maan-icon"><svg viewBox="0 0 512 512"><path d="M347.216,301.211l-71.387-53.54V138.609c0-10.966-8.864-19.83-19.83-19.83c-10.966,0-19.83,8.864-19.83,19.83v118.978 c0,6.246,2.935,12.136,7.932,15.864l79.318,59.489c3.569,2.677,7.734,3.966,11.878,3.966c6.048,0,11.997-2.717,15.884-7.952 C357.766,320.208,355.981,307.775,347.216,301.211z"></path><path d="M256,0C114.833,0,0,114.833,0,256s114.833,256,256,256s256-114.833,256-256S397.167,0,256,0z M256,472.341 c-119.275,0-216.341-97.066-216.341-216.341S136.725,39.659,256,39.659c119.295,0,216.341,97.066,216.341,216.341 S375.275,472.341,256,472.341z"></path></svg></span>
-                                                            <span class="maan-item-text">{{ (new \Illuminate\Support\Carbon($popularnewslifestyle->date))->format('d M, Y') }}</span>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                            </li>
-
-                                        @endforeach
-                                    </ul>
-                                </div>
-                            </div>
-                            <div class="tab-pane fade" id="entertainment-news" >
-                                <div class="maan-news-list">
-                                    <ul>
-                                        @foreach($popularsnewsentertainment as $popularnewsentertainment)
-
-                                            <li>
-                                                <div class="maan-list-img">
-                                                    @if($popularnewsentertainment->image)
-                                                        @php
-                                                            $images = json_decode($popularnewsentertainment->image);
-                                                        @endphp
-                                                        @if($images!='')
-                                                            @foreach ($images as $image)
-                                                                @if (File::exists($image))
-
-                                                                    <a href="@if($popularnewsentertainment->news_categoryslug){{ route(strtolower($popularnewsentertainment->news_categoryslug).'.details',['id'=>$popularnewsentertainment->id,'slug'=>\Illuminate\Support\Str::slug($popularnewsentertainment->title)]) }}@endif">
-
-                                                                    <img loading="lazy" src="{{ asset($image) }}" alt="list-news-img">
-                                                                    </a>
-                                                                @endif
-                                                            @endforeach
-                                                        @endif
-                                                    @endif
-
-                                                </div>
-                                                <div class="maan-list-text">
-                                                    <span class="maan-tag-@if($loop->iteration==1)green @elseif($loop->iteration==2)red @elseif($loop->iteration==3)blue @elseif($loop->iteration==4)parpul  @endif">{{ $popularnewsentertainment->news_category }}</span>
-                                                    <h4><a href="@if($popularnewsentertainment->news_categoryslug){{ route(strtolower($popularnewsentertainment->news_categoryslug).'.details',['id'=>$popularnewsentertainment->id,'slug'=>\Illuminate\Support\Str::slug($popularnewsentertainment->title)]) }}@endif">{{ $popularnewsentertainment->title }}</a></h4>
-                                                    <ul>
-                                                        <li class="author">
-                                                            <span class="maan-icon">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="12.007" height="13.414" viewBox="0 0 12.007 13.414">
-                                                            <g   transform="translate(-24.165)">
-                                                                <g   data-name="Group 466" transform="translate(26.687)">
-                                                                <g   data-name="Group 465" transform="translate(0)">
-                                                                    <path   data-name="Path 845" d="M114.274,0a3.483,3.483,0,1,0,3.483,3.483A3.492,3.492,0,0,0,114.274,0Z" transform="translate(-110.791)" fill="#888"/>
-                                                                </g>
-                                                                </g>
-                                                                <g    data-name="Group 468" transform="translate(24.165 7.215)">
-                                                                <g   data-name="Group 467" transform="translate(0)">
-                                                                    <path   data-name="Path 846" d="M36.147,250.375a3.247,3.247,0,0,0-.35-.639,4.329,4.329,0,0,0-3-1.886.641.641,0,0,0-.441.106,3.712,3.712,0,0,1-4.38,0,.571.571,0,0,0-.441-.106,4.3,4.3,0,0,0-3,1.886,3.743,3.743,0,0,0-.35.639.323.323,0,0,0,.015.289,6.067,6.067,0,0,0,.411.608,5.778,5.778,0,0,0,.7.791,9.112,9.112,0,0,0,.7.608,6.936,6.936,0,0,0,8.274,0,6.685,6.685,0,0,0,.7-.608,7.021,7.021,0,0,0,.7-.791,5.329,5.329,0,0,0,.411-.608A.26.26,0,0,0,36.147,250.375Z" transform="translate(-24.165 -247.841)" fill="#888"/>
-                                                                </g>
-                                                                </g>
-                                                            </g>
-                                                            </svg>
-
-
-                                                            </span>
-                                                            <span class="maan-item-text"><a href="#">{{ $popularnewsentertainment->reporter_name }}</a></span>
-                                                        </li>
-                                                        <li class="author-date">
-                                                            <span class="maan-icon"><svg viewBox="0 0 512 512"><path d="M347.216,301.211l-71.387-53.54V138.609c0-10.966-8.864-19.83-19.83-19.83c-10.966,0-19.83,8.864-19.83,19.83v118.978 c0,6.246,2.935,12.136,7.932,15.864l79.318,59.489c3.569,2.677,7.734,3.966,11.878,3.966c6.048,0,11.997-2.717,15.884-7.952 C357.766,320.208,355.981,307.775,347.216,301.211z"></path><path d="M256,0C114.833,0,0,114.833,0,256s114.833,256,256,256s256-114.833,256-256S397.167,0,256,0z M256,472.341 c-119.275,0-216.341-97.066-216.341-216.341S136.725,39.659,256,39.659c119.295,0,216.341,97.066,216.341,216.341 S375.275,472.341,256,472.341z"></path></svg></span>
-                                                            <span class="maan-item-text">{{ (new \Illuminate\Support\Carbon($popularnewsentertainment->date))->format('d M, Y') }}</span>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                            </li>
-
-                                        @endforeach
-                                    </ul>
-                                </div>
-                            </div>
-                            <div class="tab-pane fade" id="sports-news" >
-                                <div class="maan-news-list">
-                                    <ul>
-                                        @foreach($popularsnewssports as $popularnewssports)
-
-                                            <li>
-                                                <div class="maan-list-img">
-                                                    @if($popularnewssports->image)
-                                                        @php
-                                                            $images = json_decode($popularnewssports->image);
-                                                        @endphp
-                                                        @if($images!='')
-                                                            @foreach ($images as $image)
-                                                                @if (File::exists($image))
-                                                                    <a href="@if($popularnewssports->news_categoryslug){{ route(strtolower($popularnewssports->news_categoryslug).'.details',['id'=>$popularnewssports->id,'slug'=>\Illuminate\Support\Str::slug($popularnewssports->title)]) }}@endif">
-
-                                                                    <img loading="lazy" src="{{ asset($image) }}" alt="list-news-img">
-                                                                    </a>
-                                                                @endif
-                                                            @endforeach
-                                                        @endif
-                                                    @endif
-
-                                                </div>
-                                                <div class="maan-list-text">
-                                                    <span class="maan-tag-@if($loop->iteration==1)green @elseif($loop->iteration==2)red @elseif($loop->iteration==3)blue @elseif($loop->iteration==4)parpul  @endif">{{ $popularnewssports->news_category }}</span>
-                                                    <h4><a href="@if($popularnewssports->news_categoryslug){{ route(strtolower($popularnewssports->news_categoryslug).'.details',['id'=>$popularnewssports->id,'slug'=>\Illuminate\Support\Str::slug($popularnewssports->title)]) }}@endif">{{ $popularnewssports->title }}</a></h4>
-                                                    <ul>
-                                                        <li class="author">
-                                                            <span class="maan-icon">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="12.007" height="13.414" viewBox="0 0 12.007 13.414">
-                                                            <g  transform="translate(-24.165)">
-                                                                <g   data-name="Group 466" transform="translate(26.687)">
-                                                                <g   data-name="Group 465" transform="translate(0)">
-                                                                    <path   data-name="Path 845" d="M114.274,0a3.483,3.483,0,1,0,3.483,3.483A3.492,3.492,0,0,0,114.274,0Z" transform="translate(-110.791)" fill="#888"/>
-                                                                </g>
-                                                                </g>
-                                                                <g    data-name="Group 468" transform="translate(24.165 7.215)">
-                                                                <g   data-name="Group 467" transform="translate(0)">
-                                                                    <path   data-name="Path 846" d="M36.147,250.375a3.247,3.247,0,0,0-.35-.639,4.329,4.329,0,0,0-3-1.886.641.641,0,0,0-.441.106,3.712,3.712,0,0,1-4.38,0,.571.571,0,0,0-.441-.106,4.3,4.3,0,0,0-3,1.886,3.743,3.743,0,0,0-.35.639.323.323,0,0,0,.015.289,6.067,6.067,0,0,0,.411.608,5.778,5.778,0,0,0,.7.791,9.112,9.112,0,0,0,.7.608,6.936,6.936,0,0,0,8.274,0,6.685,6.685,0,0,0,.7-.608,7.021,7.021,0,0,0,.7-.791,5.329,5.329,0,0,0,.411-.608A.26.26,0,0,0,36.147,250.375Z" transform="translate(-24.165 -247.841)" fill="#888"/>
-                                                                </g>
-                                                                </g>
-                                                            </g>
-                                                            </svg>
-
-
-                                                            </span>
-                                                            <span class="maan-item-text"><a href="#">{{ $popularnewssports->reporter_name }}</a></span>
-                                                        </li>
-                                                        <li class="author-date">
-                                                            <span class="maan-icon"><svg viewBox="0 0 512 512"><path d="M347.216,301.211l-71.387-53.54V138.609c0-10.966-8.864-19.83-19.83-19.83c-10.966,0-19.83,8.864-19.83,19.83v118.978 c0,6.246,2.935,12.136,7.932,15.864l79.318,59.489c3.569,2.677,7.734,3.966,11.878,3.966c6.048,0,11.997-2.717,15.884-7.952 C357.766,320.208,355.981,307.775,347.216,301.211z"></path><path d="M256,0C114.833,0,0,114.833,0,256s114.833,256,256,256s256-114.833,256-256S397.167,0,256,0z M256,472.341 c-119.275,0-216.341-97.066-216.341-216.341S136.725,39.659,256,39.659c119.295,0,216.341,97.066,216.341,216.341 S375.275,472.341,256,472.341z"></path></svg></span>
-                                                            <span class="maan-item-text">{{ (new \Illuminate\Support\Carbon($popularnewssports->date))->format('d M, Y') }}</span>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                            </li>
-
-                                        @endforeach
-                                    </ul>
-                                </div>
-                            </div>
-                            <div class="tab-pane fade" id="technology-news" >
-                                <div class="maan-news-list">
-                                    <ul>
-                                        @foreach($popularsnewstechnology as $popularnewstechnology)
-
-                                            <li>
-                                                <div class="maan-list-img">
-                                                    @if($popularnewstechnology->image)
-                                                        @php
-                                                            $images = json_decode($popularnewstechnology->image);
-                                                        @endphp
-                                                        @if($images!='')
-                                                            @foreach ($images as $image)
-                                                                @if (File::exists($image))
-                                                                    <a href="@if($popularnewstechnology->news_categoryslug){{ route(strtolower($popularnewstechnology->news_categoryslug).'.details',['id'=>$popularnewstechnology->id,'slug'=>\Illuminate\Support\Str::slug($popularnewstechnology->title)]) }}@endif">
-
-                                                                    <img loading="lazy" src="{{ asset($image) }}" alt="list-news-img">
-                                                                    </a>
-                                                                @endif
-                                                            @endforeach
-                                                        @endif
-                                                    @endif
-
-                                                </div>
-                                                <div class="maan-list-text">
-                                                    <span class="maan-tag-@if($loop->iteration==1)green @elseif($loop->iteration==2)red @elseif($loop->iteration==3)blue @elseif($loop->iteration==4)parpul  @endif">{{ $popularnewstechnology->news_category }}</span>
-                                                    <h4><a href="@if($popularnewstechnology->news_categoryslug){{ route(strtolower($popularnewstechnology->news_categoryslug).'.details',['id'=>$popularnewstechnology->id,'slug'=>\Illuminate\Support\Str::slug($popularnewstechnology->title)]) }}@endif">{{ $popularnewstechnology->title }}</a></h4>
-                                                    <ul>
-                                                        <li class="author">
-                                                            <span class="maan-icon">
-
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="12.007" height="13.414" viewBox="0 0 12.007 13.414">
-                                                            <g   transform="translate(-24.165)">
-                                                                <g   data-name="Group 466" transform="translate(26.687)">
-                                                                <g   data-name="Group 465" transform="translate(0)">
-                                                                    <path   data-name="Path 845" d="M114.274,0a3.483,3.483,0,1,0,3.483,3.483A3.492,3.492,0,0,0,114.274,0Z" transform="translate(-110.791)" fill="#888"/>
-                                                                </g>
-                                                                </g>
-                                                                <g    data-name="Group 468" transform="translate(24.165 7.215)">
-                                                                <g   data-name="Group 467" transform="translate(0)">
-                                                                    <path   data-name="Path 846" d="M36.147,250.375a3.247,3.247,0,0,0-.35-.639,4.329,4.329,0,0,0-3-1.886.641.641,0,0,0-.441.106,3.712,3.712,0,0,1-4.38,0,.571.571,0,0,0-.441-.106,4.3,4.3,0,0,0-3,1.886,3.743,3.743,0,0,0-.35.639.323.323,0,0,0,.015.289,6.067,6.067,0,0,0,.411.608,5.778,5.778,0,0,0,.7.791,9.112,9.112,0,0,0,.7.608,6.936,6.936,0,0,0,8.274,0,6.685,6.685,0,0,0,.7-.608,7.021,7.021,0,0,0,.7-.791,5.329,5.329,0,0,0,.411-.608A.26.26,0,0,0,36.147,250.375Z" transform="translate(-24.165 -247.841)" fill="#888"/>
-                                                                </g>
-                                                                </g>
-                                                            </g>
-                                                            </svg>
-
-                                                            </span>
-                                                            <span class="maan-item-text"><a href="#">{{ $popularnewstechnology->reporter_name }}</a></span>
-                                                        </li>
-                                                        <li class="author-date">
-                                                            <span class="maan-icon"><svg viewBox="0 0 512 512"><path d="M347.216,301.211l-71.387-53.54V138.609c0-10.966-8.864-19.83-19.83-19.83c-10.966,0-19.83,8.864-19.83,19.83v118.978 c0,6.246,2.935,12.136,7.932,15.864l79.318,59.489c3.569,2.677,7.734,3.966,11.878,3.966c6.048,0,11.997-2.717,15.884-7.952 C357.766,320.208,355.981,307.775,347.216,301.211z"></path><path d="M256,0C114.833,0,0,114.833,0,256s114.833,256,256,256s256-114.833,256-256S397.167,0,256,0z M256,472.341 c-119.275,0-216.341-97.066-216.341-216.341S136.725,39.659,256,39.659c119.295,0,216.341,97.066,216.341,216.341 S375.275,472.341,256,472.341z"></path></svg></span>
-                                                            <span class="maan-item-text">{{ (new \Illuminate\Support\Carbon($popularnewstechnology->date))->format('d M, Y') }}</span>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                            </li>
-
-                                        @endforeach
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+            {{-- Valley Weather Today --}}
+            <div class="druk-weather-card">
+                <div class="druk-weather-icon" aria-hidden="true">☀</div>
+                <div style="min-width:0;flex:1;">
+                    <strong style="font-size:0.95rem;display:block;">Weather today across the valleys</strong>
+                    <p style="font-size:0.84rem;color:var(--muted);margin:0.2rem 0 0;">
+                        Thimphu {{ newsroomSetting('weather_thimphu', '8°C') }} • {{ newsroomSetting('weather_condition', 'Clear') }} •
+                        Paro {{ newsroomSetting('weather_paro', '9°C') }} •
+                        Punakha {{ newsroomSetting('weather_punakha', '14°C') }} •
+                        Bumthang {{ newsroomSetting('weather_bumthang', '5°C') }}
+                    </p>
                 </div>
-            </div>
-        </div>
-    </section>
-    <!-- Maan Most Popular End -->
-    <!-- Maan Politics News Start -->
-    <section class="maan-technology-news-section maan-politics-section">
-        <div class="container">
-            <div class="maan-title justify-content-center">
-                <div class="maan-title-text">
-                    <h2>{{ __('Politics News') }}</h2>
-                </div>
-            </div>
-            <div class="row">
-                @foreach($latestnewspolitics as $lastnewspolitics)
-                    <div class="@if($loop->iteration <=2) col-lg-6 politics-news-big-items @else col-lg-4 col-md-6 technologysmall-card-wrp @endif ">
-                        <div class="card maan-default-post">
-                            <div class="maan-post-img">
-                                @if($lastnewspolitics->image)
-                                    @php
-                                        $images = json_decode($lastnewspolitics->image)
-                                    @endphp
-                                    @if($images !='')
-                                        @foreach($images as $image)
-                                            <a href="@if($lastnewspolitics->news_categoryslug) {{ route(strtolower($lastnewspolitics->news_categoryslug).'.details',['id'=>$lastnewspolitics->id,'slug'=>\Illuminate\Support\Str::slug($lastnewspolitics->title)]) }} @endif">
-                                                <img loading="lazy" src="{{ asset($image) }}" alt="top-news">
-                                            </a>
-                                        @endforeach
-                                    @endif
-                                @endif
-                            </div>
-                            <div class="card-body maan-card-body">
-                                <div class="maan-text">
-                                    <h4><a href="@if($lastnewspolitics->news_categoryslug) {{ route(strtolower($lastnewspolitics->news_categoryslug).'.details',['id'=>$lastnewspolitics->id,'slug'=>\Illuminate\Support\Str::slug($lastnewspolitics->title)]) }} @endif">{{ $lastnewspolitics->title }}</a></h4>
-                                    <ul>
-                                        <li>
-                                            <span class="maan-icon">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="14.485" height="16.182" viewBox="0 0 14.485 16.182">
-                                            <g  transform="translate(-24.165)">
-                                                <g   data-name="Group 466" transform="translate(27.207)">
-                                                <g   data-name="Group 465" transform="translate(0)">
-                                                    <path   data-name="Path 845" d="M114.993,0a4.2,4.2,0,1,0,4.2,4.2A4.213,4.213,0,0,0,114.993,0Z" transform="translate(-110.791)" fill="#888"/>
-                                                </g>
-                                                </g>
-                                                <g    data-name="Group 468" transform="translate(24.165 8.704)">
-                                                <g   data-name="Group 467" transform="translate(0)">
-                                                    <path   data-name="Path 846" d="M38.619,250.9a3.918,3.918,0,0,0-.422-.771,5.222,5.222,0,0,0-3.614-2.275.773.773,0,0,0-.532.128,4.478,4.478,0,0,1-5.284,0,.688.688,0,0,0-.532-.128,5.185,5.185,0,0,0-3.614,2.275,4.516,4.516,0,0,0-.422.771.39.39,0,0,0,.018.349,7.318,7.318,0,0,0,.5.734,6.97,6.97,0,0,0,.844.954,11,11,0,0,0,.844.734,8.367,8.367,0,0,0,9.981,0,8.065,8.065,0,0,0,.844-.734,8.47,8.47,0,0,0,.844-.954,6.429,6.429,0,0,0,.5-.734A.313.313,0,0,0,38.619,250.9Z" transform="translate(-24.165 -247.841)" fill="#888"/>
-                                                </g>
-                                                </g>
-                                            </g>
-                                            </svg>
-
-                                            </span>
-                                            <span class="maan-item-text"><a href="#">{{ $lastnewspolitics->reporter_name }}</a></span>
-                                        </li>
-                                        <li>
-                                            <span class="maan-icon"><svg viewBox="0 0 512 512"><path d="M347.216,301.211l-71.387-53.54V138.609c0-10.966-8.864-19.83-19.83-19.83c-10.966,0-19.83,8.864-19.83,19.83v118.978 c0,6.246,2.935,12.136,7.932,15.864l79.318,59.489c3.569,2.677,7.734,3.966,11.878,3.966c6.048,0,11.997-2.717,15.884-7.952 C357.766,320.208,355.981,307.775,347.216,301.211z"></path><path d="M256,0C114.833,0,0,114.833,0,256s114.833,256,256,256s256-114.833,256-256S397.167,0,256,0z M256,472.341 c-119.275,0-216.341-97.066-216.341-216.341S136.725,39.659,256,39.659c119.295,0,216.341,97.066,216.341,216.341 S375.275,472.341,256,472.341z"></path></svg></span>
-                                            <span class="maan-item-text">{{ (new \Illuminate\Support\Carbon($lastnewspolitics->date))->format('d M, Y') }}</span>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                @endforeach
-
+                <span class="font-display" style="font-size:1.75rem;font-weight:800;color:var(--maroon);flex-shrink:0;">
+                    {{ str_replace('C', '', newsroomSetting('weather_thimphu', '8°C')) }}
+                </span>
             </div>
         </div>
     </section>
 
-    <!-- Maan Politics News End -->
-    <!-- Maan Entertainment News Start -->
-    <section class="maan-entertainment-news">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-8">
-                    <div class="maan-title">
-                        <div class="maan-title-text">
-                            <h2>{{ __('Entertainment News') }}</h2>
-                        </div>
-                    </div>
-
-                        <div class="maan-left-content">
-                            <div class="row">
-                                <div class="maan-entertainmentslide">
-                                    @foreach($latestnewsentertainment as $lastnewsentertainment)
-                                <div class="col-lg-6">
-                                    <div class="card maan-default-post">
-                                        <div class="maan-post-img">
-                                            @if($lastnewsentertainment->image)
-                                                @php
-                                                    $images = json_decode($lastnewsentertainment->image)
-                                                @endphp
-                                                @if($images !='')
-                                                    @foreach($images as $image)
-                                                        <a href="@if($lastnewsentertainment->news_categoryslug) {{ route(strtolower($lastnewsentertainment->news_categoryslug).'.details',['id'=>$lastnewsentertainment->id,'slug'=>\Illuminate\Support\Str::slug($lastnewsentertainment->title)]) }} @endif">
-                                                        <img loading="lazy" src="{{ asset($image) }}" alt="top-news">
-                                                        </a>
-                                                    @endforeach
-                                                @endif
-
-
-                                            @endif
-                                        </div>
-                                        <div class="card-body maan-card-body">
-                                            <div class="maan-text">
-                                                <h4><a href="@if($lastnewsentertainment->news_categoryslug) {{ route(strtolower($lastnewsentertainment->news_categoryslug).'.details',['id'=>$lastnewsentertainment->id,'slug'=>\Illuminate\Support\Str::slug($lastnewsentertainment->title)]) }} @endif">{{ $lastnewsentertainment->title }}</a></h4>
-                                                <ul>
-                                                    <li>
-                                                        <span class="maan-icon">
-                                                            <svg xmlns="http://www.w3.org/2000/svg" width="12.007" height="13.414" viewBox="0 0 12.007 13.414">
-                                                            <g   transform="translate(-24.165)">
-                                                                <g   data-name="Group 466" transform="translate(26.687)">
-                                                                <g   data-name="Group 465" transform="translate(0)">
-                                                                    <path   data-name="Path 845" d="M114.274,0a3.483,3.483,0,1,0,3.483,3.483A3.492,3.492,0,0,0,114.274,0Z" transform="translate(-110.791)" fill="#888"/>
-                                                                </g>
-                                                                </g>
-                                                                <g    data-name="Group 468" transform="translate(24.165 7.215)">
-                                                                <g   data-name="Group 467" transform="translate(0)">
-                                                                    <path   data-name="Path 846" d="M36.147,250.375a3.247,3.247,0,0,0-.35-.639,4.329,4.329,0,0,0-3-1.886.641.641,0,0,0-.441.106,3.712,3.712,0,0,1-4.38,0,.571.571,0,0,0-.441-.106,4.3,4.3,0,0,0-3,1.886,3.743,3.743,0,0,0-.35.639.323.323,0,0,0,.015.289,6.067,6.067,0,0,0,.411.608,5.778,5.778,0,0,0,.7.791,9.112,9.112,0,0,0,.7.608,6.936,6.936,0,0,0,8.274,0,6.685,6.685,0,0,0,.7-.608,7.021,7.021,0,0,0,.7-.791,5.329,5.329,0,0,0,.411-.608A.26.26,0,0,0,36.147,250.375Z" transform="translate(-24.165 -247.841)" fill="#888"/>
-                                                                </g>
-                                                                </g>
-                                                            </g>
-                                                            </svg>
-                                                        </span>
-                                                        <span class="maan-item-text"><a href="#">{{ $lastnewsentertainment->reporter_name }}</a></span>
-                                                    </li>
-                                                    <li>
-                                                        <span class="maan-icon"><svg viewBox="0 0 512 512"><path d="M347.216,301.211l-71.387-53.54V138.609c0-10.966-8.864-19.83-19.83-19.83c-10.966,0-19.83,8.864-19.83,19.83v118.978 c0,6.246,2.935,12.136,7.932,15.864l79.318,59.489c3.569,2.677,7.734,3.966,11.878,3.966c6.048,0,11.997-2.717,15.884-7.952 C357.766,320.208,355.981,307.775,347.216,301.211z"></path><path d="M256,0C114.833,0,0,114.833,0,256s114.833,256,256,256s256-114.833,256-256S397.167,0,256,0z M256,472.341 c-119.275,0-216.341-97.066-216.341-216.341S136.725,39.659,256,39.659c119.295,0,216.341,97.066,216.341,216.341 S375.275,472.341,256,472.341z"></path></svg></span>
-                                                        <span class="maan-item-text">{{ (new \Illuminate\Support\Carbon($lastnewsentertainment->date))->format('d M, Y') }}</span>
-                                                    </li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                    @endforeach
-                                </div>
-                                @foreach($latestnewsentertainment as $lastnewsentertainment)
-                                <div class="col-lg-6">
-                                    <div class="maan-news-list">
-                                        <ul>
-                                            <li>
-                                                <div class="maan-list-img">
-                                                    @if($lastnewsentertainment->image)
-                                                        @php
-                                                            $images = json_decode($lastnewsentertainment->image)
-                                                        @endphp
-                                                        @if($images !='')
-                                                            @foreach($images as $image)
-                                                                <a href="@if($lastnewsentertainment->news_categoryslug) {{ route(strtolower($lastnewsentertainment->news_categoryslug).'.details',['id'=>$lastnewsentertainment->id,'slug'=>\Illuminate\Support\Str::slug($lastnewsentertainment->title)]) }} @endif">
-                                                                    <img loading="lazy" src="{{ asset($image) }}" alt="top-news">
-                                                                </a>
-
-                                                            @endforeach
-                                                        @endif
-
-
-                                                    @endif
-                                                </div>
-                                                <div class="maan-list-text">
-                                                    <h4><a href="@if($lastnewsentertainment->news_categoryslug) {{ route(strtolower($lastnewsentertainment->news_categoryslug).'.details',['id'=>$lastnewsentertainment->id,'slug'=>\Illuminate\Support\Str::slug($lastnewsentertainment->title)]) }} @endif">{{ $lastnewsentertainment->title }}</a></h4>
-                                                    <ul>
-                                                        <li>
-                                                            <span class="maan-icon"><svg viewBox="0 0 512 512"><path d="M347.216,301.211l-71.387-53.54V138.609c0-10.966-8.864-19.83-19.83-19.83c-10.966,0-19.83,8.864-19.83,19.83v118.978 c0,6.246,2.935,12.136,7.932,15.864l79.318,59.489c3.569,2.677,7.734,3.966,11.878,3.966c6.048,0,11.997-2.717,15.884-7.952 C357.766,320.208,355.981,307.775,347.216,301.211z"></path><path d="M256,0C114.833,0,0,114.833,0,256s114.833,256,256,256s256-114.833,256-256S397.167,0,256,0z M256,472.341 c-119.275,0-216.341-97.066-216.341-216.341S136.725,39.659,256,39.659c119.295,0,216.341,97.066,216.341,216.341 S375.275,472.341,256,472.341z"></path></svg></span>
-                                                            <span class="maan-item-text">{{ (new \Illuminate\Support\Carbon($lastnewsentertainment->date))->format('d M, Y') }}</span>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                            </li>
-
-                                        </ul>
-                                    </div>
-                                </div>
-                                @endforeach
-
-                            </div>
-                        </div>
-
-
-                </div>
-                <div class="col-lg-4">
-                    <div class="maan-title">
-                        <div class="maan-title-text">
-                            <h2>{{ __('Stay Connected') }}</h2>
-                        </div>
-                    </div>
-                    <div class="maan-stay-connected maan-slide-section">
-                        <div class="row maan-s-follower">
-                            <div class="col-sm-6">
-                                <div class="follower-btn maan-facebook">
-                                    <a href="{{$socials[0]->url}}" target="_blank">
-                                        <div class="maan-icon">
-                                            <svg viewBox="0 0 155.139 155.139"><path d="M89.584,155.139V84.378h23.742l3.562-27.585H89.584V39.184 c0-7.984,2.208-13.425,13.67-13.425l14.595-0.006V1.08C115.325,0.752,106.661,0,96.577,0C75.52,0,61.104,12.853,61.104,36.452 v20.341H37.29v27.585h23.814v70.761H89.584z"></path></svg>
-                                        </div>
-                                        <div class="maan-text">
-                                            <div class="maan-f-text">{{ __('Follower') }}</div>
-                                            <div class="maan-f-numbber"><span class="counter">{{$socials[0]->follower}}</span>{{ __('K') }}</div>
-                                        </div>
-                                    </a>
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="follower-btn maan-instagram">
-                                    <a href="{{$socials[2]->follower}}" target="_blank">
-                                        <div class="maan-icon">
-                                            <svg viewBox="0 0 511 511.9"><path d="m510.949219 150.5c-1.199219-27.199219-5.597657-45.898438-11.898438-62.101562-6.5-17.199219-16.5-32.597657-29.601562-45.398438-12.800781-13-28.300781-23.101562-45.300781-29.5-16.296876-6.300781-34.898438-10.699219-62.097657-11.898438-27.402343-1.300781-36.101562-1.601562-105.601562-1.601562s-78.199219.300781-105.5 1.5c-27.199219 1.199219-45.898438 5.601562-62.097657 11.898438-17.203124 6.5-32.601562 16.5-45.402343 29.601562-13 12.800781-23.097657 28.300781-29.5 45.300781-6.300781 16.300781-10.699219 34.898438-11.898438 62.097657-1.300781 27.402343-1.601562 36.101562-1.601562 105.601562s.300781 78.199219 1.5 105.5c1.199219 27.199219 5.601562 45.898438 11.902343 62.101562 6.5 17.199219 16.597657 32.597657 29.597657 45.398438 12.800781 13 28.300781 23.101562 45.300781 29.5 16.300781 6.300781 34.898438 10.699219 62.101562 11.898438 27.296876 1.203124 36 1.5 105.5 1.5s78.199219-.296876 105.5-1.5c27.199219-1.199219 45.898438-5.597657 62.097657-11.898438 34.402343-13.300781 61.601562-40.5 74.902343-74.898438 6.296876-16.300781 10.699219-34.902343 11.898438-62.101562 1.199219-27.300781 1.5-36 1.5-105.5s-.101562-78.199219-1.300781-105.5zm-46.097657 209c-1.101562 25-5.300781 38.5-8.800781 47.5-8.601562 22.300781-26.300781 40-48.601562 48.601562-9 3.5-22.597657 7.699219-47.5 8.796876-27 1.203124-35.097657 1.5-103.398438 1.5s-76.5-.296876-103.402343-1.5c-25-1.097657-38.5-5.296876-47.5-8.796876-11.097657-4.101562-21.199219-10.601562-29.398438-19.101562-8.5-8.300781-15-18.300781-19.101562-29.398438-3.5-9-7.699219-22.601562-8.796876-47.5-1.203124-27-1.5-35.101562-1.5-103.402343s.296876-76.5 1.5-103.398438c1.097657-25 5.296876-38.5 8.796876-47.5 4.101562-11.101562 10.601562-21.199219 19.203124-29.402343 8.296876-8.5 18.296876-15 29.398438-19.097657 9-3.5 22.601562-7.699219 47.5-8.800781 27-1.199219 35.101562-1.5 103.398438-1.5 68.402343 0 76.5.300781 103.402343 1.5 25 1.101562 38.5 5.300781 47.5 8.800781 11.097657 4.097657 21.199219 10.597657 29.398438 19.097657 8.5 8.300781 15 18.300781 19.101562 29.402343 3.5 9 7.699219 22.597657 8.800781 47.5 1.199219 27 1.5 35.097657 1.5 103.398438s-.300781 76.300781-1.5 103.300781zm0 0"></path><path d="m256.449219 124.5c-72.597657 0-131.5 58.898438-131.5 131.5s58.902343 131.5 131.5 131.5c72.601562 0 131.5-58.898438 131.5-131.5s-58.898438-131.5-131.5-131.5zm0 216.800781c-47.097657 0-85.300781-38.199219-85.300781-85.300781s38.203124-85.300781 85.300781-85.300781c47.101562 0 85.300781 38.199219 85.300781 85.300781s-38.199219 85.300781-85.300781 85.300781zm0 0"></path><path d="m423.851562 119.300781c0 16.953125-13.746093 30.699219-30.703124 30.699219-16.953126 0-30.699219-13.746094-30.699219-30.699219 0-16.957031 13.746093-30.699219 30.699219-30.699219 16.957031 0 30.703124 13.742188 30.703124 30.699219zm0 0"></path></svg>
-                                        </div>
-                                        <div class="maan-text">
-                                            <div class="maan-f-text">{{ __('Follower') }}</div>
-                                            <div class="maan-f-numbber"><span class="counter">{{$socials[2]->follower}}</span>{{ __('K') }}</div>
-                                        </div>
-                                    </a>
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="follower-btn maan-twitter">
-                                    <a href="{{$socials[1]->url}}">
-                                        <div class="maan-icon">
-                                            <svg viewBox="0 0 512 512"><path d="M512,97.248c-19.04,8.352-39.328,13.888-60.48,16.576c21.76-12.992,38.368-33.408,46.176-58.016 c-20.288,12.096-42.688,20.64-66.56,25.408C411.872,60.704,384.416,48,354.464,48c-58.112,0-104.896,47.168-104.896,104.992 c0,8.32,0.704,16.32,2.432,23.936c-87.264-4.256-164.48-46.08-216.352-109.792c-9.056,15.712-14.368,33.696-14.368,53.056 c0,36.352,18.72,68.576,46.624,87.232c-16.864-0.32-33.408-5.216-47.424-12.928c0,0.32,0,0.736,0,1.152 c0,51.008,36.384,93.376,84.096,103.136c-8.544,2.336-17.856,3.456-27.52,3.456c-6.72,0-13.504-0.384-19.872-1.792 c13.6,41.568,52.192,72.128,98.08,73.12c-35.712,27.936-81.056,44.768-130.144,44.768c-8.608,0-16.864-0.384-25.12-1.44 C46.496,446.88,101.6,464,161.024,464c193.152,0,298.752-160,298.752-298.688c0-4.64-0.16-9.12-0.384-13.568 C480.224,136.96,497.728,118.496,512,97.248z"></path></svg>
-                                        </div>
-                                        <div class="maan-text">
-                                            <div class="maan-f-text">{{ __('Follower') }}</div>
-                                            <div class="maan-f-numbber"><span class="counter">{{$socials[1]->follower}}</span>{{ __('K') }}</div>
-                                        </div>
-                                    </a>
-                                </div>
-                            </div>
-                            <div class="col-sm-6">
-                                <div class="follower-btn maan-youtube">
-                                    <a href="{{$socials[4]->url}}" target="_blank">
-                                        <div class="maan-icon">
-                                            <svg viewBox="-21 -117 682.66672 682"><path d="m626.8125 64.035156c-7.375-27.417968-28.992188-49.03125-56.40625-56.414062-50.082031-13.703125-250.414062-13.703125-250.414062-13.703125s-200.324219 0-250.40625 13.183593c-26.886719 7.375-49.03125 29.519532-56.40625 56.933594-13.179688 50.078125-13.179688 153.933594-13.179688 153.933594s0 104.378906 13.179688 153.933594c7.382812 27.414062 28.992187 49.027344 56.410156 56.410156 50.605468 13.707031 250.410156 13.707031 250.410156 13.707031s200.324219 0 250.40625-13.183593c27.417969-7.378907 49.03125-28.992188 56.414062-56.40625 13.175782-50.082032 13.175782-153.933594 13.175782-153.933594s.527344-104.382813-13.183594-154.460938zm-370.601562 249.878906v-191.890624l166.585937 95.945312zm0 0"/></svg>
-                                        </div>
-                                        <div class="maan-text">
-                                            <div class="maan-f-text">{{ __('Follower') }}</div>
-                                            <div class="maan-f-numbber"><span class="counter">{{$socials[4]->follower}}</span>{{ __('M') }}</div>
-                                        </div>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="maan-news-side-add">
-                            @if (advertisement())
-                                {!! advertisement()->sidebar_ads !!}
-                            @else
-                                <a class=side-add-thumb href="">
-                                    <img loading="lazy" src="https://towhid.maantheme.com/public/frontend/img/video-news/big-img-1.jpg" alt="add">
-                                </a>
-                                <div class="add-text">
-                                    <span class="add-title">{{__('Awesome News & Blog Theme For Your Next Project')}}</span>
-                                    <a href="" class="add-btn">{{__('Buy Now')}}
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="9.036" height="13.233" viewBox="0 0 9.036 13.233">
-                                            <path id="Path_4286" data-name="Path 4286" d="M3097.58-672l5.818,5.606-5.818,5.453" transform="translate(-3096.539 673.08)" fill="none" stroke="#fff" stroke-width="3"/>
-                                        </svg>
-                                    </a>
-                                </div>
-                            @endif
-
-                        </div>
-                    </div>
-                </div>
+    {{-- 5. BLOG ESSAYS & LIVE READER COMMENT THREAD --}}
+    <section style="padding-bottom:2.5rem;">
+        <div class="druk-section-head">
+            <div>
+                <div class="druk-kicker">BLOG &amp; READERS</div>
+                <h2 class="druk-sec-title">Voices, questions &amp; answers</h2>
+                <div class="druk-sec-dz">ཀློག་པ་པོའི་སྐད་ཆ།</div>
             </div>
         </div>
-    </section>
-    <!-- Maan Entertainment News End -->
-    <!-- Maan Video News Start -->
-    <section class="maan-video-news-section maan-slide-section">
-        <div class="container">
-            <div class="maan-title justify-content-center">
-                <div class="maan-title-text">
-                    <h2><svg xmlns="http://www.w3.org/2000/svg" width="30.082" height="19.339" viewBox="0 0 30.082 19.339">
-                        <g id="video-camera" transform="translate(0 -85.333)">
-                            <g id="Group_1529" data-name="Group 1529" transform="translate(0 85.333)">
-                            <path id="Path_4265" data-name="Path 4265" d="M29.573,87.642a1.075,1.075,0,0,0-1.045-.047l-7.04,3.521V88.556a3.223,3.223,0,0,0-3.223-3.223H3.223A3.223,3.223,0,0,0,0,88.556v12.892a3.223,3.223,0,0,0,3.223,3.223H18.264a3.223,3.223,0,0,0,3.223-3.223V98.889l7.04,3.526a1.074,1.074,0,0,0,1.555-.967V88.556A1.074,1.074,0,0,0,29.573,87.642ZM10.744,99.3a4.3,4.3,0,1,1,4.3-4.3A4.3,4.3,0,0,1,10.744,99.3Z" transform="translate(0 -85.333)" fill="#ee0015"/>
-                            </g>
-                        </g>
-                        </svg>
-                    {{ __('Video News') }}</h2>
-                </div>
-            </div>
-            <div class="row maan-card-slide">
-                @foreach($latestVideoGalleries as $latestVideoGallery)
-                <div class="col-lg-6">
-                    <div class="card maan-default-post big-card">
-                        <div class="maan-post-img">
-                            <a class="venobox" data-autoplay="true" data-vbtype="video" href="{{asset($latestVideoGallery->video)}}">
-                                <svg viewBox="0 0 163.861 163.861"><path d="M34.857,3.613C20.084-4.861,8.107,2.081,8.107,19.106v125.637c0,17.042,11.977,23.975,26.75,15.509L144.67,97.275 c14.778-8.477,14.778-22.211,0-30.686L34.857,3.613z"/> </svg>
-                            </a>
 
-                        </div>
-                        <div class="card-body maan-card-body">
-                            <div class="maan-text">
-                                <h4><a href="#">{{$latestVideoGallery->title}}</a></h4>
-                                <ul>
-                                    <li>
-                                        <span class="maan-icon">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="12.007" height="13.414" viewBox="0 0 12.007 13.414">
-                                            <g  transform="translate(-24.165)">
-                                                <g   data-name="Group 466" transform="translate(26.687)">
-                                                <g   data-name="Group 465" transform="translate(0)">
-                                                    <path   data-name="Path 845" d="M114.274,0a3.483,3.483,0,1,0,3.483,3.483A3.492,3.492,0,0,0,114.274,0Z" transform="translate(-110.791)" fill="#888"/>
-                                                </g>
-                                                </g>
-                                                <g    data-name="Group 468" transform="translate(24.165 7.215)">
-                                                <g   data-name="Group 467" transform="translate(0)">
-                                                    <path   data-name="Path 846" d="M36.147,250.375a3.247,3.247,0,0,0-.35-.639,4.329,4.329,0,0,0-3-1.886.641.641,0,0,0-.441.106,3.712,3.712,0,0,1-4.38,0,.571.571,0,0,0-.441-.106,4.3,4.3,0,0,0-3,1.886,3.743,3.743,0,0,0-.35.639.323.323,0,0,0,.015.289,6.067,6.067,0,0,0,.411.608,5.778,5.778,0,0,0,.7.791,9.112,9.112,0,0,0,.7.608,6.936,6.936,0,0,0,8.274,0,6.685,6.685,0,0,0,.7-.608,7.021,7.021,0,0,0,.7-.791,5.329,5.329,0,0,0,.411-.608A.26.26,0,0,0,36.147,250.375Z" transform="translate(-24.165 -247.841)" fill="#888"/>
-                                                </g>
-                                                </g>
-                                            </g>
-                                            </svg>
-
-                                        </span>
-                                        <span class="maan-item-text"><a href="#">{{ $latestVideoGallery->user_name }}</a></span>
-                                    </li>
-                                    <li>
-                                        <span class="maan-icon"><svg viewBox="0 0 512 512"><path d="M347.216,301.211l-71.387-53.54V138.609c0-10.966-8.864-19.83-19.83-19.83c-10.966,0-19.83,8.864-19.83,19.83v118.978 c0,6.246,2.935,12.136,7.932,15.864l79.318,59.489c3.569,2.677,7.734,3.966,11.878,3.966c6.048,0,11.997-2.717,15.884-7.952 C357.766,320.208,355.981,307.775,347.216,301.211z"></path><path d="M256,0C114.833,0,0,114.833,0,256s114.833,256,256,256s256-114.833,256-256S397.167,0,256,0z M256,472.341 c-119.275,0-216.341-97.066-216.341-216.341S136.725,39.659,256,39.659c119.295,0,216.341,97.066,216.341,216.341 S375.275,472.341,256,472.341z"></path></svg></span>
-                                        <span class="maan-item-text">{{ (new \Illuminate\Support\Carbon($latestVideoGallery->create_at))->format('d M, Y') }}</span>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                @endforeach
-            </div>
-
-        </div>
-    </section>
-    <!-- Maan Video News End -->
-    <!-- Maan Sports News Start -->
-    <section class="maan-sports-news-section">
-        <div class="container">
-            <div class="maan-title justify-content-center">
-                <div class="maan-title-text">
-                    <h2>{{ __('Sports News') }}</h2>
-                </div>
-            </div>
-            <div class="row maan-slide-section">
-                <div class="col-lg-6 ">
-                    <div class="maan-slide-section maan-stay-connected">
-                        <div class="maan-slide">
-                            <div class="card maan-default-post maansports-big-card">
-                                @foreach($latestnewssports as $lastnewssports)
-                                    @if($loop->iteration==1)
-                                <div class="maan-post-img">
-                                    @if($lastnewssports->image)
-                                        @php
-                                            $images = json_decode($lastnewssports->image)
-                                        @endphp
-                                        @if($images !='')
-                                            @foreach($images as $image)
-                                                <a href="@if($lastnewssports->news_categoryslug) {{ route(strtolower($lastnewssports->news_categoryslug).'.details',['id'=>$lastnewssports->id,'slug'=>\Illuminate\Support\Str::slug($lastnewssports->title)]) }} @endif">
-                                                <img loading="lazy" src="{{ asset($image) }}" alt="top-news">
-                                                </a>
-                                            @endforeach
-                                        @endif
-                                    @endif
-                                </div>
-                                <div class="card-body maan-card-body">
-                                    <div class="maan-text">
-                                        <h4 class="m-0"><a href="@if($lastnewssports->news_categoryslug) {{ route(strtolower($lastnewssports->news_categoryslug).'.details',['id'=>$lastnewssports->id,'slug'=>\Illuminate\Support\Str::slug($lastnewssports->title)]) }} @endif">{{ $lastnewssports->title }}</a></h4>
-                                        <ul>
-                                            <li>
-                                                <span class="maan-icon">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="12.007" height="13.414" viewBox="0 0 12.007 13.414">
-                                                <g   transform="translate(-24.165)">
-                                                    <g   data-name="Group 466" transform="translate(26.687)">
-                                                    <g   data-name="Group 465" transform="translate(0)">
-                                                        <path   data-name="Path 845" d="M114.274,0a3.483,3.483,0,1,0,3.483,3.483A3.492,3.492,0,0,0,114.274,0Z" transform="translate(-110.791)" fill="#888"/>
-                                                    </g>
-                                                    </g>
-                                                    <g    data-name="Group 468" transform="translate(24.165 7.215)">
-                                                    <g   data-name="Group 467" transform="translate(0)">
-                                                        <path   data-name="Path 846" d="M36.147,250.375a3.247,3.247,0,0,0-.35-.639,4.329,4.329,0,0,0-3-1.886.641.641,0,0,0-.441.106,3.712,3.712,0,0,1-4.38,0,.571.571,0,0,0-.441-.106,4.3,4.3,0,0,0-3,1.886,3.743,3.743,0,0,0-.35.639.323.323,0,0,0,.015.289,6.067,6.067,0,0,0,.411.608,5.778,5.778,0,0,0,.7.791,9.112,9.112,0,0,0,.7.608,6.936,6.936,0,0,0,8.274,0,6.685,6.685,0,0,0,.7-.608,7.021,7.021,0,0,0,.7-.791,5.329,5.329,0,0,0,.411-.608A.26.26,0,0,0,36.147,250.375Z" transform="translate(-24.165 -247.841)" fill="#888"/>
-                                                    </g>
-                                                    </g>
-                                                </g>
-                                                </svg>
-
-                                                </span>
-                                                <span class="maan-item-text"><a href="#">{{ $lastnewssports->reporter_name }}</a></span>
-                                            </li>
-                                            <li>
-                                                <span class="maan-icon"><svg viewBox="0 0 512 512"><path d="M347.216,301.211l-71.387-53.54V138.609c0-10.966-8.864-19.83-19.83-19.83c-10.966,0-19.83,8.864-19.83,19.83v118.978 c0,6.246,2.935,12.136,7.932,15.864l79.318,59.489c3.569,2.677,7.734,3.966,11.878,3.966c6.048,0,11.997-2.717,15.884-7.952 C357.766,320.208,355.981,307.775,347.216,301.211z"></path><path d="M256,0C114.833,0,0,114.833,0,256s114.833,256,256,256s256-114.833,256-256S397.167,0,256,0z M256,472.341 c-119.275,0-216.341-97.066-216.341-216.341S136.725,39.659,256,39.659c119.295,0,216.341,97.066,216.341,216.341 S375.275,472.341,256,472.341z"></path></svg></span>
-                                                <span class="maan-item-text">{{ (new \Illuminate\Support\Carbon($lastnewssports->date))->format('d M, Y') }}</span>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </div>
-                                    @endif
-                                @endforeach
-                            </div>
-                            <div class="card maan-default-post maansports-big-card">
-                                @foreach($latestnewssports as $lastnewssports)
-                                    @if($loop->iteration==1)
-                                <div class="maan-post-img">
-                                    @if($lastnewssports->image)
-                                        @php
-                                            $images = json_decode($lastnewssports->image)
-                                        @endphp
-                                        @if($images !='')
-                                            @foreach($images as $image)
-                                                <a href="@if($lastnewssports->news_categoryslug) {{ route(strtolower($lastnewssports->news_categoryslug).'.details',['id'=>$lastnewssports->id,'slug'=>\Illuminate\Support\Str::slug($lastnewssports->title)]) }} @endif">
-                                                <img loading="lazy" src="{{ asset($image) }}" alt="top-news">
-                                                </a>
-                                            @endforeach
-                                        @endif
-                                    @endif
-                                </div>
-                                <div class="card-body maan-card-body">
-                                    <div class="maan-text">
-                                        <h4 class="m-0"><a href="@if($lastnewssports->news_categoryslug) {{ route(strtolower($lastnewssports->news_categoryslug).'.details',['id'=>$lastnewssports->id,'slug'=>\Illuminate\Support\Str::slug($lastnewssports->title)]) }} @endif">{{ $lastnewssports->title }}</a></h4>
-                                        <ul>
-                                            <li>
-                                                <span class="maan-icon">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="12.007" height="13.414" viewBox="0 0 12.007 13.414">
-                                                <g  transform="translate(-24.165)">
-                                                    <g   data-name="Group 466" transform="translate(26.687)">
-                                                    <g   data-name="Group 465" transform="translate(0)">
-                                                        <path   data-name="Path 845" d="M114.274,0a3.483,3.483,0,1,0,3.483,3.483A3.492,3.492,0,0,0,114.274,0Z" transform="translate(-110.791)" fill="#888"/>
-                                                    </g>
-                                                    </g>
-                                                    <g    data-name="Group 468" transform="translate(24.165 7.215)">
-                                                    <g   data-name="Group 467" transform="translate(0)">
-                                                        <path   data-name="Path 846" d="M36.147,250.375a3.247,3.247,0,0,0-.35-.639,4.329,4.329,0,0,0-3-1.886.641.641,0,0,0-.441.106,3.712,3.712,0,0,1-4.38,0,.571.571,0,0,0-.441-.106,4.3,4.3,0,0,0-3,1.886,3.743,3.743,0,0,0-.35.639.323.323,0,0,0,.015.289,6.067,6.067,0,0,0,.411.608,5.778,5.778,0,0,0,.7.791,9.112,9.112,0,0,0,.7.608,6.936,6.936,0,0,0,8.274,0,6.685,6.685,0,0,0,.7-.608,7.021,7.021,0,0,0,.7-.791,5.329,5.329,0,0,0,.411-.608A.26.26,0,0,0,36.147,250.375Z" transform="translate(-24.165 -247.841)" fill="#888"/>
-                                                    </g>
-                                                    </g>
-                                                </g>
-                                                </svg>
-
-                                                </span>
-                                                <span class="maan-item-text"><a href="#">{{ $lastnewssports->reporter_name }}</a></span>
-                                            </li>
-                                            <li>
-                                                <span class="maan-icon"><svg viewBox="0 0 512 512"><path d="M347.216,301.211l-71.387-53.54V138.609c0-10.966-8.864-19.83-19.83-19.83c-10.966,0-19.83,8.864-19.83,19.83v118.978 c0,6.246,2.935,12.136,7.932,15.864l79.318,59.489c3.569,2.677,7.734,3.966,11.878,3.966c6.048,0,11.997-2.717,15.884-7.952 C357.766,320.208,355.981,307.775,347.216,301.211z"></path><path d="M256,0C114.833,0,0,114.833,0,256s114.833,256,256,256s256-114.833,256-256S397.167,0,256,0z M256,472.341 c-119.275,0-216.341-97.066-216.341-216.341S136.725,39.659,256,39.659c119.295,0,216.341,97.066,216.341,216.341 S375.275,472.341,256,472.341z"></path></svg></span>
-                                                <span class="maan-item-text">{{ (new \Illuminate\Support\Carbon($lastnewssports->date))->format('d M, Y') }}</span>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </div>
-                                    @endif
-                                @endforeach
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-6">
-                    <div class="row">
-                        @foreach($latestnewssports as $lastnewssports)
-                            @if($loop->iteration > 1)
-                        <div class="col-lg-6">
-                            <div class="card maan-default-post maansports-small-card">
-                                <div class="maan-post-img">
-                                    @if($lastnewssports->image)
-                                        @php
-                                            $images = json_decode($lastnewssports->image)
-                                        @endphp
-                                        @if($images !='')
-                                            @foreach($images as $image)
-                                                <a href="@if($lastnewssports->news_categoryslug) {{ route(strtolower($lastnewssports->news_categoryslug).'.details',['id'=>$lastnewssports->id,'slug'=>\Illuminate\Support\Str::slug($lastnewssports->title)]) }} @endif">
-                                                <img loading="lazy" src="{{ asset($image) }}" alt="top-news">
-                                                </a>
-                                            @endforeach
-                                        @endif
-                                    @endif
-                                </div>
-                                <div class="card-body maan-card-body">
-                                    <div class="maan-text">
-                                        <h4><a href="@if($lastnewssports->news_categoryslug) {{ route(strtolower($lastnewssports->news_categoryslug).'.details',['id'=>$lastnewssports->id,'slug'=>\Illuminate\Support\Str::slug($lastnewssports->title)]) }} @endif">{{ $lastnewssports->title }}</a></h4>
-                                        <ul>
-                                            <li>
-                                                <span class="maan-icon">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="12.007" height="13.414" viewBox="0 0 12.007 13.414">
-                                                <g   transform="translate(-24.165)">
-                                                    <g   data-name="Group 466" transform="translate(26.687)">
-                                                    <g   data-name="Group 465" transform="translate(0)">
-                                                        <path   data-name="Path 845" d="M114.274,0a3.483,3.483,0,1,0,3.483,3.483A3.492,3.492,0,0,0,114.274,0Z" transform="translate(-110.791)" fill="#888"/>
-                                                    </g>
-                                                    </g>
-                                                    <g    data-name="Group 468" transform="translate(24.165 7.215)">
-                                                    <g   data-name="Group 467" transform="translate(0)">
-                                                        <path   data-name="Path 846" d="M36.147,250.375a3.247,3.247,0,0,0-.35-.639,4.329,4.329,0,0,0-3-1.886.641.641,0,0,0-.441.106,3.712,3.712,0,0,1-4.38,0,.571.571,0,0,0-.441-.106,4.3,4.3,0,0,0-3,1.886,3.743,3.743,0,0,0-.35.639.323.323,0,0,0,.015.289,6.067,6.067,0,0,0,.411.608,5.778,5.778,0,0,0,.7.791,9.112,9.112,0,0,0,.7.608,6.936,6.936,0,0,0,8.274,0,6.685,6.685,0,0,0,.7-.608,7.021,7.021,0,0,0,.7-.791,5.329,5.329,0,0,0,.411-.608A.26.26,0,0,0,36.147,250.375Z" transform="translate(-24.165 -247.841)" fill="#888"/>
-                                                    </g>
-                                                    </g>
-                                                </g>
-                                                </svg>
-
-                                                </span>
-                                                <span class="maan-item-text"><a href="#">{{ $lastnewssports->reporter_name }}</a></span>
-                                            </li>
-                                            <li>
-                                                <span class="maan-icon"><svg viewBox="0 0 512 512"><path d="M347.216,301.211l-71.387-53.54V138.609c0-10.966-8.864-19.83-19.83-19.83c-10.966,0-19.83,8.864-19.83,19.83v118.978 c0,6.246,2.935,12.136,7.932,15.864l79.318,59.489c3.569,2.677,7.734,3.966,11.878,3.966c6.048,0,11.997-2.717,15.884-7.952 C357.766,320.208,355.981,307.775,347.216,301.211z"></path><path d="M256,0C114.833,0,0,114.833,0,256s114.833,256,256,256s256-114.833,256-256S397.167,0,256,0z M256,472.341 c-119.275,0-216.341-97.066-216.341-216.341S136.725,39.659,256,39.659c119.295,0,216.341,97.066,216.341,216.341 S375.275,472.341,256,472.341z"></path></svg></span>
-                                                <span class="maan-item-text">{{ (new \Illuminate\Support\Carbon($lastnewssports->date))->format('d M, Y') }}</span>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                            @endif
-                        @endforeach
-
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </section>
-    <!-- Maan Sports News End -->
-    <!-- Maan Technology News Start -->
-    <section class="maan-technology-news-section">
-        <div class="container">
-            <div class="maan-title-center v2">
-                <div class="maan-title-icon"></div>
-                <div class="maan-title-text">
-                    <h2>{{ __('Technology News') }}</h2>
-                </div>
-                <div class="maan-title-icon"></div>
-            </div>
-            <div class="row">
-                @foreach($latestnewstechnology as $lastnewstehnology)
-                <div class="@if($loop->iteration <=2) col-lg-6 @else col-lg-3 col-md-6 technologysmall-card-wrp @endif ">
-                    <div class="card maan-default-post">
-                        <div class="maan-post-img">
-                            @if($lastnewstehnology->image)
-                                @php
-                                    $images = json_decode($lastnewstehnology->image)
-                                @endphp
-                                @if($images !='')
-                                    @foreach($images as $image)
-                                        <a href="@if($lastnewstehnology->news_categoryslug) {{ route(strtolower($lastnewstehnology->news_categoryslug).'.details',['id'=>$lastnewstehnology->id,'slug'=>\Illuminate\Support\Str::slug($lastnewstehnology->title)]) }} @endif">
-                                        <img loading="lazy" src="{{ asset($image) }}" alt="top-news">
-                                        </a>
-                                    @endforeach
-                                @endif
-                            @endif
-                        </div>
-                        <div class="card-body maan-card-body">
-                            <div class="maan-text">
-                                <h4><a href="@if($lastnewstehnology->news_categoryslug) {{ route(strtolower($lastnewstehnology->news_categoryslug).'.details',['id'=>$lastnewstehnology->id,'slug'=>\Illuminate\Support\Str::slug($lastnewstehnology->title)]) }} @endif">{{ $lastnewstehnology->title }}</a></h4>
-                                <ul>
-                                    <li>
-                                        <span class="maan-icon">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="12.007" height="13.414" viewBox="0 0 12.007 13.414">
-                                            <g  transform="translate(-24.165)">
-                                                <g   data-name="Group 466" transform="translate(26.687)">
-                                                <g   data-name="Group 465" transform="translate(0)">
-                                                    <path   data-name="Path 845" d="M114.274,0a3.483,3.483,0,1,0,3.483,3.483A3.492,3.492,0,0,0,114.274,0Z" transform="translate(-110.791)" fill="#888"/>
-                                                </g>
-                                                </g>
-                                                <g    data-name="Group 468" transform="translate(24.165 7.215)">
-                                                <g   data-name="Group 467" transform="translate(0)">
-                                                    <path   data-name="Path 846" d="M36.147,250.375a3.247,3.247,0,0,0-.35-.639,4.329,4.329,0,0,0-3-1.886.641.641,0,0,0-.441.106,3.712,3.712,0,0,1-4.38,0,.571.571,0,0,0-.441-.106,4.3,4.3,0,0,0-3,1.886,3.743,3.743,0,0,0-.35.639.323.323,0,0,0,.015.289,6.067,6.067,0,0,0,.411.608,5.778,5.778,0,0,0,.7.791,9.112,9.112,0,0,0,.7.608,6.936,6.936,0,0,0,8.274,0,6.685,6.685,0,0,0,.7-.608,7.021,7.021,0,0,0,.7-.791,5.329,5.329,0,0,0,.411-.608A.26.26,0,0,0,36.147,250.375Z" transform="translate(-24.165 -247.841)" fill="#888"/>
-                                                </g>
-                                                </g>
-                                            </g>
-                                            </svg>
-
-                                        </span>
-                                        <span class="maan-item-text"><a href="#">{{ $lastnewstehnology->reporter_name }}</a></span>
-                                    </li>
-                                    <li>
-                                        <span class="maan-icon"><svg viewBox="0 0 512 512"><path d="M347.216,301.211l-71.387-53.54V138.609c0-10.966-8.864-19.83-19.83-19.83c-10.966,0-19.83,8.864-19.83,19.83v118.978 c0,6.246,2.935,12.136,7.932,15.864l79.318,59.489c3.569,2.677,7.734,3.966,11.878,3.966c6.048,0,11.997-2.717,15.884-7.952 C357.766,320.208,355.981,307.775,347.216,301.211z"></path><path d="M256,0C114.833,0,0,114.833,0,256s114.833,256,256,256s256-114.833,256-256S397.167,0,256,0z M256,472.341 c-119.275,0-216.341-97.066-216.341-216.341S136.725,39.659,256,39.659c119.295,0,216.341,97.066,216.341,216.341 S375.275,472.341,256,472.341z"></path></svg></span>
-                                        <span class="maan-item-text">{{ (new \Illuminate\Support\Carbon($lastnewstehnology->date))->format('d M, Y') }}</span>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                @endforeach
-
-            </div>
-        </div>
-    </section>
-    <!-- Maan Technology News End -->
-    <!-- Maan Don't Miss Start -->
-    <section class="maan-don-t-miss-section">
-        <div class="container">
-            <div class="maan-title">
-
-                <div class="maan-title-text">
-                    <h2>{{ __("Don't Miss") }}</h2>
-                </div>
-            </div>
-        </div>
-        <div class="container-fluid">
-            <div class="row maan-slide">
-                @foreach($latestphotogalleries as $latestphotogallery)
-                <div class="col-lg-2">
-                    <div class="card maan-card-img">
-                        <a href="{{ route('photogallery.details',['id'=>$latestphotogallery->id,'slug'=>\Illuminate\Support\Str::slug($latestphotogallery->title)]) }}">
-                            <img loading="lazy" src="{{ asset($latestphotogallery->image) }}" alt="top-news">
+        <div class="druk-grid-3" style="margin-bottom:1.5rem;">
+            @foreach($latestBlogs as $blog)
+                @php
+                    $blogImg = asset(primaryArticleImage($blog->image, 'public/uploads/images/bhutan/mask-dance.webp'));
+                @endphp
+                <article class="druk-card">
+                    <div class="druk-card-media" style="height:11rem;">
+                        <a href="{{ route('blog.details', ['id' => $blog->id, 'slug' => \Illuminate\Support\Str::slug($blog->title)]) }}">
+                            <img src="{{ $blogImg }}" alt="{{ $blog->title }}" loading="lazy" width="400" height="200">
                         </a>
+                    </div>
+                    <div class="druk-card-body">
+                        <span style="font-size:0.65rem;font-weight:900;letter-spacing:0.12em;color:var(--maroon);">BLOG • <span class="font-dz">རྩོམ།</span></span>
+                        <h3 class="druk-card-title" style="font-size:1.12rem;">
+                            <a href="{{ route('blog.details', ['id' => $blog->id, 'slug' => \Illuminate\Support\Str::slug($blog->title)]) }}">{{ $blog->title }}</a>
+                        </h3>
+                        <p style="font-size:0.78rem;color:var(--muted);margin:0.45rem 0 0;">
+                            By {{ $blog->author_name ?: 'Editorial Desk' }} • {{ $blog->date ? date('d M Y', strtotime($blog->date)) : 'Featured Essay' }}
+                        </p>
+                    </div>
+                </article>
+            @endforeach
+        </div>
 
-                        <div class="card-body maan-card-body">
-                            <span class="maan-tag-red">{{ __('Fashion') }}</span>
-                            <div class="maan-text">
-                                <h4><a href="{{ route('photogallery.details',['id'=>$latestphotogallery->id,'slug'=>\Illuminate\Support\Str::slug($latestphotogallery->title)]) }}">{{ $latestphotogallery->title }} <br> {{ __('132.2m') }}</a></h4>
-                                <ul>
-                                    <li>
-                                        <span class="maan-icon">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="14.485" height="16.182" viewBox="0 0 14.485 16.182">
-                                        <g   transform="translate(-24.165)">
-                                            <g   data-name="Group 466" transform="translate(27.207)">
-                                            <g   data-name="Group 465" transform="translate(0)">
-                                                <path   data-name="Path 845" d="M114.993,0a4.2,4.2,0,1,0,4.2,4.2A4.213,4.213,0,0,0,114.993,0Z" transform="translate(-110.791)" fill="#fff"/>
-                                            </g>
-                                            </g>
-                                            <g    data-name="Group 468" transform="translate(24.165 8.704)">
-                                            <g   data-name="Group 467" transform="translate(0)">
-                                                <path   data-name="Path 846" d="M38.619,250.9a3.918,3.918,0,0,0-.422-.771,5.222,5.222,0,0,0-3.614-2.275.773.773,0,0,0-.532.128,4.478,4.478,0,0,1-5.284,0,.688.688,0,0,0-.532-.128,5.185,5.185,0,0,0-3.614,2.275,4.516,4.516,0,0,0-.422.771.39.39,0,0,0,.018.349,7.318,7.318,0,0,0,.5.734,6.97,6.97,0,0,0,.844.954,11,11,0,0,0,.844.734,8.367,8.367,0,0,0,9.981,0,8.065,8.065,0,0,0,.844-.734,8.47,8.47,0,0,0,.844-.954,6.429,6.429,0,0,0,.5-.734A.313.313,0,0,0,38.619,250.9Z" transform="translate(-24.165 -247.841)" fill="#fff"/>
-                                            </g>
-                                            </g>
-                                        </g>
-                                        </svg>
+        @if(newsroomFeature('enable_reader_comments', true))
+            <div class="druk-panel-white">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;font-weight:800;">
+                    <span style="color:var(--maroon);">💬 Reader comment thread</span>
+                    <span style="font-size:0.8rem;font-weight:400;color:var(--muted);">• Share your perspective on today’s coverage</span>
+                </div>
 
-                                        </span>
-                                        <span class="maan-item-text"><a href="#">{{ $latestphotogallery->user_name }}</a></span>
-                                    </li>
-                                    <li>
-                                        <span class="maan-icon"><svg viewBox="0 0 512 512"><path d="M347.216,301.211l-71.387-53.54V138.609c0-10.966-8.864-19.83-19.83-19.83c-10.966,0-19.83,8.864-19.83,19.83v118.978 c0,6.246,2.935,12.136,7.932,15.864l79.318,59.489c3.569,2.677,7.734,3.966,11.878,3.966c6.048,0,11.997-2.717,15.884-7.952 C357.766,320.208,355.981,307.775,347.216,301.211z"></path><path d="M256,0C114.833,0,0,114.833,0,256s114.833,256,256,256s256-114.833,256-256S397.167,0,256,0z M256,472.341 c-119.275,0-216.341-97.066-216.341-216.341S136.725,39.659,256,39.659c119.295,0,216.341,97.066,216.341,216.341 S375.275,472.341,256,472.341z"></path></svg></span>
-                                        <span class="maan-item-text">{{$latestphotogallery->created_at->format('d M, Y') }}</span>
-                                    </li>
-                                </ul>
+                <div style="margin-top:1rem;display:grid;gap:1rem;">
+                    @foreach($recentComments->take(3) as $cmt)
+                        <div style="display:flex;gap:0.75rem;align-items:flex-start;">
+                            <span style="width:36px;height:36px;border-radius:9999px;background:var(--gold);color:#1A120E;display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;">
+                                {{ strtoupper(substr($cmt->name, 0, 1)) }}
+                            </span>
+                            <div>
+                                <strong style="font-size:0.88rem;">{{ $cmt->name }}</strong>
+                                <p style="font-size:0.86rem;color:#4A423D;margin:0.2rem 0 0;">{{ $cmt->comment }}</p>
                             </div>
                         </div>
+                    @endforeach
+
+                    <div style="margin-left:2rem;border-left:4px solid var(--gold);background:var(--paper);padding:0.75rem 1rem;">
+                        <strong style="font-size:0.82rem;color:var(--maroon);">Editor’s reply</strong>
+                        <p style="font-size:0.84rem;margin:0.25rem 0 0;">Thank you to every reader writing in from across Bhutan’s valleys. Letters and reflections are reviewed daily for our print edition.</p>
                     </div>
                 </div>
+
+                @if($firstLeadId)
+                    <form action="{{ route('news.comment', $firstLeadId) }}" method="POST" style="margin-top:1.25rem;border-top:1px solid var(--line);padding-top:1rem;">
+                        @csrf
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.65rem;margin-bottom:0.6rem;">
+                            <div>
+                                <label for="home-comment-name" class="visually-hidden">Your Name</label>
+                                <input type="text" id="home-comment-name" name="name" required class="druk-input" placeholder="Your Name (e.g. Sonam • Thimphu)">
+                            </div>
+                            <div>
+                                <label for="home-comment-email" class="visually-hidden">Your Email</label>
+                                <input type="email" id="home-comment-email" name="email" required class="druk-input" placeholder="Your Email">
+                            </div>
+                        </div>
+                        <label for="home-comment-body" style="font-size:0.78rem;font-weight:800;display:block;margin-bottom:0.35rem;">Post a reader comment</label>
+                        <textarea id="home-comment-body" name="comment" required class="druk-input" style="min-height:74px;padding-top:0.55rem;" placeholder="Share a thoughtful comment…"></textarea>
+                        <button type="submit" class="druk-btn-maroon" style="margin-top:0.65rem;min-height:40px;font-size:0.78rem;">Submit Comment</button>
+                    </form>
+                @endif
+            </div>
+        @endif
+    </section>
+
+    {{-- 6. DARK LIVE VIDEO / SOCIAL FEED / PHOTO GALLERY --}}
+    @if(newsroomFeature('enable_live_video', true))
+    <section class="druk-cinema-section" aria-label="Live broadcast and photo gallery">
+        <div class="druk-cinema-header">
+            <div>
+                <div style="display:flex;align-items:center;gap:0.45rem;color:#F87171;font-weight:900;font-size:0.72rem;letter-spacing:0.14em;">
+                    <span class="druk-dot-red live-dot" style="background:#EF4444;" aria-hidden="true"></span>
+                    <span>LIVE • VIDEO</span>
+                </div>
+                <h2 class="font-display" style="font-size:clamp(1.6rem,3.4vw,2.45rem);margin:0.4rem 0 0;color:#FFFFFF;">
+                    Watch Bhutan, as the day unfolds
+                </h2>
+                <p style="font-size:0.86rem;color:rgba(255,255,255,0.72);margin:0.35rem 0 0;">
+                    Live moments, festival stories and photo essays from across the country.
+                </p>
+            </div>
+            <span class="font-dz" style="font-size:0.78rem;background:rgba(255,255,255,0.12);padding:0.45rem 0.9rem;border-radius:9999px;height:fit-content;">
+                གསོན་པོའི་བརྙན།
+            </span>
+        </div>
+
+        <div class="druk-cinema-grid">
+            <div class="druk-live-stage">
+                <img src="{{ asset('public/uploads/images/bhutan/thimphu-dusk.webp') }}" alt="Thimphu at dusk live newsroom feed" loading="lazy" width="700" height="360">
+                <div style="position:relative;text-align:center;padding:1.5rem;">
+                    <button type="button" id="druk-live-play-btn" data-playing="0" class="druk-play-circle" aria-label="Toggle live broadcast preview">▶</button>
+                    <p id="druk-live-title" data-default-title="Thimphu at Dusk • Live Video Feed" style="margin:0.85rem 0 0;font-weight:800;font-size:1.05rem;">
+                        Thimphu at Dusk • Live Video Feed
+                    </p>
+                    <p id="druk-live-sub" style="margin:0.25rem 0 0;font-size:0.78rem;color:rgba(255,255,255,0.76);">
+                        Tap play to preview the live newsroom feed.
+                    </p>
+                </div>
+                <span style="position:absolute;top:0.8rem;left:0.8rem;background:#DC2626;padding:0.22rem 0.55rem;font-size:0.65rem;font-weight:900;border-radius:0.2rem;">● LIVE</span>
+            </div>
+
+            <div class="druk-social-panel">
+                <div style="display:flex;align-items:center;gap:0.5rem;font-weight:800;">
+                    <span style="color:#93C5FD;">◆ Social Feed</span>
+                    <span style="margin-left:auto;font-size:0.65rem;background:rgba(255,255,255,0.1);padding:0.2rem 0.6rem;border-radius:9999px;">NEWSROOM WIRE</span>
+                </div>
+                <div style="margin-top:1rem;display:grid;gap:0.85rem;">
+                    @foreach($latestnews->take(2) as $wireItem)
+                        <div style="border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:0.75rem;">
+                            <strong style="font-size:0.86rem;">Druk Gi Khabar</strong>
+                            <span style="font-size:0.72rem;color:rgba(255,255,255,0.55);margin-left:0.4rem;">{{ $wireItem->location ?: 'Thimphu' }}</span>
+                            <p style="font-size:0.84rem;color:rgba(255,255,255,0.84);margin:0.35rem 0 0;">
+                                <a href="{{ $articleUrl($wireItem) }}">{{ $wireItem->title }}</a>
+                            </p>
+                            <div style="display:flex;gap:1rem;font-size:0.74rem;color:rgba(255,255,255,0.62);margin-top:0.45rem;">
+                                <span>👍 {{ number_format((int) $wireItem->viewers) }}</span>
+                                <span>💬 Live</span>
+                                <a href="{{ $articleUrl($wireItem) }}" style="color:var(--gold-light);">Read →</a>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+
+        <div class="druk-grid-3" style="padding:0 1.65rem 1.5rem;">
+            @foreach($latestVideoGalleries->take(3) as $vid)
+                <div style="position:relative;border-radius:0.5rem;overflow:hidden;height:10.5rem;background:#221B18;">
+                    <img src="{{ asset($vid->image ?: 'public/uploads/images/bhutan/rice-terraces.webp') }}" alt="{{ $vid->title }}" style="width:100%;height:100%;object-fit:cover;opacity:0.78;" loading="lazy">
+                    <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(0,0,0,0.88), transparent);"></div>
+                    <div style="position:absolute;bottom:0;left:0;right:0;padding:0.85rem;">
+                        <span style="font-size:0.62rem;background:#DC2626;padding:0.15rem 0.45rem;font-weight:800;border-radius:0.15rem;">▶ VIDEO</span>
+                        <p style="font-size:0.86rem;font-weight:700;margin:0.35rem 0 0;">{{ $vid->title }}</p>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+
+        <div style="padding:0 1.65rem 1.65rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+                <span style="font-size:0.74rem;letter-spacing:0.16em;color:var(--gold-light);font-weight:800;">PHOTO GALLERY • <span class="font-dz">པར་རིས།</span></span>
+                <a href="{{ route('photogallery') }}" style="font-size:0.76rem;color:var(--gold-light);text-decoration:underline;">View all photos →</a>
+            </div>
+            <div class="druk-gallery-4">
+                @foreach($latestphotogalleries->take(4) as $photo)
+                    <a href="{{ route('photogallery.details', ['id' => $photo->id, 'slug' => \Illuminate\Support\Str::slug($photo->title)]) }}">
+                        <figure class="druk-gallery-fig">
+                            <img src="{{ asset($photo->image ?: 'public/uploads/images/bhutan/hero-dzong.webp') }}" alt="{{ $photo->title }}" loading="lazy" width="300" height="180">
+                            <figcaption>{{ $photo->title }}</figcaption>
+                        </figure>
+                    </a>
                 @endforeach
             </div>
         </div>
     </section>
-    <!-- Maan Don't Miss End -->
-    <!-- Maan Lifestyle News Start -->
-    <section class="maan-lifestyle-news">
-        <div class="container">
-            <div class="maan-title">
-                <div class="maan-title-text">
-                    <h2>{{ __('Lifestyle News') }}</h2>
-                </div>
-            </div>
-            <div class="row maan-post-groop">
-                @foreach($latestnewslifestyle as $lastnewslifestyle)
-                <div class="col-lg-3">
-                    <div class="card maan-default-post">
-                        <div class="maan-post-img">
-                            @if($lastnewslifestyle->image)
-                                @php
-                                    $images = json_decode($lastnewslifestyle->image)
-                                @endphp
-                                @if($images !='')
-                                    @foreach($images as $image)
-                                        <a href="@if($lastnewslifestyle->news_categoryslug) {{ route(strtolower($lastnewslifestyle->news_categoryslug).'.details',['id'=>$lastnewslifestyle->id,'slug'=>\Illuminate\Support\Str::slug($lastnewslifestyle->title)]) }} @endif">
-                                        <img loading="lazy" src="{{ asset($image) }}" alt="last-news">
-                                        </a>
-                                    @endforeach
-                                @endif
-                            @endif
-                        </div>
-                        <div class="card-body maan-card-body">
-                            <div class="maan-text">
-                                <h4><a href="@if($lastnewslifestyle->news_categoryslug) {{ route(strtolower($lastnewslifestyle->news_categoryslug).'.details',['id'=>$lastnewslifestyle->id,'slug'=>\Illuminate\Support\Str::slug($lastnewslifestyle->title)]) }} @endif">{{ $lastnewslifestyle->title }}</a></h4>
-                                <ul>
-                                    <li>
-                                        <span class="maan-icon">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="12.007" height="13.414" viewBox="0 0 12.007 13.414">
-                                        <g  transform="translate(-24.165)">
-                                            <g   data-name="Group 466" transform="translate(26.687)">
-                                            <g   data-name="Group 465" transform="translate(0)">
-                                                <path   data-name="Path 845" d="M114.274,0a3.483,3.483,0,1,0,3.483,3.483A3.492,3.492,0,0,0,114.274,0Z" transform="translate(-110.791)" fill="#888"/>
-                                            </g>
-                                            </g>
-                                            <g    data-name="Group 468" transform="translate(24.165 7.215)">
-                                            <g   data-name="Group 467" transform="translate(0)">
-                                                <path   data-name="Path 846" d="M36.147,250.375a3.247,3.247,0,0,0-.35-.639,4.329,4.329,0,0,0-3-1.886.641.641,0,0,0-.441.106,3.712,3.712,0,0,1-4.38,0,.571.571,0,0,0-.441-.106,4.3,4.3,0,0,0-3,1.886,3.743,3.743,0,0,0-.35.639.323.323,0,0,0,.015.289,6.067,6.067,0,0,0,.411.608,5.778,5.778,0,0,0,.7.791,9.112,9.112,0,0,0,.7.608,6.936,6.936,0,0,0,8.274,0,6.685,6.685,0,0,0,.7-.608,7.021,7.021,0,0,0,.7-.791,5.329,5.329,0,0,0,.411-.608A.26.26,0,0,0,36.147,250.375Z" transform="translate(-24.165 -247.841)" fill="#888"/>
-                                            </g>
-                                            </g>
-                                        </g>
-                                        </svg>
+    @endif
 
-                                        </span>
-                                        <span class="maan-item-text"><a href="#">{{ $lastnewslifestyle->reporter_name }}</a></span>
-                                    </li>
-                                    <li>
-                                        <span class="maan-icon"><svg viewBox="0 0 512 512"><path d="M347.216,301.211l-71.387-53.54V138.609c0-10.966-8.864-19.83-19.83-19.83c-10.966,0-19.83,8.864-19.83,19.83v118.978 c0,6.246,2.935,12.136,7.932,15.864l79.318,59.489c3.569,2.677,7.734,3.966,11.878,3.966c6.048,0,11.997-2.717,15.884-7.952 C357.766,320.208,355.981,307.775,347.216,301.211z"></path><path d="M256,0C114.833,0,0,114.833,0,256s114.833,256,256,256s256-114.833,256-256S397.167,0,256,0z M256,472.341 c-119.275,0-216.341-97.066-216.341-216.341S136.725,39.659,256,39.659c119.295,0,216.341,97.066,216.341,216.341 S375.275,472.341,256,472.341z"></path></svg></span>
-                                        <span class="maan-item-text">{{ (new \Illuminate\Support\Carbon($lastnewslifestyle->date))->format('d M, Y') }}</span>
-                                    </li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                @endforeach
+    {{-- 7. TODAY'S E-PAPER --}}
+    @if(newsroomFeature('enable_epaper_section', true) && $bhutanEpapersList->isNotEmpty())
+    <section id="epaper" style="padding-bottom:2.5rem;">
+        <div class="druk-section-head">
+            <div>
+                <div class="druk-kicker">PDF PUBLICATIONS</div>
+                <h2 class="druk-sec-title">Today’s e-Paper</h2>
+                <div class="druk-sec-dz">དེ་རིང་གི་ཚགས་པར།</div>
             </div>
+            <span class="druk-head-action">{{ $bhutanEpapersList->count() }} Editions Available</span>
+        </div>
+
+        <div class="druk-grid-3">
+            @foreach($bhutanEpapersList as $idx => $epaper)
+                <article class="druk-card">
+                    <div class="druk-epaper-cover">
+                        <span style="font-size:0.65rem;letter-spacing:0.12em;color:var(--maroon);font-weight:900;">
+                            DRUK GI KHABAR • {{ optional($epaper->edition_date)->format('d M Y') }}
+                        </span>
+                        <div class="font-dz" style="font-size:1.45rem;color:var(--maroon);margin-top:0.9rem;font-weight:700;">
+                            {{ $epaper->dzongkha_title ?: 'འབྲུག་གི་གནས་ཚུལ།' }}
+                        </div>
+                        <strong class="font-display" style="font-size:1.2rem;">DRUK GI KHABAR</strong>
+                        <div style="margin-top:0.9rem;height:8px;width:100%;background:var(--maroon);"></div>
+                        <div style="margin-top:0.45rem;height:7px;width:75%;background:var(--gold);"></div>
+                        <div style="margin-top:0.45rem;height:7px;width:85%;background:#D8C9A8;"></div>
+                        <div style="margin-top:auto;font-size:0.75rem;color:var(--muted);">
+                            {{ $epaper->pages_count }} pages • {{ $epaper->language_label }}
+                        </div>
+                        <span class="druk-badge-gold" style="position:absolute;top:0.75rem;right:0.75rem;">
+                            {{ $epaper->edition_label ?: ($idx === 0 ? 'TODAY' : 'ARCHIVE') }}
+                        </span>
+                    </div>
+
+                    <div style="padding:1rem 1.1rem;display:flex;justify-content:space-between;align-items:center;gap:0.75rem;">
+                        <div>
+                            <strong style="font-size:0.9rem;display:block;">{{ $epaper->title }}</strong>
+                            <span style="font-size:0.74rem;color:var(--muted);">{{ $epaper->pages_count }} pages • {{ $epaper->downloads_count }} reads</span>
+                        </div>
+                        <button type="button"
+                                class="druk-btn-maroon"
+                                style="min-height:38px;padding:0.42rem 0.85rem;font-size:0.75rem;"
+                                data-open-dialog="druk-epaper-dialog"
+                                data-epaper-title="{{ $epaper->title }}"
+                                data-epaper-dz="{{ $epaper->dzongkha_title ?: 'འབྲུག་གི་གནས་ཚུལ།' }}"
+                                data-epaper-meta="{{ optional($epaper->edition_date)->format('d F Y') }} • {{ $epaper->pages_count }} pages • {{ $epaper->language_label }}"
+                                data-epaper-summary="{{ $epaper->summary }}"
+                                data-epaper-url="{{ route('epaper.download', $epaper->id) }}">
+                            View Edition
+                        </button>
+                    </div>
+                </article>
+            @endforeach
         </div>
     </section>
-    <!-- Maan Lifestyle News End -->
+    @endif
 
+    {{-- 8. INTERACTIVE ARCHIVE SEARCH --}}
+    <section id="archive" class="druk-panel-white" style="margin-bottom:2.5rem;padding:1.65rem;">
+        <div class="druk-section-head">
+            <div>
+                <div class="druk-kicker">ARCHIVE</div>
+                <h2 class="druk-sec-title">Find a previous edition</h2>
+                <div class="druk-sec-dz">སྔོན་གྱི་གནས་ཚུལ།</div>
+            </div>
+        </div>
+
+        <form id="druk-archive-form" action="{{ route('archive.search') }}" method="GET" class="druk-archive-grid">
+            <div>
+                <label for="archive-day" style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:0.3rem;">Day</label>
+                <select id="archive-day" name="day" class="druk-input">
+                    @for($d = 30; $d >= 1; $d--)
+                        <option value="{{ $d }}" {{ $d === 30 ? 'selected' : '' }}>{{ $d }}</option>
+                    @endfor
+                </select>
+            </div>
+            <div>
+                <label for="archive-month" style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:0.3rem;">Month</label>
+                <select id="archive-month" name="month" class="druk-input">
+                    @foreach(['November', 'October', 'September', 'August', 'December'] as $mName)
+                        <option value="{{ $mName }}">{{ $mName }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label for="archive-year" style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:0.3rem;">Year</label>
+                <select id="archive-year" name="year" class="druk-input">
+                    @foreach(['2026', '2025', '2024', '2023', '2022'] as $yr)
+                        <option value="{{ $yr }}">{{ $yr }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+                <button type="submit" class="druk-btn-maroon" style="width:100%;">Search Archive</button>
+            </div>
+        </form>
+
+        <div class="druk-date-chips" role="group" aria-label="Quick November archive editions">
+            @foreach(['24', '25', '26', '27', '28', '29', '30'] as $chipDay)
+                <button type="button"
+                        class="druk-date-chip {{ $chipDay === '30' ? 'is-active' : '' }}"
+                        data-archive-day="{{ $chipDay }}"
+                        data-archive-month="November"
+                        data-archive-year="2026">
+                    <span style="display:block;font-size:0.62rem;font-weight:800;">NOV</span>
+                    <strong>{{ $chipDay }}</strong>
+                </button>
+            @endforeach
+        </div>
+
+        <div id="druk-archive-results" aria-live="polite" hidden style="margin-top:1rem;"></div>
+
+        <div class="druk-grid-3" style="margin-top:1.25rem;">
+            @foreach($latestnews->take(3) as $arcItem)
+                <a href="{{ $articleUrl($arcItem) }}" style="border:1px solid var(--line);border-radius:0.35rem;padding:0.85rem;font-size:0.86rem;display:flex;justify-content:space-between;align-items:center;gap:0.75rem;background:var(--surface);">
+                    <span>{{ $arcItem->date ? date('d M', strtotime($arcItem->date)) : 'Recent' }} — {{ \Illuminate\Support\Str::limit($arcItem->title, 44) }}</span>
+                    <span style="color:var(--maroon);font-weight:800;">→</span>
+                </a>
+            @endforeach
+        </div>
+    </section>
+
+    {{-- 9. DUAL BOTTOM SPONSOR CALLOUTS --}}
+    <section class="druk-grid-2" style="margin-bottom:2.5rem;" aria-label="Featured sponsors">
+        <div class="druk-sponsor-navy">
+            <span style="font-size:0.64rem;letter-spacing:0.24em;opacity:0.75;">ADVERTISEMENT</span>
+            <h3 class="font-display" style="font-size:1.55rem;margin:0.4rem 0 0;color:#FFFFFF;">
+                {{ newsroomSetting('bottom_sponsor_1_title', 'Banking that grows with Bhutan.') }}
+            </h3>
+            <p style="font-size:0.88rem;color:rgba(255,255,255,0.75);margin:0.4rem 0 0;">
+                {{ newsroomSetting('bottom_sponsor_1_desc', 'A calm, trusted space for a national financial brand.') }}
+            </p>
+            <a href="{{ route('contactus') }}" class="druk-cta-solid" style="width:fit-content;margin-top:1rem;font-size:0.75rem;">Advertise Here</a>
+        </div>
+
+        <div class="druk-sponsor-sand">
+            <span style="font-size:0.64rem;letter-spacing:0.24em;color:var(--maroon);font-weight:800;">ADVERTISEMENT</span>
+            <h3 class="font-display" style="font-size:1.55rem;margin:0.4rem 0 0;color:var(--ink);">
+                {{ newsroomSetting('bottom_sponsor_2_title', 'Taste the highlands.') }}
+            </h3>
+            <p style="font-size:0.88rem;color:var(--muted);margin:0.4rem 0 0;">
+                {{ newsroomSetting('bottom_sponsor_2_desc', 'A bright placement for Bhutanese food, craft and travel.') }}
+            </p>
+            <a href="{{ route('contactus') }}" class="druk-btn-maroon" style="width:fit-content;margin-top:1rem;min-height:38px;font-size:0.75rem;padding:0.5rem 1rem;">Advertise Here</a>
+        </div>
+    </section>
+</main>
+
+{{-- Editor Full Message <dialog> --}}
+<dialog id="druk-editor-dialog" class="druk-dialog" aria-labelledby="druk-editor-dialog-title">
+    <div class="druk-dialog-head">
+        <div>
+            <div style="font-size:0.68rem;letter-spacing:0.2em;color:var(--gold-light);font-weight:800;">EDITOR’S LETTER • རྩོམ་སྒྲིག་པའི་འཕྲིན།</div>
+            <h3 id="druk-editor-dialog-title" class="font-display" style="margin:0.2rem 0 0;font-size:1.35rem;">
+                {{ newsroomSetting('editor_title', 'A paper that listens first') }}
+            </h3>
+        </div>
+        <button type="button" data-close-dialog style="background:rgba(255,255,255,0.15);color:#FFFFFF;border:0;width:36px;height:36px;border-radius:999px;cursor:pointer;font-size:1.1rem;" aria-label="Close modal">✕</button>
+    </div>
+    <div class="druk-dialog-body druk-prose">
+        <p style="font-size:1.08rem;font-style:italic;font-family:var(--font-display);margin-top:0;">
+            {{ newsroomSetting('editor_quote', '“Good journalism begins in the village, the classroom and the market — not only in the capital.”') }}
+        </p>
+        <p>{{ newsroomSetting('editor_body', 'Our promise is simple: clear reporting, respect for culture and space for every reader’s voice.') }}</p>
+        <p>From Tashichho Dzong in Thimphu to community halls in Bumthang, Paro, Punakha and Trongsa, Druk Gi Khabar exists to document Bhutan’s civic milestones, seasonal rhythms and everyday voices with clarity in both Dzongkha and English.</p>
+        <p style="font-weight:800;margin-bottom:0;">
+            — {{ newsroomSetting('editor_name', 'Dorji Wangchuk') }}, {{ newsroomSetting('editor_role', 'Editor-in-Chief') }}
+        </p>
+    </div>
+</dialog>
 @endsection

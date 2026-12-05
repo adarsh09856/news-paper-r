@@ -86,7 +86,7 @@
 
                                                         {{--edit opiton--}}
                                                         @if(Auth::user()->permissions->contains('slug','edit'))
-                                                            <a href=""  class="edit-item" id="edit-item_{{$category->id}}" data-toggle="modal" data-target="#modal-edit" data-id ="{{$category->id}}"  data-name ="{{$category->name}}" data-slug ="{{$category->slug}}" data-type ="{{$category->type}}" >
+                                                            <a href=""  class="edit-item" id="edit-item_{{$category->id}}" data-toggle="modal" data-target="#modal-edit" data-id ="{{$category->id}}"  data-name ="{{$category->name}}" data-dzname ="{{$category->dzongkha_name}}" data-slug ="{{$category->slug}}" data-type ="{{$category->type}}" >
                                                                 <i class="fa fa-edit text-info"></i>
                                                             </a>
 
@@ -157,6 +157,10 @@
                                 @enderror
                             </div>
                             <div class="form-group">
+                                <label for="dzongkha_name">{{ __('Dzongkha Name (optional)') }}</label>
+                                <input type="text" class="form-control" name="dzongkha_name" id="dzongkha_name" placeholder="e.g. རྒྱལ་ཡོངས།" value="{{old('dzongkha_name')}}">
+                            </div>
+                            <div class="form-group">
                                 <label for="exampleInputEmail1">{{ __('Slug') }}</label><span class="size-alert">{{ __('( slug must be english & lowercase )') }}</span>
                                 <input type="text" class="form-control" name="slug" id="slug" placeholder="Enter slug" value="{{old('slug')}}" required>
                                 @error('slug')
@@ -225,6 +229,10 @@
                                 @enderror
                             </div>
                             <div class="form-group">
+                                <label for="edit_dzongkha_name">{{ __('Dzongkha Name (optional)') }}</label>
+                                <input type="text" class="form-control" name="dzongkha_name" id="edit_dzongkha_name" placeholder="e.g. རྒྱལ་ཡོངས།" value="{{old('dzongkha_name')}}">
+                            </div>
+                            <div class="form-group">
                                 <label for="exampleInputEmail1">{{ __('Slug') }}</label><span class="size-alert">{{ __('( slug must be english & lowercase )') }}</span>
                                 <input type="text" class="form-control" name="slug" id="edit_slug" placeholder="Enter slug" value="{{old('slug')}}" required>
                                 @error('slug')
@@ -277,9 +285,11 @@
                 $('#edit-item_'+service).on('click',function () {
                     var categoryid = $('#edit-item_'+service).data('id');
                     var categoryname = $('#edit-item_'+service).data('name');
+                    var categorydz = $('#edit-item_'+service).data('dzname');
                     var categoryslug = $('#edit-item_'+service).data('slug');
                     var categorytype = $('#edit-item_'+service).data('type');
                     $('#edit_name').val(categoryname);
+                    $('#edit_dzongkha_name').val(categorydz);
                     $('#edit_slug').val(categoryslug);
                     $('#edit_type').val(categorytype);
 

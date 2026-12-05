@@ -1,0 +1,405 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\BhutanEvent;
+use App\Models\Epaper;
+use App\Models\News;
+use App\Models\Newscategory;
+use App\Models\NewsroomAuditLog;
+use App\Models\NewsroomSetting;
+use App\Models\NewsTip;
+use App\Models\Permission;
+use App\Models\Poll;
+use App\Models\PollOption;
+use App\Models\Role;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
+
+class DrukNewsroomController extends Controller
+{
+    public function settingsIndex()
+    {
+        $settingsMap = newsroomSettingsAll();
+        return view('admin.pages.newsroom.settings', compact('settingsMap'));
+    }
+
+    public function settingsUpdate(Request $request)
+    {
+        $keys = [
+            'masthead_dz', 'masthead_en', 'tagline_en', 'tagline_dz',
+            'masthead_location', 'edition_volume', 'sunrise_time',
+            'weather_thimphu', 'weather_paro', 'weather_punakha',
+            'weather_bumthang', 'weather_condition',
+            'editor_name', 'editor_role', 'editor_initial',
+            'editor_title', 'editor_quote', 'editor_body',
+            'top_sponsor_kicker', 'top_sponsor_title', 'top_sponsor_subtitle',
+            'bottom_sponsor_1_title', 'bottom_sponsor_1_desc',
+            'bottom_sponsor_2_title', 'bottom_sponsor_2_desc',
+        ];
+
+        $groupMap = [
+            'weather_' => 'weather',
+            'editor_' => 'editorial',
+            'top_sponsor_' => 'sponsor',
+            'bottom_sponsor_' => 'sponsor',
+        ];
+
+        foreach ($keys as $key) {
+            if ($request->has($key)) {
+                $group = 'masthead';
+                foreach ($groupMap as $prefix => $g) {
+                    if (str_starts_with($key, $prefix)) {
+                        $group = $g;
+                        break;
+                    }
+                }
+                NewsroomSetting::updateOrCreate(
+                    ['key' => $key],
+                    ['value' => (string) $request->input($key), 'group_name' => $group]
+                );
+            }
+        }
+
+        recordNewsroomAudit('newsroom.settings_updated', 'NewsroomSetting', 'all', 'Updated Druk Gi Khabar masthead, weather & editor content');
+        $this->setSuccess('Updated');
+        return redirect()->route('admin.newsroom.settings');
+    }
+
+    public function eventsIndex()
+    {
+        $events = BhutanEvent::orderBy('sort_order')->orderByDesc('id')->paginate(12);
+        return view('admin.pages.newsroom.events', compact('events'));
+    }
+
+    public function eventsStore(Request $request)
+    {
+        $data = $request->validate([
+            'title' => 'required|string|max:180',
+            'dzongkha_title' => 'nullable|string|max:180',
+            'day_label' => 'required|string|max:10',
+            'month_label' => 'required|string|max:15',
+            'year_label' => 'nullable|string|max:10',
+            'location' => 'required|string|max:150',
+            'description' => 'nullable|string|max:1000',
+            'category' => 'nullable|string|max:60',
+            'sort_order' => 'nullable|integer',
+        ]);
+
+        $data['month_label'] = strtoupper($data['month_label']);
+        $data['is_featured'] = $request->boolean('is_featured', true);
+        $data['status'] = $request->boolean('status', true);
+        $data['sort_order'] = $data['sort_order'] ?? 0;
+
+        $event = BhutanEvent::create($data);
+        recordNewsroomAudit('event.created', 'BhutanEvent', $event->id, 'Created event: ' . $event->title);
+        $this->setSuccess('Inserted');
+        return redirect()->route('admin.newsroom.events');
+    }
+
+    public function eventsUpdate(Request $request, BhutanEvent $event)
+    {
+        $data = $request->validate([
+            'title' => 'required|string|max:180',
+            'dzongkha_title' => 'nullable|string|max:180',
+            'day_label' => 'required|string|max:10',
+            'month_label' => 'required|string|max:15',
+            'year_label' => 'nullable|string|max:10',
+            'location' => 'required|string|max:150',
+            'description' => 'nullable|string|max:1000',
+            'category' => 'nullable|string|max:60',
+            'sort_order' => 'nullable|integer',
+        ]);
+
+        $data['month_label'] = strtoupper($data['month_label']);
+        $data['is_featured'] = $request->boolean('is_featured');
+        $data['status'] = $request->boolean('status');
+
+        $event->update($data);
+        recordNewsroomAudit('event.updated', 'BhutanEvent', $event->id, 'Updated event: ' . $event->title);
+        $this->setSuccess('Updated');
+        return redirect()->route('admin.newsroom.events');
+    }
+
+    public function eventsDestroy(BhutanEvent $event)
+    {
+        recordNewsroomAudit('event.deleted', 'BhutanEvent', $event->id, 'Deleted event: ' . $event->title);
+        $event->delete();
+        $this->setSuccess('Deleted');
+        return redirect()->route('admin.newsroom.events');
+    }
+
+    public function pollsIndex()
+    {
+        $polls = Poll::with('options')->orderByDesc('id')->paginate(10);
+        return view('admin.pages.newsroom.polls', compact('polls'));
+    }
+
+    public function pollsStore(Request $request)
+    {
+        $request->validate([
+            'question' => 'required|string|max:255',
+            'dzongkha_question' => 'nullable|string|max:255',
+            'kicker' => 'nullable|string|max:80',
+            'options' => 'required|array|min:2',
+            'options.*' => 'required|string|max:180',
+        ]);
+
+        DB::transaction(function () use ($request) {
+            if ($request->boolean('is_active', true)) {
+                Poll::query()->update(['is_active' => false]);
+            }
+
+            $poll = Poll::create([
+                'kicker' => $request->input('kicker') ?: 'READER POLL',
+                'question' => $request->question,
+                'dzongkha_question' => $request->dzongkha_question,
+                'is_active' => $request->boolean('is_active', true),
+            ]);
+
+            foreach (array_values(array_filter($request->options)) as $idx => $label) {
+                PollOption::create([
+                    'poll_id' => $poll->id,
+                    'label' => trim($label),
+                    'votes_count' => 0,
+                    'sort_order' => $idx + 1,
+                ]);
+            }
+
+            recordNewsroomAudit('poll.created', 'Poll', $poll->id, 'Created poll: ' . $poll->question);
+        });
+
+        $this->setSuccess('Inserted');
+        return redirect()->route('admin.newsroom.polls');
+    }
+
+    public function pollsActivate(Poll $poll)
+    {
+        Poll::query()->update(['is_active' => false]);
+        $poll->update(['is_active' => true]);
+        recordNewsroomAudit('poll.activated', 'Poll', $poll->id, 'Set active reader poll: ' . $poll->question);
+        $this->setSuccess('Updated');
+        return redirect()->route('admin.newsroom.polls');
+    }
+
+    public function pollsDestroy(Poll $poll)
+    {
+        recordNewsroomAudit('poll.deleted', 'Poll', $poll->id, 'Deleted poll: ' . $poll->question);
+        $poll->delete();
+        $this->setSuccess('Deleted');
+        return redirect()->route('admin.newsroom.polls');
+    }
+
+    public function epapersIndex()
+    {
+        $epapers = Epaper::orderByDesc('edition_date')->orderByDesc('id')->paginate(12);
+        return view('admin.pages.newsroom.epapers', compact('epapers'));
+    }
+
+    public function epapersStore(Request $request)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:180',
+            'dzongkha_title' => 'nullable|string|max:180',
+            'edition_date' => 'required|date',
+            'edition_label' => 'nullable|string|max:40',
+            'pages_count' => 'required|integer|min:1|max:200',
+            'language_label' => 'nullable|string|max:100',
+            'summary' => 'nullable|string|max:1000',
+            'pdf_file' => 'nullable|file|mimes:pdf|max:20480',
+            'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
+        ]);
+
+        $pdfPath = null;
+        if ($request->hasFile('pdf_file')) {
+            $dir = base_path('public/uploads/epapers');
+            File::ensureDirectoryExists($dir);
+            $name = 'epaper_' . date('Ymd_His') . '_' . Str::slug($validated['title']) . '.pdf';
+            $request->file('pdf_file')->move($dir, $name);
+            $pdfPath = 'public/uploads/epapers/' . $name;
+        }
+
+        $coverPath = null;
+        if ($request->hasFile('cover_image')) {
+            $dir = base_path('public/uploads/epapers');
+            File::ensureDirectoryExists($dir);
+            $name = 'cover_' . date('Ymd_His') . '.' . $request->file('cover_image')->getClientOriginalExtension();
+            $request->file('cover_image')->move($dir, $name);
+            $coverPath = 'public/uploads/epapers/' . $name;
+        }
+
+        $epaper = Epaper::create([
+            'title' => $validated['title'],
+            'dzongkha_title' => $validated['dzongkha_title'] ?? 'འབྲུག་གི་གནས་ཚུལ།',
+            'edition_date' => $validated['edition_date'],
+            'edition_label' => $validated['edition_label'] ?: 'TODAY',
+            'pages_count' => $validated['pages_count'],
+            'language_label' => $validated['language_label'] ?: 'Dzongkha & English',
+            'summary' => $validated['summary'] ?? null,
+            'pdf_path' => $pdfPath,
+            'cover_image' => $coverPath,
+            'is_featured' => $request->boolean('is_featured', false),
+            'status' => $request->boolean('status', true),
+        ]);
+
+        recordNewsroomAudit('epaper.created', 'Epaper', $epaper->id, 'Published e-Paper edition: ' . $epaper->title);
+        $this->setSuccess('Inserted');
+        return redirect()->route('admin.newsroom.epapers');
+    }
+
+    public function epapersDestroy(Epaper $epaper)
+    {
+        if ($epaper->pdf_path && File::exists(base_path($epaper->pdf_path))) {
+            File::delete(base_path($epaper->pdf_path));
+        }
+        if ($epaper->cover_image && File::exists(base_path($epaper->cover_image))) {
+            File::delete(base_path($epaper->cover_image));
+        }
+        recordNewsroomAudit('epaper.deleted', 'Epaper', $epaper->id, 'Deleted e-Paper edition: ' . $epaper->title);
+        $epaper->delete();
+        $this->setSuccess('Deleted');
+        return redirect()->route('admin.newsroom.epapers');
+    }
+
+    public function tipsIndex()
+    {
+        $tips = NewsTip::with('reporter')->orderByDesc('id')->paginate(15);
+        $reporters = User::whereIn('user_type', ['0', '2', '3', '4'])->where('is_active', 1)->get();
+        return view('admin.pages.newsroom.tips', compact('tips', 'reporters'));
+    }
+
+    public function tipsUpdate(Request $request, NewsTip $tip)
+    {
+        $validated = $request->validate([
+            'status' => 'required|in:new,reviewing,assigned,archived',
+            'assigned_reporter_id' => 'nullable|integer|exists:users,id',
+            'admin_notes' => 'nullable|string|max:1000',
+        ]);
+
+        $tip->update($validated);
+        recordNewsroomAudit('tip.updated', 'NewsTip', $tip->id, 'Marked news tip #' . $tip->id . ' as ' . $tip->status);
+        $this->setSuccess('Updated');
+        return redirect()->route('admin.newsroom.tips');
+    }
+
+    public function tipsDestroy(NewsTip $tip)
+    {
+        recordNewsroomAudit('tip.deleted', 'NewsTip', $tip->id, 'Removed news tip #' . $tip->id);
+        $tip->delete();
+        $this->setSuccess('Deleted');
+        return redirect()->route('admin.newsroom.tips');
+    }
+
+    public function superControlIndex()
+    {
+        $settingsMap = newsroomSettingsAll();
+        $users = User::with(['roles', 'permissions'])->orderByDesc('user_type')->orderBy('id')->get();
+        $roles = Role::with('permissions')->orderBy('id')->get();
+        $auditLogs = NewsroomAuditLog::orderByDesc('id')->limit(30)->get();
+
+        $systemStats = [
+            'php_version' => PHP_VERSION,
+            'laravel_version' => app()->version(),
+            'total_news' => News::count(),
+            'total_views' => (int) News::sum('viewers'),
+            'total_categories' => Newscategory::where('type', 'news')->count(),
+            'total_tips' => NewsTip::count(),
+            'new_tips' => NewsTip::where('status', 'new')->count(),
+            'total_epapers' => Epaper::count(),
+            'total_events' => BhutanEvent::count(),
+        ];
+
+        return view('admin.pages.super.index', compact('settingsMap', 'users', 'roles', 'auditLogs', 'systemStats'));
+    }
+
+    public function superFeaturesUpdate(Request $request)
+    {
+        $toggles = [
+            'enable_breaking_ticker',
+            'enable_reader_polls',
+            'enable_news_tips',
+            'enable_epaper_section',
+            'enable_live_video',
+            'enable_reader_comments',
+            'enable_newsletter',
+        ];
+
+        foreach ($toggles as $key) {
+            NewsroomSetting::updateOrCreate(
+                ['key' => $key],
+                ['value' => $request->boolean($key) ? '1' : '0', 'group_name' => 'features']
+            );
+        }
+
+        NewsroomSetting::updateOrCreate(
+            ['key' => 'maintenance_banner'],
+            ['value' => (string) $request->input('maintenance_banner', ''), 'group_name' => 'features']
+        );
+
+        recordNewsroomAudit('super.features_updated', 'NewsroomSetting', 'features', 'Super Admin updated site-wide feature flags & announcement banner');
+        $this->setSuccess('Updated');
+        return redirect()->route('admin.super.control');
+    }
+
+    public function superUserRoleUpdate(Request $request, User $user)
+    {
+        $validated = $request->validate([
+            'user_type' => 'required|in:0,1,2,3,4',
+            'is_active' => 'required|in:0,1',
+            'bureau_location' => 'nullable|string|max:100',
+            'beat_title' => 'nullable|string|max:120',
+        ]);
+
+        if ($user->id === auth()->id() && ((string) $validated['user_type'] !== '4' || (string) $validated['is_active'] !== '1')) {
+            $this->setError('Cannot demote or deactivate your own Super Admin session.');
+            return redirect()->route('admin.super.control');
+        }
+
+        $user->user_type = $validated['user_type'];
+        $user->is_active = (int) $validated['is_active'];
+        $user->bureau_location = $validated['bureau_location'] ?: 'Thimphu';
+        $user->beat_title = $validated['beat_title'] ?: 'Staff';
+        $user->save();
+
+        $slugMap = [
+            '4' => 'super-admin',
+            '3' => 'admin',
+            '2' => 'editor',
+            '1' => 'accountent',
+            '0' => 'reporter',
+        ];
+        $targetSlug = $slugMap[(string) $validated['user_type']] ?? 'reporter';
+        $role = Role::where('slug', $targetSlug)->first();
+        if ($role) {
+            $user->roles()->sync([$role->id]);
+        }
+
+        recordNewsroomAudit('super.user_role_updated', 'User', $user->id, 'Set ' . $user->email . ' role=' . $targetSlug . ', active=' . $user->is_active);
+        $this->setSuccess('Updated');
+        return redirect()->route('admin.super.control');
+    }
+
+    public function superSystemAction(Request $request)
+    {
+        $action = $request->input('action');
+
+        if ($action === 'clear_cache') {
+            Artisan::call('optimize:clear');
+            recordNewsroomAudit('super.cache_cleared', 'System', null, 'Cleared application, view, config & route caches');
+            return redirect()->route('admin.super.control')->with('super_status', 'Application caches cleared cleanly.');
+        }
+
+        if ($action === 'seed_bhutan') {
+            Artisan::call('db:seed', ['--class' => 'BhutanNewsroomSeeder', '--force' => true]);
+            recordNewsroomAudit('super.reseeded', 'System', null, 'Synchronized Bhutan Newsroom content & configuration');
+            return redirect()->route('admin.super.control')->with('super_status', 'Druk Gi Khabar newsroom defaults synchronized.');
+        }
+
+        return redirect()->route('admin.super.control');
+    }
+}

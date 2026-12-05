@@ -132,4 +132,173 @@ function themeActivation(){
     return null;
 }
 
+function newsroomSettingsAll(): array
+{
+    static $cache = null;
+    if ($cache !== null) {
+        return $cache;
+    }
+
+    $defaults = [
+        'masthead_dz' => 'འབྲུག་གི་གནས་ཚུལ།',
+        'masthead_en' => 'DRUK GI KHABAR',
+        'tagline_en' => 'Truth • Culture • Gross National Happiness',
+        'tagline_dz' => 'བདེན་པ། ལམ་སྲོལ། དགའ་སྐྱིད།',
+        'masthead_location' => 'THIMPHU • BHUTAN',
+        'edition_volume' => 'Vol. 12 • Issue 214',
+        'sunrise_time' => 'Sunrise 6:42 AM',
+        'weather_thimphu' => '8°C',
+        'weather_paro' => '9°C',
+        'weather_punakha' => '14°C',
+        'weather_bumthang' => '5°C',
+        'weather_condition' => 'Clear morning',
+        'editor_name' => 'Dorji Wangchuk',
+        'editor_role' => 'Editor-in-Chief',
+        'editor_initial' => 'D',
+        'editor_title' => 'A paper that listens first',
+        'editor_quote' => '“Good journalism begins in the village, the classroom and the market — not only in the capital.”',
+        'editor_body' => 'Our promise is simple: clear reporting, respect for culture and space for every reader’s voice.',
+        'top_sponsor_kicker' => 'BHUTAN • JOURNEY • TRUST',
+        'top_sponsor_title' => 'Fly with the colours of home.',
+        'top_sponsor_subtitle' => 'A premium placement for a Bhutanese brand. 300 × 250 • Thimphu',
+        'bottom_sponsor_1_title' => 'Banking that grows with Bhutan.',
+        'bottom_sponsor_1_desc' => 'A calm, trusted space for a national financial brand.',
+        'bottom_sponsor_2_title' => 'Taste the highlands.',
+        'bottom_sponsor_2_desc' => 'A bright placement for Bhutanese food, craft and travel.',
+        'enable_breaking_ticker' => '1',
+        'enable_reader_polls' => '1',
+        'enable_news_tips' => '1',
+        'enable_epaper_section' => '1',
+        'enable_live_video' => '1',
+        'enable_reader_comments' => '1',
+        'enable_newsletter' => '1',
+        'maintenance_banner' => '',
+    ];
+
+    try {
+        if (Schema::hasTable('newsroom_settings')) {
+            $stored = \App\Models\NewsroomSetting::pluck('value', 'key')->toArray();
+            $cache = array_merge($defaults, $stored);
+            return $cache;
+        }
+    } catch (Throwable) {
+        // Fallback safely during pre-migration boot
+    }
+
+    $cache = $defaults;
+    return $cache;
+}
+
+function newsroomSetting(string $key, $default = null)
+{
+    $all = newsroomSettingsAll();
+    return $all[$key] ?? $default;
+}
+
+function newsroomFeature(string $key, bool $default = true): bool
+{
+    $val = newsroomSetting($key, $default ? '1' : '0');
+    return filter_var($val, FILTER_VALIDATE_BOOLEAN);
+}
+
+function primaryArticleImage($imageField, string $fallback = 'public/uploads/images/bhutan/hero-dzong.webp'): string
+{
+    if (is_string($imageField) && $imageField !== '') {
+        $decoded = json_decode($imageField, true);
+        if (is_array($decoded) && !empty($decoded[0]) && file_exists(base_path($decoded[0]))) {
+            return $decoded[0];
+        }
+        if (!is_array($decoded) && file_exists(base_path($imageField))) {
+            return $imageField;
+        }
+    } elseif (is_array($imageField) && !empty($imageField[0]) && file_exists(base_path($imageField[0]))) {
+        return $imageField[0];
+    }
+
+    return $fallback;
+}
+
+function bhutanEvents()
+{
+    try {
+        if (Schema::hasTable('bhutan_events')) {
+            return \App\Models\BhutanEvent::where('status', true)
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get();
+        }
+    } catch (Throwable) {
+        return collect();
+    }
+
+    return collect();
+}
+
+function bhutanEpapers()
+{
+    try {
+        if (Schema::hasTable('epapers')) {
+            return \App\Models\Epaper::where('status', true)
+                ->orderByDesc('edition_date')
+                ->orderByDesc('id')
+                ->get();
+        }
+    } catch (Throwable) {
+        return collect();
+    }
+
+    return collect();
+}
+
+function activePoll()
+{
+    try {
+        if (Schema::hasTable('polls') && Schema::hasTable('poll_options')) {
+            return \App\Models\Poll::with('options')
+                ->where('is_active', true)
+                ->latest('id')
+                ->first();
+        }
+    } catch (Throwable) {
+        return null;
+    }
+
+    return null;
+}
+
+function recentNewsroomTipsCount(): int
+{
+    try {
+        if (Schema::hasTable('news_tips')) {
+            return (int) \App\Models\NewsTip::where('status', 'new')->count();
+        }
+    } catch (Throwable) {
+        return 0;
+    }
+
+    return 0;
+}
+
+function recordNewsroomAudit(string $action, ?string $targetType = null, $targetId = null, ?string $details = null): void
+{
+    try {
+        if (! Schema::hasTable('newsroom_audit_logs')) {
+            return;
+        }
+        $user = auth()->user();
+        \App\Models\NewsroomAuditLog::create([
+            'user_id' => $user ? $user->id : null,
+            'user_name' => $user ? trim($user->first_name . ' ' . $user->last_name) : 'System',
+            'role_name' => $user && method_exists($user, 'roleLabel') ? $user->roleLabel() : 'Guest',
+            'action' => $action,
+            'target_type' => $targetType,
+            'target_id' => $targetId !== null ? (string) $targetId : null,
+            'details' => $details,
+            'ip_address' => request() ? request()->ip() : null,
+        ]);
+    } catch (Throwable) {
+        // Non-blocking audit logging
+    }
+}
+
 

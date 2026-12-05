@@ -1,192 +1,69 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-
+<html lang="en" data-druk-lang="{{ session('druk_locale', 'dz') }}">
 <head>
     @php
-    $googleanalytics =  googleanalytics();
-    $headers =  headers();
-    $footer =  footer();
+        $siteSettings = settings();
+        $siteSeo = seooptimization();
+        $siteAnalytics = googleanalytics();
     @endphp
-    <meta charset="{{ config('app.charset') }}">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    @hasSection('meta_content')
+        @yield('meta_content')
+    @else
+        <meta name="keywords" content="{{ optional($siteSeo)->keywords ?: 'Druk Gi Khabar, Bhutan News, Thimphu, Dzongkha' }}">
+        <meta name="description" content="{{ optional($siteSeo)->meta_description ?: 'Druk Gi Khabar — A bilingual Bhutanese newspaper reporting with care, culture and clarity.' }}">
+        <meta name="author" content="{{ optional($siteSeo)->author ?: 'Druk Gi Khabar Editorial' }}">
+    @endif
 
-    <meta name="viewport" content="{{ __('width=device-width, initial-scale=1') }}">
-    <meta name="copyright" content="{{ __('Maan News') }}">
-    <meta name="robots" content="{{ __('Maan News') }}">
-    <meta http-equiv="X-UA-Compatible" content="{{ __('IE=edge') }}">
+    <title>@yield('title', optional($siteSettings)->title ?: 'Druk Gi Khabar • འབྲུག་གི་གནས་ཚུལ།')</title>
+    <link rel="icon" type="image/png" href="{{ asset(optional($siteSettings)->favicon ?: 'public/uploads/images/bhutan/hero-dzong.webp') }}">
 
-    @yield('meta_content')
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600..900;1,9..144,600&family=Inter:wght@400;500;600;700;800&family=Noto+Serif+Tibetan:wght@400;600;700&display=swap" rel="stylesheet">
 
-    <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-
-    <title>{{ $settings->title }}</title>
-
-    <!-- Apple Favicon -->
-    <link rel="apple-touch-icon" href="{{ asset($settings->favicon) }}">
-    <!-- All Device Favicon -->
-    <link rel="icon" href="{{ asset($settings->favicon) }}">
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="{{ asset('public/frontend/fontawesome/all.css') }}">
-    <!-- Fonts -->
-    <link rel="stylesheet" href="{{ asset('public/frontend/fonts/fonts.css') }}">
-
-    <link rel="stylesheet" href="{{ asset('public/frontend/fonts/front_clock.css') }}">
-    <!-- Bootstrap -->
-    <link rel="stylesheet" href="{{ asset('public/frontend/css/bootstrap.min.css') }}">
-    <!-- Normalize -->
-    <link rel="stylesheet" href="{{ asset('public/frontend/css/normalize.css') }}">
-    <!-- Default -->
-    <link rel="stylesheet" href="{{ asset('public/frontend/css/default.css') }}">
-
-    <!-- swiper slider css -->
-    <link rel="stylesheet" href="{{ asset('public/frontend/css/swiper-bundle.min.css') }}">
-    <!-- Slick -->
-    <link rel="stylesheet" href="{{ asset('public/frontend/css/slick.css') }}">
-    <!-- Venobox -->
-    <link rel="stylesheet" href="{{ asset('public/frontend/css/venobox.min.css') }}">
-    <!-- Style -->
-    <link rel="stylesheet" href="{{ asset('public/frontend/css/style.css') }}">
-    <!-- Responsive -->
-    <link rel="stylesheet" href="{{ asset('public/frontend/css/responsive.css') }}">
-    <!-- toastr -->
-    <link rel="stylesheet" href="{{ asset('public/admin/plugins/toastr/toastr.css') }}">
-    <!-- Style for maannews-->
-    <link rel="stylesheet" href="{{ asset('public/frontend/css/maan_news_style.css') }}">
-    <!-- color change for maannews-->
-    <link rel="stylesheet" href="{{ asset('public/frontend/css/color-change.css') }}">
-
+    <link rel="stylesheet" href="{{ asset('public/frontend/css/druk-bhutan.css') }}?v=20261205">
     @stack('styles')
 
-    @if ($googleanalytics)
-    <!-- Global site tag (gtag.js) - Google Analytics -->
-        @foreach($googleanalytics as  $googleanalytic)
-            {!! $googleanalytic->google_analytics !!}
-        @endforeach
+    @if($siteAnalytics && !empty($siteAnalytics->google_analytics))
+        {!! $siteAnalytics->google_analytics !!}
     @endif
-
 </head>
-
-<body class="{{$settings->theme_color??'theme-blue'}}">
-
-<div id="main-wrapper">
-    @empty($headers)
-            <!-- Maan Top Bar Start -->
-            @include('frontend.layouts._topheader')
-            <!-- Maan Top Bar End -->
-            <!-- Maan Mid Bar Start -->
-            @include('frontend.layouts._header')
-            <!-- Maan Mid Bar End -->
-            <!-- Maan menu Start -->
-            @include('frontend.layouts._menu')
-            <!-- Maan menu End -->
-            @else
-                @switch($headers->name_slug)
-                    @case($headers->name_slug!='header_1')
-                        @include('frontend.layouts.headers.'.$headers->name_slug)
-                        @break
-                    @default
-                        <!-- Maan Top Bar Start -->
-                        @include('frontend.layouts._topheader')
-                        <!-- Maan Top Bar End -->
-                        <!-- Maan Mid Bar Start -->
-                        @include('frontend.layouts._header')
-                        <!-- Maan Mid Bar End -->
-                        <!-- Maan menu Start -->
-                        @include('frontend.layouts._menu')
-                        <!-- Maan menu End -->
-                @endswitch
-    @endempty
-
-
-    <!-- Maan Manu Bar Start -->
-    @isset($headers->name_slug)
-        @if( $headers->name_slug == 'header_2')
-            @include('frontend.layouts._menu')
-        @endif
-
-    @endisset
-    <!-- Maan Manu Bar End -->
-    <main>
-        <!-- Maan Breaking News Start -->
-    @if(Route::currentRouteName() !='signup'&& Route::currentRouteName() !='signin')
-        @if (!empty($headers)&& $headers->name_slug !='header_7' && $headers->name_slug !='header_2')
-                <section class="maan-breaking-news-section">
-                    @include('frontend.layouts._breakingnews')
-                </section>
-        @endif
-
-    @endif
-    <!-- Maan Breaking News End -->
-
-        <!-- Maan news  preloader start -->
-        <div class="loader-inner ball-scale-multiple">
-            <div></div>
-            <div></div>
-            <div></div>
+<body class="druk-body">
+    @php
+        $bannerNotice = trim((string) newsroomSetting('maintenance_banner', ''));
+    @endphp
+    @if($bannerNotice !== '')
+        <div class="druk-announce-bar" role="region" aria-label="Newsroom announcement">
+            <span>◆ {{ $bannerNotice }}</span>
         </div>
-        <link rel="stylesheet" href="{{ asset('public/frontend/css/loaders.css') }}">
-        <!-- Maan news  preloader end -->
+    @endif
 
-        <!-- Main Content Start -->
-    @yield('main_content')
-    <!-- Main Content End -->
-    </main>
-        @empty($footer)
-            @include('frontend.layouts._footer')
-        @else
-            @switch($footer->name_slug)
-                @case($footer->name_slug!='footer_1')
-                    @include('frontend.layouts.footers.'.$footer->name_slug)
-                    {{-- @endif--}}
-                    @break
-                @default
-                    @include('frontend.layouts._footer')
-            @endswitch
-        @endempty
+    @include('frontend.layouts._topheader')
+    @include('frontend.layouts._header')
+    @include('frontend.layouts._menu')
 
-</div>
+    @if(newsroomFeature('enable_breaking_ticker', true))
+        @include('frontend.layouts._breakingnews')
+    @endif
 
-<!-- jQuery -->
-<script src="{{ asset('public/frontend/js/vendor/jquery-3.6.0.min.js') }} "></script>
-<!-- Popper -->
-<script src="{{ asset('public/frontend/js/vendor/popper.min.js') }} "></script>
-<!-- Bootstrap -->
-<script src="{{ asset('public/frontend/js/vendor/bootstrap.min.js') }} "></script>
+    <div class="druk-main-wrap">
+        @yield('main_content')
+    </div>
 
-<!-- swiper slider -->
+    @include('frontend.layouts._footer')
 
-<script src="{{ asset('public/frontend/js/swiper-bundle.min.js') }} "></script>
-<!-- Slick -->
-<script src="{{ asset('public/frontend/js/vendor/slick.min.js') }} "></script>
-<!-- Counter Up -->
-<script src="{{ asset('public/frontend/js/vendor/counterup.min.js') }} "></script>
-<!-- Waypoints -->
-<script src="{{ asset('public/frontend/js/vendor/waypoints.min.js') }} "></script>
-<!-- Venobox -->
-<script src="{{ asset('public/frontend/js/vendor/venobox.min.js') }} "></script>
-<!-- Index -->
-
-<script src="{{ asset('public/frontend/js/index.js') }} "></script>
-
-<script src="{{ asset('public/frontend/js/theme.js') }} "></script>
-<!-- toastr -->
-<script src="{{ asset('public/admin/plugins/toastr/toastr.min.js') }} "></script>
-{{--lazyloaded--}}
-<script src="{{ asset('public/maan/js/jquery.lazy.min.js') }} "></script>
-@stack('scripts')
-
-
-<script>
-    $("#loginMessage").show().delay(5000).fadeOut('slow');
-</script>
-<script>
-    $( document ).ready(function() {
-        $('img').lazyLoad();
-    });
-</script>
-
+    <script>
+        window.DRUK_CONFIG = {
+            localeUrl: @json(route('locale.switch')),
+            pollVoteUrl: @json(route('poll.vote')),
+            archiveUrl: @json(route('archive.search')),
+            subscribeUrl: @json(route('subscribe.post'))
+        };
+    </script>
+    <script src="{{ asset('public/frontend/js/druk-bhutan.js') }}?v=20261205" defer></script>
+    @stack('scripts')
 </body>
-
 </html>
-

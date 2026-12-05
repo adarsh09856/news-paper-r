@@ -30,11 +30,13 @@ class NewsController extends Controller
 
     public function maanNews($newscategory)
     {
-        $newscategorysingle = Newscategory::where('name',ucfirst($newscategory))->first();
+        $newscategorysingle = Newscategory::where('slug', $newscategory)
+            ->orWhere('name', ucfirst($newscategory))
+            ->firstOrFail();
         $allnews = News::join('newssubcategories','news.subcategory_id','=','newssubcategories.id')
             ->join('newscategories','newssubcategories.category_id','=','newscategories.id')
             ->join('users','news.reporter_id','=','users.id')
-            ->select('news.id','news.title','news.summary','news.description','news.image','news.date','newssubcategories.name as news_subcategory','newscategories.name as news_category','newscategories.slug as news_categoryslug',DB::raw("CONCAT(users.first_name,' ',users.last_name) AS reporter_name"))
+            ->select('news.id','news.title','news.dzongkha_title','news.location','news.summary','news.description','news.image','news.date','newssubcategories.name as news_subcategory','newscategories.name as news_category','newscategories.dzongkha_name as news_category_dz','newscategories.slug as news_categoryslug',DB::raw("CONCAT(users.first_name,' ',users.last_name) AS reporter_name"))
             ->where('newscategories.id',$newscategorysingle->id)
             ->where('news.status',1)
             ->orderByDesc('news.id')
@@ -71,10 +73,11 @@ class NewsController extends Controller
         $getnews = News::join('newssubcategories','news.subcategory_id','=','newssubcategories.id')
             ->join('newscategories','newssubcategories.category_id','=','newscategories.id')
             ->join('users','news.reporter_id','=','users.id')
-            ->select('news.id','news.title','news.summary','news.description','news.meta_keyword','news.meta_description','news.image','news.date','newssubcategories.name as news_subcategory','newscategories.name as news_category','newscategories.slug as news_categoryslug',DB::raw("CONCAT(users.first_name,' ',users.last_name) AS reporter_name"))
+            ->select('news.id','news.title','news.dzongkha_title','news.location','news.summary','news.description','news.meta_keyword','news.meta_description','news.image','news.date','news.viewers','newssubcategories.name as news_subcategory','newscategories.name as news_category','newscategories.dzongkha_name as news_category_dz','newscategories.slug as news_categoryslug',DB::raw("CONCAT(users.first_name,' ',users.last_name) AS reporter_name"))
             ->where('news.id',$id)
             ->where('news.status',1)
             ->first();
+        abort_if(! $getnews, 404);
         //related news
         $relatedgetsnews = News::join('newssubcategories','news.subcategory_id','=','newssubcategories.id')
             ->join('newscategories','newssubcategories.category_id','=','newscategories.id')
