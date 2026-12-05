@@ -504,6 +504,152 @@ class BhutanNewsroomSeeder extends Seeder
                 'dz_sum' => 'སྨན་རྩྭ་དང་སྟག་མ་མེ་ཏོག་སོགས་མཐོ་སྒང་སྐྱེ་དངོས་ས་བོན་རྒྱལ་སྤྱི་མཉམ་འབྲེལ་གྱིས་སྲུང་སྐྱོབ་བྱས།',
                 'desc' => '<p>Botanists catalogued forty rare medicinal flora specimens native to alpine passes between 3,200 and 4,400 metres elevation.</p>',
             ],
+
+            // ADDITIONAL 16 STORIES (2 MORE PER DESK = 48 STORIES TOTAL ACROSS ALL 8 DESKS)
+            [
+                'cat' => 'National', 'loc' => 'Gelephu', 'date' => '2026-11-30', 'breaking' => 1, 'views' => 88200, 'rep' => 5,
+                'img' => 'public/uploads/images/bhutan/hero-dzong.webp',
+                'title' => 'Gelephu Mindfulness City unveils green timber transit boulevard blueprint',
+                'dz' => 'དགེ་ལེགས་ཕུག་དྲན་ཤེས་གྲོང་ཁྱེར་གྱི་སྔོ་ལྗང་འགྲུལ་སྐྱོད་ལམ་ཆེན་འཆར་གཞི།',
+                'summary' => 'Walkable bamboo pavilions, solar trams and wildlife floodway parks anchor the southern civic corridor.',
+                'dz_sum' => 'དགེ་ལེགས་ཕུག་ནང་རྐང་འགྲོའི་ལམ་དང་ཉི་འོད་གློག་རླངས་འཁོར། རང་བྱུང་སྤྱི་གླིང་གི་འཆར་གཞི་གསལ་བསྒྲགས་གནང་།',
+                'desc' => '<p>Urban planners presented flood-resilient canal gardens and passive-cooled timber public halls designed around Bhutanese vernacular courtyard geometry.</p>',
+            ],
+            [
+                'cat' => 'National', 'loc' => 'Wangdue Phodrang', 'date' => '2026-11-29', 'breaking' => 0, 'views' => 51800, 'rep' => 2,
+                'img' => 'public/uploads/images/bhutan/hero-dzong.webp',
+                'title' => 'Wangdue Phodrang courtyard craftsmen complete intricate slate carving panels',
+                'dz' => 'དབང་འདུས་ཕོ་བྲང་རྫོང་གི་རྡོ་བརྐོས་ལག་རྩལ་ལེགས་གྲུབ།',
+                'summary' => 'Sixty traditional artisans hand-chisel auspicious lotus reliefs ahead of ceremonial courtyard open days.',
+                'dz_sum' => 'ལག་རྩལ་པ་དྲུག་ཅུས་གནའ་བོའི་རྡོ་བརྐོས་པདྨ་རི་མོ་གསར་བཞེངས་ལེགས་གྲུབ་གནང་སོ།',
+                'desc' => '<p>Master masons worked alongside young apprentices to restore perimeter slate cornices using local slate quarries and flaxseed weatherproofing oil.</p>',
+            ],
+            [
+                'cat' => 'Dzongkhag', 'loc' => 'Phuentsholing', 'date' => '2026-11-29', 'breaking' => 0, 'views' => 46900, 'rep' => 5,
+                'img' => 'public/uploads/images/bhutan/thimphu-dusk.webp',
+                'title' => 'Phuentsholing riverfront promenade opens shaded reading kiosks and night lights',
+                'dz' => 'ཕུན་ཚོགས་གླིང་གཙང་ཆུའི་འགྲམ་གྱི་གློག་སྒྲོན་དང་དཔེ་ཀློག་གསར་བསྒྲིགས།',
+                'summary' => 'Families gather along cooled limestone benches and open-air book exchanges by Amochhu banks.',
+                'dz_sum' => 'ཕུན་ཚོགས་གླིང་ཨ་མོ་ཆུའི་འགྲམ་དུ་མཚན་མོའི་གློག་འོད་དང་དཔེ་དེབ་ཀློག་སའི་ཁང་ཆུང་གསར་སྤེལ་ཞུས།',
+                'desc' => '<p>Municipal volunteers stocked bilingual community bookshelves beneath solar canopy lanterns serving evening commuters and students.</p>',
+            ],
+            [
+                'cat' => 'Dzongkhag', 'loc' => 'Trongsa', 'date' => '2026-11-28', 'breaking' => 0, 'views' => 38400, 'rep' => 3,
+                'img' => 'public/uploads/images/bhutan/hero-dzong.webp',
+                'title' => 'Trongsa highway wayside markets connect central orchards to winter travellers',
+                'dz' => 'ཀྲོང་གསར་གཞུང་ལམ་ཁའི་ཞིང་པའི་ཚོང་ཁང་ནང་དགུན་དུས་ཤིང་ཏོག་འགྲེམས་ཚོང་།',
+                'summary' => 'Clean wooden stalls along Yotongla serve hot barley soup, dried cheese and terraced apples.',
+                'dz_sum' => 'ཡོ་སྟོང་ལ་གཞུང་ལམ་འགྲམ་དུ་གནས་སྡོད་པ་དང་འགྲུལ་པ་ཚོར་ཕྱུར་སྐམ་དང་ཤིང་ཏོག་འགྲེམས་ཚོང་ལེགས་པར་བྱུང་།',
+                'desc' => '<p>Women’s farm groups reported stronger winter earnings thanks to uniform roadside stall roofs and solar cold-box storage.</p>',
+            ],
+            [
+                'cat' => 'Culture', 'loc' => 'Thimphu', 'date' => '2026-11-28', 'breaking' => 0, 'views' => 48700, 'rep' => 0,
+                'img' => 'public/uploads/images/bhutan/mask-dance.webp',
+                'title' => 'Drametse Ngacham drummers record archival choreography for highland Youth clubs',
+                'dz' => 'དགྲ་མེད་རྩེ་རྔ་འཆམ་གྱི་གར་སྟབས་སློབ་གྲྭའི་མཐུན་ཚོགས་ཆེད་པར་འདེབས་ཞུས།',
+                'summary' => 'UNESCO-listed sacred drum footsteps documented frame by frame with elders’ oral commentary.',
+                'dz_sum' => 'དགྲ་མེད་རྩེ་རྔ་འཆམ་གྱི་རོལ་མོ་དང་འཆམ་སྟབས་ན་གཞོན་ཚོའི་སློབ་སྦྱོང་ཆེད་བརྙན་དུ་བསྡུས་སོ།',
+                'desc' => '<p>Senior ritual percussionists annotated tempo shifts and ceremonial masks so rural school clubs can practise respectfully year-round.</p>',
+            ],
+            [
+                'cat' => 'Culture', 'loc' => 'Wangdue Phodrang', 'date' => '2026-11-25', 'breaking' => 0, 'views' => 35200, 'rep' => 2,
+                'img' => 'public/uploads/images/bhutan/rice-terraces.webp',
+                'title' => 'Phobjikha winter homestays host storytelling evenings under clear starlit skies',
+                'dz' => 'ཕོབ་སྦྱིས་ཁའི་དགུན་དུས་ཁྱིམ་ཚང་མགྲོན་ཁང་ནང་གནའ་གཏམ་བཤད་པའི་མཚན་མོ།',
+                'summary' => 'Village elders share black-necked crane folklore beside cast-iron bukhari stoves.',
+                'dz_sum' => 'ལུང་གཤོང་གི་རྒན་འཁོགས་ཚོས་ཁྲུང་ཁྲུང་སྐེ་ནག་གི་གནའ་གཏམ་དང་གླུ་དབྱངས་མཚན་མོ་བསྒྲོན།',
+                'desc' => '<p>Community ecotourism hosts welcomed conservation visitors with buckwheat pancakes, pine-needle tea and traditional flute recitals.</p>',
+            ],
+            [
+                'cat' => 'Business', 'loc' => 'Thimphu', 'date' => '2026-11-29', 'breaking' => 0, 'views' => 54900, 'rep' => 0,
+                'img' => 'public/uploads/images/bhutan/thimphu-dusk.webp',
+                'title' => 'GNH-certified digital startups surpass three hundred remote valley jobs',
+                'dz' => 'དགའ་སྐྱིད་དཔལ་འཛོམས་གློག་རིག་ཚོང་ལས་གསར་པས་ན་གཞོན་སུམ་བརྒྱ་ལྷག་ལ་ལས་གཡོག་སྤྲད།',
+                'summary' => 'Software design, Dzongkha typography studios and agritech analytics hubs hire across five dzongkhags.',
+                'dz_sum' => 'གསར་གཏོད་གློག་རིག་བཟོ་ཚོགས་ཁག་གིས་རྫོང་ཁག་ལྔའི་ན་གཞོན་ཚོར་དྲ་ཐོག་ལས་གཡོག་སྤྲད་སོ།',
+                'desc' => '<p>Tech Park incubators reported double the rural engineer hiring rate this quarter as fibre connectivity stabilised across district capitals.</p>',
+            ],
+            [
+                'cat' => 'Business', 'loc' => 'Mongar', 'date' => '2026-11-24', 'breaking' => 0, 'views' => 31800, 'rep' => 4,
+                'img' => 'public/uploads/images/bhutan/rice-terraces.webp',
+                'title' => 'Eastern ginger & turmeric growers launch trace-coded organic export tins',
+                'dz' => 'ཤར་ཕྱོགས་སྒ་སྨུག་དང་ཡོང་བ་ཐོན་སྐྱེད་ཕྱིར་ཚོང་ཐུམ་སྒྲིལ་གསར་པ།',
+                'summary' => 'QR-tagged harvest dates connect international teahouses directly with mountain growers.',
+                'dz_sum' => 'QRཚབ་ཨང་ཅན་གྱི་སྒ་སྨུག་དང་སོ་ནམ་ཐོན་སྐྱེད་རྒྱལ་སྤྱིའི་ཚོང་ཁྲོམ་དུ་བསྐྱལ།',
+                'desc' => '<p>Solar drying racks installed across Mongar cooperatives preserve volatile essential oils while doubling net farmer returns.</p>',
+            ],
+            [
+                'cat' => 'Sports', 'loc' => 'Punakha', 'date' => '2026-11-28', 'breaking' => 0, 'views' => 44100, 'rep' => 2,
+                'img' => 'public/uploads/images/bhutan/rice-terraces.webp',
+                'title' => 'Pho Chhu whitewater kayak clubs train river rescue youth squads',
+                'dz' => 'ཕོ་ཆུ་གྲུ་རྩེད་མཐུན་ཚོགས་ཀྱིས་ན་གཞོན་ཆུ་སྐྱོབ་སྦྱོང་བརྡར་གནང་།',
+                'summary' => 'Winter slalom practices blend adventure sport with community monsoon preparedness.',
+                'dz_sum' => 'སྤུ་ན་ཁ་ཕོ་ཆུའི་ནང་གཞོན་ནུའི་གྲུ་རྩེད་དང་ཉེན་སྐྱོབ་སྦྱོང་བརྡར་མཉམ་དུ་གཉེར་སོ།',
+                'desc' => '<p>Sixteen young paddlers completed swiftwater throw-bag drills along cold turquoise glacier rapids outside Punakha Dzong.</p>',
+            ],
+            [
+                'cat' => 'Sports', 'loc' => 'Bumthang', 'date' => '2026-11-24', 'breaking' => 0, 'views' => 31500, 'rep' => 3,
+                'img' => 'public/uploads/images/bhutan/hero-dzong.webp',
+                'title' => 'Highland trail runners gather at Jakar Dzong for frost-morning half marathon',
+                'dz' => 'བྱ་དཀར་རྫོང་ནས་མཐོ་སྒང་རྒྱང་རྒྱུག་འགྲན་བསྡུར་འགོ་འཛུགས།',
+                'summary' => 'Over two hundred student, monastic and community runners traverse pine-lined valley trails.',
+                'dz_sum' => 'སློབ་ཕྲུག་དང་དགེ་འདུན་པ། མི་ཚང་མ་ཉིས་བརྒྱ་ལྷག་གིས་བུམ་ཐང་ཐང་ཆེན་ནང་རྒྱང་རྒྱུག་བྱས་སོ།',
+                'desc' => '<p>Warm red-rice porridge greeted finishers at the valley square as local youth committees cheered every age bracket across the tape.</p>',
+            ],
+            [
+                'cat' => 'Opinion', 'loc' => 'Paro', 'date' => '2026-11-27', 'breaking' => 0, 'views' => 36800, 'rep' => 1,
+                'img' => 'public/uploads/images/bhutan/mask-dance.webp',
+                'title' => 'Listening to oral histories before wooden bridges fade into memory',
+                'dz' => 'གནའ་བོའི་ཤིང་ཟམ་དང་རྒན་རབས་ཀྱི་ལོ་རྒྱུས་ཉར་ཚགས།',
+                'summary' => 'Every student notebook in rural gewogs holds irreplaceable songs of past seasons.',
+                'dz_sum' => 'གྲོང་གསེབ་ཁག་གི་རྒན་རབས་ཚོའི་ངག་རྒྱུན་དང་གླུ་གཞས་སློབ་ཕྲུག་ཚོས་འབྲི་ཉར་བྱེད་དགོས།',
+                'desc' => '<p>Archiving grandmother-told agricultural proverbs and bridge-building chants preserves practical wisdom that textbooks rarely print.</p>',
+            ],
+            [
+                'cat' => 'Opinion', 'loc' => 'Gelephu', 'date' => '2026-11-24', 'breaking' => 0, 'views' => 29400, 'rep' => 5,
+                'img' => 'public/uploads/images/bhutan/thimphu-dusk.webp',
+                'title' => 'Building southern towns where hornbills and train stations share tall trees',
+                'dz' => 'ལྷོ་ཕྱོགས་གྲོང་སྡེའི་ནང་བྱ་རིགས་དང་གྲོང་ཁྱེར་འཛུགས་སྐྲུན་མཉམ་གནས།',
+                'summary' => 'Ecological planning ensures urban growth leaves canopy highways intact for wildlife.',
+                'dz_sum' => 'ལྷོ་ཕྱོགས་གྲོང་ཁྱེར་འཛུགས་སྐྲུན་སྐབས་རི་དྭགས་དང་འདབ་ཆགས་ཀྱི་ནགས་ལམ་སྲུང་སྐྱོབ་བྱ་དགོས།',
+                'desc' => '<p>Thoughtful setback corridors and fruiting shade figs let urban transit flourish beside subtropical biodiversity.</p>',
+            ],
+            [
+                'cat' => 'Education', 'loc' => 'Haa', 'date' => '2026-11-27', 'breaking' => 0, 'views' => 27900, 'rep' => 1,
+                'img' => 'public/uploads/images/bhutan/hero-dzong.webp',
+                'title' => 'Winter astronomy nights turn Haa Valley schoolyards into open stargazing labs',
+                'dz' => 'ཧཱ་ལུང་གཤོང་གི་སློབ་ཕྲུག་ཚོས་དགུན་དུས་སྐར་དཔྱད་རིག་པའི་སློབ་སྦྱོང་།',
+                'summary' => 'Zero light pollution lets eighth-graders chart Saturn’s rings alongside Bhutanese calendar stars.',
+                'dz_sum' => 'གནམ་གཤིས་གསལ་བའི་མཚན་མོར་ཧཱ་སློབ་གྲྭའི་སློབ་ཕྲུག་ཚོས་རྒྱང་ཤེལ་བརྒྱུད་སྐར་མའི་དཔྱད་ཞིབ་གནང་།',
+                'desc' => '<p>Physics teachers paired amateur Newtonian telescopes with traditional lunar almanac storytelling on cloudless chilly evenings.</p>',
+            ],
+            [
+                'cat' => 'Education', 'loc' => 'Samtse', 'date' => '2026-11-23', 'breaking' => 0, 'views' => 24600, 'rep' => 5,
+                'img' => 'public/uploads/images/bhutan/rice-terraces.webp',
+                'title' => 'Samtse teacher training fellows co-author open bilingual maths workbooks',
+                'dz' => 'བསམ་རྩེ་སློབ་དཔོན་མཐོ་སློབ་ནས་སྐད་གཉིས་ཨང་རྩིས་སློབ་དེབ་གསར་རྩོམ།',
+                'summary' => 'Everyday marketplace measurements help primary classrooms connect fractions with rice harvests.',
+                'dz_sum' => 'སློབ་ཕྲུག་ཆུང་བ་ཚོར་སོ་ནམ་དང་ཚོང་འདུས་ཀྱི་ཚད་གཞི་བརྒྱུད་ཨང་རྩིས་སློབ་ཁྲིད་ལས་སླ་རུ་བཏང་།',
+                'desc' => '<p>Free Creative-Commons classroom workbooks pair crystal-clear diagrams with Dzongkha glossary notes for parents assisting at home.</p>',
+            ],
+            [
+                'cat' => 'World', 'loc' => 'Thimphu', 'date' => '2026-11-28', 'breaking' => 0, 'views' => 41500, 'rep' => 0,
+                'img' => 'public/uploads/images/bhutan/hero-dzong.webp',
+                'title' => 'Mountain youth delegation shares carbon-negative water governance lessons abroad',
+                'dz' => 'འབྲུག་གི་གཞོན་ནུའི་སྐུ་ཚབ་ཚོས་རྒྱལ་སྤྱིའི་གནམ་གཤིས་འདུ་ཚོགས་ནང་ཉམས་མྱོང་བརྗེ་ལེན།',
+                'summary' => 'Community watershed trusts showcase glacier buffer zoning alongside Nordic mountain engineers.',
+                'dz_sum' => 'འབྲུག་པའི་གཞོན་ནུ་སྐུ་ཚབ་ཀྱིས་ཆུ་འབྱུང་སྲུང་སྐྱོབ་དང་གངས་རིའི་ཁོར་ཡུག་ཉམས་མྱོང་སྤེལ་སོ།',
+                'desc' => '<p>Delegates highlighted how traditional village forest firelines reduce black carbon soot on high Himalayan snowpacks.</p>',
+            ],
+            [
+                'cat' => 'World', 'loc' => 'Paro', 'date' => '2026-11-25', 'breaking' => 0, 'views' => 30200, 'rep' => 1,
+                'img' => 'public/uploads/images/bhutan/thimphu-dusk.webp',
+                'title' => 'Regional heritage railways & clean cross-border shuttles study Himalayan links',
+                'dz' => 'ཧི་མ་ལ་ཡའི་ཁུལ་དུ་གཙང་སྦྲ་མེ་འཁོར་དང་སྐྱེལ་འདྲེན་འབྲེལ་ལམ་ཞིབ་འཇུག།',
+                'summary' => 'Engineers review zero-emission freight spurs linking border dry ports with hydro power grids.',
+                'dz_sum' => 'ས་མཚམས་ཚོང་འདུས་དང་ཆུ་ཤུགས་གློག་རིགས་འབྲེལ་བའི་གཙང་སྦྲ་སྐྱེལ་འདྲེན་ལམ་ལུགས་གྲོས་བསྡུར།',
+                'desc' => '<p>Joint feasibility workshops examined quiet electric mountain rail technology designed around steep gradient topography.</p>',
+            ],
         ];
 
         $firstInsertedNewsId = null;
@@ -543,7 +689,7 @@ class BhutanNewsroomSeeder extends Seeder
             }
         }
 
-        // 6. Six Bhutanese Blogs / Essays
+        // 6. Eight Bhutanese Blogs / Essays
         $blogCat = Blogcategory::first() ?? Blogcategory::create(['name' => 'Essays', 'user_id' => 1]);
         $blogSub = Blogsubcategory::first() ?? Blogsubcategory::create(['category_id' => $blogCat->id, 'name' => 'Reflections', 'user_id' => 1]);
 
@@ -554,6 +700,8 @@ class BhutanNewsroomSeeder extends Seeder
             ['Letters from a winter teahouse in Bumthang', 'Buckets of hot butter tea, woven wool blankets and travellers’ stories.', 'public/uploads/images/bhutan/hero-dzong.webp', '2026-11-26', 3],
             ['Keeping woodblock typography alive in classrooms', 'How young artists sketch Uchen letterforms alongside elders.', 'public/uploads/images/bhutan/mask-dance.webp', '2026-11-24', 1],
             ['River songs from Wang Chhu to Pho Chhu', 'Tracing wooden footbridges linking farming villages.', 'public/uploads/images/bhutan/rice-terraces.webp', '2026-11-22', 4],
+            ['Morning incense across Norzin Lam timber roofs', 'Notes on craftsmanship, quiet bells and civic hospitality at sunrise.', 'public/uploads/images/bhutan/hero-dzong.webp', '2026-11-21', 0],
+            ['Inside a family salt-tea kettle in Haa valley', 'Winter recipes passed across three generations of highland herders.', 'public/uploads/images/bhutan/thimphu-dusk.webp', '2026-11-20', 5],
         ];
         foreach ($blogsData as [$bTitle, $bSum, $bImg, $bDate, $repIdx]) {
             $bExisting = Blog::where('title', $bTitle)->first();
@@ -603,6 +751,8 @@ class BhutanNewsroomSeeder extends Seeder
             ['Traditional mask carvers of Paro valley', 'Inside a hereditary workshop crafting festival regalia.', 'public/uploads/images/bhutan/mask-dance.webp'],
             ['Eastern mandarin orchards at dawn harvest', 'Solar cold-store cooperatives across Trashigang hills.', 'public/uploads/images/bhutan/rice-terraces.webp'],
             ['Winter parliament session highlights in Thimphu', 'Recap of rural connectivity and youth enterprise debates.', 'public/uploads/images/bhutan/thimphu-dusk.webp'],
+            ['Khoma weavers sketching Kishuthara brocade motifs', 'Behind the looms with master artisans in Lhuntse valley.', 'public/uploads/images/bhutan/mask-dance.webp'],
+            ['Stargazing with rural astronomy clubs in Haa', 'Frost-clear Himalayan winter sky workshops for students.', 'public/uploads/images/bhutan/hero-dzong.webp'],
         ];
         foreach ($videoData as [$vTitle, $vDesc, $vImg]) {
             if (! Videogallery::where('title', $vTitle)->exists()) {

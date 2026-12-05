@@ -37,7 +37,7 @@ class HomeController extends Controller
             ->where('news.status', 1)
             ->orderByDesc('news.date')
             ->orderByDesc('news.id')
-            ->take(24)
+            ->take(36)
             ->get();
 
         $newscategories = Newscategory::with('news')
@@ -69,11 +69,11 @@ class HomeController extends Controller
         $popularsnewstechnology = $this->categoryPopular('Technology');
 
         $latestnewsnational = $this->categoryLatest('National', 6);
-        $latestnewsworld = $this->categoryLatest('World', 4);
+        $latestnewsworld = $this->categoryLatest('World', 6);
         $latestnewspolitics = $this->categoryLatest('Dzongkhag', 6);
         $latestnewslifestyle = $this->categoryLatest('Culture', 6);
         $latestnewsentertainment = $this->categoryLatest('Entertainment', 4);
-        $latestnewssports = $this->categoryLatest('Sports', 5);
+        $latestnewssports = $this->categoryLatest('Sports', 6);
         $latestnewstechnology = $this->categoryLatest('Education', 6);
         $latestnewsbusiness = $this->categoryLatest('Business', 6);
         $latestnewsopinion = $this->categoryLatest('Opinion', 6);
@@ -87,14 +87,14 @@ class HomeController extends Controller
             )
             ->where('status', 1)
             ->latest('photogalleries.id')
-            ->take(8)
+            ->take(10)
             ->get();
 
         $latestVideoGalleries = Videogallery::join('users', 'videogalleries.user_id', '=', 'users.id')
             ->select('videogalleries.*', DB::raw("CONCAT(users.first_name,' ',users.last_name) AS user_name"))
             ->where('status', 1)
             ->latest('videogalleries.id')
-            ->take(6)
+            ->take(8)
             ->get();
 
         $latestReviewNews = News::with('category')
@@ -127,7 +127,7 @@ class HomeController extends Controller
             )
             ->where('blogs.status', 1)
             ->orderByDesc('blogs.id')
-            ->take(6)
+            ->take(8)
             ->get();
 
         $bhutanReporters = User::where('is_active', 1)

@@ -4,7 +4,7 @@
     @php $siteSeo = seooptimization(); @endphp
     <meta name="keywords" content="{{ optional($siteSeo)->keywords ?: 'Druk Gi Khabar, Bhutan News, Dzongkha, Thimphu' }}">
     <meta name="title" content="{{ optional($siteSeo)->meta_title ?: 'Druk Gi Khabar • འབྲུག་གི་གནས་ཚུལ།' }}">
-    <meta name="description" content="{{ optional($siteSeo)->meta_description ?: 'A bilingual Bhutanese newspaper reporting with care, culture and clarity.' }}">
+    <meta name="description" content="{{ optional($siteSeo)->meta_description ?: 'Druk Gi Khabar — A bilingual Bhutanese national newspaper portal reporting across all twenty dzongkhags.' }}">
     <meta property="og:image" content="{{ asset('public/uploads/images/bhutan/hero-dzong.webp') }}">
 @endsection
 
@@ -23,161 +23,272 @@
         return url('/');
     };
 
+    $catRoute = function ($slug, $name) {
+        $s = strtolower((string) $slug);
+        return Route::has($s) ? route($s, [$name]) : url('/#desks-showcase');
+    };
+
     $heroLead = $latestnews->first();
-    $heroSide = $latestnews->slice(1, 2);
+    $heroSubTiles = $latestnews->slice(1, 4);
+    $wireStories = $latestnews->slice(5, 8);
+    $visualShorts = $latestnews->take(10);
     $todayStories = $latestnews->take(12);
     $todayCats = $todayStories->pluck('news_category')->filter()->unique()->values();
     $firstLeadId = optional($heroLead)->id;
     $activePollOptions = optional($activePoll)->options ?? collect();
     $totalPollVotes = max(1, (int) $activePollOptions->sum('votes_count'));
 
-    $nationalLead = $latestnewsnational->first();
-    $nationalStack = $latestnewsnational->slice(1, 4);
-    $dzongkhagList = $latestnewspolitics;
-    $cultureList = $latestnewslifestyle;
+    $nationalList = $latestnewsnational;
+    $worldList = $latestnewsworld;
     $businessList = $latestnewsbusiness;
     $sportsList = $latestnewssports;
-    $opinionList = $latestnewsopinion ?? collect();
+    $cultureList = $latestnewslifestyle;
     $educationList = $latestnewseducation ?? $latestnewstechnology;
-    $worldList = $latestnewsworld;
+    $opinionList = $latestnewsopinion ?? collect();
+    $dzongkhagHubList = $latestnewspolitics->concat(
+        $latestnews->whereNotIn('id', $latestnewspolitics->pluck('id')->all())->take(10)
+    )->unique('id')->values();
+
+    $heavySpreads = [
+        [
+            'pair' => [
+                [
+                    'id' => 'desk-national', 'kicker_en' => 'NATIONAL & PARLIAMENT', 'kicker_dz' => 'རྒྱལ་ཡོངས་ཚོགས་འདུ།',
+                    'title_en' => 'National Affairs & Civic Policy', 'title_dz' => 'རྒྱལ་ཡོངས་དང་གཞུང་འབྲེལ།',
+                    'items' => $nationalList, 'fallback' => 'public/uploads/images/bhutan/hero-dzong.webp',
+                    'url' => $catRoute('national-news', 'National'),
+                ],
+                [
+                    'id' => 'desk-world', 'kicker_en' => 'HIMALAYAN WORLD & CLIMATE', 'kicker_dz' => 'ཧི་མ་ལ་ཡ་དང་འཛམ་གླིང་།',
+                    'title_en' => 'World, Glaciers & Regional Ties', 'title_dz' => 'འཛམ་གླིང་དང་གནམ་གཤིས།',
+                    'items' => $worldList, 'fallback' => 'public/uploads/images/bhutan/thimphu-dusk.webp',
+                    'url' => $catRoute('world-news', 'World'),
+                ],
+            ],
+        ],
+        [
+            'pair' => [
+                [
+                    'id' => 'desk-business', 'kicker_en' => 'ECONOMY, MARKETS & STARTUPS', 'kicker_dz' => 'ཚོང་འབྲེལ་དང་དཔལ་འབྱོར།',
+                    'title_en' => 'Business, Trade & Craft', 'title_dz' => 'ཚོང་འབྲེལ་དང་གསར་གཏོད།',
+                    'items' => $businessList, 'fallback' => 'public/uploads/images/bhutan/thimphu-dusk.webp',
+                    'url' => $catRoute('business-news', 'Business'),
+                ],
+                [
+                    'id' => 'desk-sports', 'kicker_en' => 'ARCHERY, FOOTBALL & TRAILS', 'kicker_dz' => 'སྦ་མདའ་དང་རྩེད་རིགས།',
+                    'title_en' => 'Sports & Mountain Games', 'title_dz' => 'རྒྱལ་ཡོངས་རྩེད་རིགས།',
+                    'items' => $sportsList, 'fallback' => 'public/uploads/images/bhutan/mask-dance.webp',
+                    'url' => $catRoute('sports-news', 'Sports'),
+                ],
+            ],
+        ],
+    ];
 @endphp
 
 <main class="druk-container">
-    {{-- 1. HERO EDITORIAL SPREAD + SIDEBAR UPDATES TABS --}}
-    <section class="druk-hero-section" aria-label="Lead stories and latest updates">
-        @if($heroLead)
-            @php
-                $heroImg = asset(primaryArticleImage($heroLead->image, 'public/uploads/images/bhutan/hero-dzong.webp'));
-                $heroCatSlug = !empty($heroLead->news_categoryslug) ? strtolower($heroLead->news_categoryslug) : null;
-                $heroCatUrl = ($heroCatSlug && Route::has($heroCatSlug)) ? route($heroCatSlug, [$heroLead->news_category]) : url('/#national');
-            @endphp
-            <article class="druk-hero-lead">
-                <img src="{{ $heroImg }}"
-                     alt="{{ $heroLead->title }}"
-                     fetchpriority="high"
-                     loading="eager"
-                     width="800"
-                     height="520">
-                <div class="druk-hero-scrim" aria-hidden="true"></div>
-                <div class="druk-hero-content">
-                    <span class="druk-badge-gold">
-                        <span data-en="{{ strtoupper($heroLead->news_category ?: 'NATIONAL') }}" data-dz="{{ $heroLead->news_category_dz ?: strtoupper($heroLead->news_category ?: 'NATIONAL') }}">{{ strtoupper($heroLead->news_category ?: 'NATIONAL') }}</span>
-                        • {{ $heroLead->date ? date('d M', strtotime($heroLead->date)) : 'TODAY' }}
-                    </span>
-                    <h2 class="druk-hero-title">
-                        <a href="{{ $articleUrl($heroLead) }}"
-                           data-en="{{ $heroLead->title }}"
-                           data-dz="{{ $heroLead->dzongkha_title ?: $heroLead->title }}">
-                            {{ $lang === 'dz' && !empty($heroLead->dzongkha_title) ? $heroLead->dzongkha_title : $heroLead->title }}
-                        </a>
-                    </h2>
-                    @if(!empty($heroLead->dzongkha_title))
-                        <p class="druk-hero-dz">{{ $heroLead->dzongkha_title }}</p>
-                    @endif
-                    <p class="druk-hero-summary"
-                       data-en="{{ \Illuminate\Support\Str::limit($heroLead->summary, 155) }}"
-                       data-dz="{{ \Illuminate\Support\Str::limit($heroLead->dzongkha_summary ?: $heroLead->summary, 155) }}">
-                        {{ \Illuminate\Support\Str::limit($lang === 'dz' && !empty($heroLead->dzongkha_summary) ? $heroLead->dzongkha_summary : $heroLead->summary, 155) }}
-                    </p>
-                    <div class="druk-hero-cta">
-                        <a href="{{ $articleUrl($heroLead) }}" class="druk-cta-solid" data-en="Read the story" data-dz="གསར་འགྱུར་ཀློག་པ།">Read the story</a>
-                        <a href="{{ $heroCatUrl }}" class="druk-cta-outline" data-en="More from {{ $heroLead->location ?: 'Thimphu' }}" data-dz="{{ $heroLead->location ?: 'ཐིམ་ཕུག' }} གསར་འགྱུར་གཞན།">More from {{ $heroLead->location ?: 'Thimphu' }}</a>
-                    </div>
-                </div>
-            </article>
-        @endif
+    {{-- QUICK-JUMP TOUCH STRIP (ALL DEVICES) --}}
+    <nav class="druk-jump-rail" aria-label="Quick section directory">
+        <a href="#top-stories" class="druk-jump-pill" data-en="Top Stories" data-dz="གནས་ཚུལ་གཙོ་བོ།">Top Stories</a>
+        <a href="#visual-stories" class="druk-jump-pill" data-en="Visual Shorts" data-dz="པར་རིས་མགྱོགས་སྟོན།">Visual Shorts</a>
+        <a href="#today-news" class="druk-jump-pill" data-en="Today’s Editions" data-dz="དེ་རིང་གི་གནས་ཚུལ།">Today’s Editions</a>
+        <a href="#desk-national" class="druk-jump-pill" data-en="National" data-dz="རྒྱལ་ཡོངས།">National</a>
+        <a href="#desk-world" class="druk-jump-pill" data-en="World" data-dz="འཛམ་གླིང་།">World</a>
+        <a href="#desk-business" class="druk-jump-pill" data-en="Business" data-dz="ཚོང་འབྲེལ།">Business</a>
+        <a href="#desk-sports" class="druk-jump-pill" data-en="Sports" data-dz="རྩེད་རིགས།">Sports</a>
+        <a href="#dzongkhag-desk" class="druk-jump-pill" data-en="20 Dzongkhags" data-dz="རྫོང་ཁག་ཉི་ཤུ།">20 Dzongkhags</a>
+        <a href="#cinema-gallery" class="druk-jump-pill" data-en="Videos & Photos" data-dz="བརྙན་འཕྲིན་དང་པར།">Videos &amp; Photos</a>
+        <a href="#epaper" class="druk-jump-pill" data-en="e-Paper PDF" data-dz="ཚགས་པར་ PDF">e-Paper PDF</a>
+    </nav>
 
-        <div class="druk-hero-stack">
-            @foreach($heroSide as $idx => $sideItem)
+    {{-- 1. BIG STORY 3-COLUMN INDIA-TODAY COMMAND SPREAD --}}
+    <section id="top-stories" class="druk-command-grid" aria-label="Top national stories and live wire">
+        {{-- Left Column: Big Story Hero + 2x2 Visual Briefs --}}
+        <div>
+            @if($heroLead)
                 @php
-                    $fallbackSide = $idx === 0 ? 'public/uploads/images/bhutan/mask-dance.webp' : 'public/uploads/images/bhutan/rice-terraces.webp';
-                    $sideImg = asset(primaryArticleImage($sideItem->image, $fallbackSide));
+                    $heroImg = asset(primaryArticleImage($heroLead->image, 'public/uploads/images/bhutan/hero-dzong.webp'));
+                    $heroCatUrl = $catRoute($heroLead->news_categoryslug, $heroLead->news_category ?: 'National');
                 @endphp
-                <article class="druk-hero-subcard">
-                    <img src="{{ $sideImg }}" alt="{{ $sideItem->title }}" loading="eager" width="480" height="320">
+                <article class="druk-hero-lead" style="min-height:390px;">
+                    <img src="{{ $heroImg }}" alt="{{ $heroLead->title }}" fetchpriority="high" loading="eager" width="800" height="500">
                     <div class="druk-hero-scrim" aria-hidden="true"></div>
-                    <div class="druk-hero-subcard-body">
-                        <span style="font-size:0.65rem;font-weight:900;letter-spacing:0.12em;color:var(--gold-light);text-transform:uppercase;"
-                              data-en="{{ strtoupper($sideItem->news_category ?: 'FEATURED') }}"
-                              data-dz="{{ $sideItem->news_category_dz ?: strtoupper($sideItem->news_category ?: 'FEATURED') }}">
-                            {{ strtoupper($sideItem->news_category ?: 'FEATURED') }}
+                    <div class="druk-hero-content">
+                        <span class="druk-badge-gold">
+                            <span data-en="{{ strtoupper($heroLead->news_category ?: 'BIG STORY') }}" data-dz="{{ $heroLead->news_category_dz ?: strtoupper($heroLead->news_category ?: 'NATIONAL') }}">{{ strtoupper($heroLead->news_category ?: 'BIG STORY') }}</span>
+                            • {{ $heroLead->location ?: 'Thimphu' }} • {{ $heroLead->date ? date('d M', strtotime($heroLead->date)) : 'TODAY' }}
                         </span>
-                        <h3 class="druk-hero-subcard-title">
-                            <a href="{{ $articleUrl($sideItem) }}"
-                               data-en="{{ $sideItem->title }}"
-                               data-dz="{{ $sideItem->dzongkha_title ?: $sideItem->title }}">
-                                {{ $lang === 'dz' && !empty($sideItem->dzongkha_title) ? $sideItem->dzongkha_title : $sideItem->title }}
+                        <h2 class="druk-hero-title">
+                            <a href="{{ $articleUrl($heroLead) }}" data-en="{{ $heroLead->title }}" data-dz="{{ $heroLead->dzongkha_title ?: $heroLead->title }}">
+                                {{ $lang === 'dz' && !empty($heroLead->dzongkha_title) ? $heroLead->dzongkha_title : $heroLead->title }}
                             </a>
-                        </h3>
-                        <span style="font-size:0.75rem;color:rgba(255,255,255,0.78);">
-                            {{ $sideItem->date ? date('d M', strtotime($sideItem->date)) : 'Today' }} • {{ $sideItem->location ?: 'Bhutan' }}
-                        </span>
+                        </h2>
+                        @if(!empty($heroLead->dzongkha_title))
+                            <p class="druk-hero-dz">{{ $heroLead->dzongkha_title }}</p>
+                        @endif
+                        <p class="druk-hero-summary" data-en="{{ \Illuminate\Support\Str::limit($heroLead->summary, 150) }}" data-dz="{{ \Illuminate\Support\Str::limit($heroLead->dzongkha_summary ?: $heroLead->summary, 150) }}">
+                            {{ \Illuminate\Support\Str::limit($lang === 'dz' && !empty($heroLead->dzongkha_summary) ? $heroLead->dzongkha_summary : $heroLead->summary, 150) }}
+                        </p>
+                        <div class="druk-hero-cta">
+                            <a href="{{ $articleUrl($heroLead) }}" class="druk-cta-solid" data-en="Read the story" data-dz="གསར་འགྱུར་ཀློག་པ།">Read the story</a>
+                            <a href="{{ $heroCatUrl }}" class="druk-cta-outline" data-en="More in {{ $heroLead->news_category ?: 'National' }}" data-dz="{{ $heroLead->news_category_dz ?: 'རྒྱལ་ཡོངས།' }}">More in {{ $heroLead->news_category ?: 'National' }}</a>
+                        </div>
                     </div>
                 </article>
-            @endforeach
+            @endif
+
+            <div class="druk-lead-subgrid">
+                @foreach($heroSubTiles as $subItem)
+                    @php
+                        $subImg = asset(primaryArticleImage($subItem->image, 'public/uploads/images/bhutan/mask-dance.webp'));
+                    @endphp
+                    <a href="{{ $articleUrl($subItem) }}" class="druk-subtile">
+                        <div class="druk-subtile-img">
+                            <img src="{{ $subImg }}" alt="{{ $subItem->title }}" loading="eager" width="160" height="120">
+                        </div>
+                        <div style="min-width:0;">
+                            <div style="font-size:0.64rem;font-weight:900;color:var(--maroon);text-transform:uppercase;" data-en="{{ strtoupper($subItem->news_category ?: 'NEWS') }} • {{ $subItem->location ?: 'Bhutan' }}" data-dz="{{ ($subItem->news_category_dz ?: $subItem->news_category) }} • {{ $subItem->location ?: 'འབྲུག' }}">
+                                {{ strtoupper($subItem->news_category ?: 'NEWS') }} • {{ $subItem->location ?: 'Bhutan' }}
+                            </div>
+                            <h3 class="font-display" style="font-size:0.9rem;line-height:1.26;margin:0.18rem 0 0;" data-en="{{ \Illuminate\Support\Str::limit($subItem->title, 72) }}" data-dz="{{ \Illuminate\Support\Str::limit($subItem->dzongkha_title ?: $subItem->title, 72) }}">
+                                {{ \Illuminate\Support\Str::limit($lang === 'dz' && !empty($subItem->dzongkha_title) ? $subItem->dzongkha_title : $subItem->title, 72) }}
+                            </h3>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
         </div>
 
-        <aside class="druk-sidebar-box" data-tabs-root aria-label="Newsroom updates">
-            <div class="druk-sidebar-top">
-                <span style="font-size:0.68rem;font-weight:900;letter-spacing:0.16em;color:var(--maroon);" data-en="LATEST UPDATES" data-dz="གསར་བརྗེ། གསར་ཤོས།">LATEST UPDATES</span>
-                <span class="font-dz" style="font-size:0.74rem;color:var(--muted);">གསར་བརྗེ།</span>
+        {{-- Middle Column: THE LATEST WIRE (High-Density Bullet Stream) --}}
+        <section class="druk-wire-box" aria-label="The latest live newsroom wire">
+            <div class="druk-wire-head">
+                <div style="display:flex;align-items:center;gap:0.45rem;">
+                    <span class="druk-dot-red live-dot" aria-hidden="true"></span>
+                    <strong style="font-size:0.78rem;letter-spacing:0.12em;color:var(--maroon);text-transform:uppercase;" data-en="THE LATEST NEWS WIRE" data-dz="གསར་བརྗེ་ཐད་སྟོན་ལས་རིམ།">THE LATEST NEWS WIRE</strong>
+                </div>
+                <span class="font-dz" style="font-size:0.76rem;color:var(--gold-ink);">གསར་ཤོས།</span>
             </div>
 
-            <div class="druk-tab-row" role="tablist" aria-label="Updates tabs">
-                <button type="button" class="druk-tab-btn is-active" role="tab" aria-selected="true" data-tab-target="latest" data-en="Latest" data-dz="གསར་ཤོས།">Latest</button>
-                <button type="button" class="druk-tab-btn" role="tab" aria-selected="false" data-tab-target="popular" data-en="Most Read" data-dz="ཀློག་མང་ཤོས།">Most Read</button>
-                <button type="button" class="druk-tab-btn" role="tab" aria-selected="false" data-tab-target="comments" data-en="Comments" data-dz="བསམ་འཆར།">Comments</button>
-            </div>
-
-            <div class="druk-tab-panel" data-tab-panel="latest" role="tabpanel">
-                @foreach($latestnews->take(5) as $upd)
-                    <a href="{{ $articleUrl($upd) }}" class="druk-update-item">
-                        <span class="druk-update-time">{{ $upd->date ? date('d M', strtotime($upd->date)) : 'NOW' }}</span>
-                        <span class="druk-update-headline"
-                              data-en="{{ \Illuminate\Support\Str::limit($upd->title, 62) }}"
-                              data-dz="{{ \Illuminate\Support\Str::limit($upd->dzongkha_title ?: $upd->title, 62) }}">
-                            {{ \Illuminate\Support\Str::limit($lang === 'dz' && !empty($upd->dzongkha_title) ? $upd->dzongkha_title : $upd->title, 62) }}
-                        </span>
+            <div class="druk-wire-list">
+                @foreach($wireStories as $wItem)
+                    <a href="{{ $articleUrl($wItem) }}" class="druk-wire-item">
+                        <span class="druk-wire-tag" data-en="{{ $wItem->news_category ?: 'Desk' }}" data-dz="{{ $wItem->news_category_dz ?: ($wItem->news_category ?: 'Desk') }}">{{ $wItem->news_category ?: 'Desk' }}</span>
+                        <div style="min-width:0;">
+                            <div style="font-size:0.68rem;color:var(--muted);">{{ $wItem->date ? date('d M', strtotime($wItem->date)) : 'NOW' }} • {{ $wItem->location ?: 'Thimphu' }}</div>
+                            <strong style="font-size:0.86rem;line-height:1.3;display:block;color:var(--ink);" data-en="{{ \Illuminate\Support\Str::limit($wItem->title, 76) }}" data-dz="{{ \Illuminate\Support\Str::limit($wItem->dzongkha_title ?: $wItem->title, 76) }}">
+                                {{ \Illuminate\Support\Str::limit($lang === 'dz' && !empty($wItem->dzongkha_title) ? $wItem->dzongkha_title : $wItem->title, 76) }}
+                            </strong>
+                        </div>
                     </a>
                 @endforeach
             </div>
+        </section>
 
-            <div class="druk-tab-panel" data-tab-panel="popular" role="tabpanel" hidden>
-                @foreach($popularsnews->take(5) as $pop)
-                    <a href="{{ $articleUrl($pop) }}" class="druk-update-item">
-                        <span class="druk-update-time">{{ number_format((int) $pop->viewers) }} reads</span>
-                        <span class="druk-update-headline"
-                              data-en="{{ \Illuminate\Support\Str::limit($pop->title, 62) }}"
-                              data-dz="{{ \Illuminate\Support\Str::limit($pop->dzongkha_title ?: $pop->title, 62) }}">
-                            {{ \Illuminate\Support\Str::limit($lang === 'dz' && !empty($pop->dzongkha_title) ? $pop->dzongkha_title : $pop->title, 62) }}
-                        </span>
-                    </a>
-                @endforeach
+        {{-- Right Column: Sidebar Tabs + Instant Ngultrum / Weather Box --}}
+        <div class="druk-command-sidebar" style="display:flex;flex-direction:column;gap:1rem;">
+            <aside class="druk-sidebar-box" data-tabs-root aria-label="Newsroom updates" style="flex:1;">
+                <div class="druk-sidebar-top">
+                    <span style="font-size:0.68rem;font-weight:900;letter-spacing:0.16em;color:var(--maroon);" data-en="LATEST UPDATES" data-dz="གསར་བརྗེ། གསར་ཤོས།">LATEST UPDATES</span>
+                    <span class="font-dz" style="font-size:0.74rem;color:var(--muted);">གསར་བརྗེ།</span>
+                </div>
+
+                <div class="druk-tab-row" role="tablist" aria-label="Updates tabs">
+                    <button type="button" class="druk-tab-btn is-active" role="tab" aria-selected="true" data-tab-target="latest" data-en="Latest" data-dz="གསར་ཤོས།">Latest</button>
+                    <button type="button" class="druk-tab-btn" role="tab" aria-selected="false" data-tab-target="popular" data-en="Most Read" data-dz="ཀློག་མང་ཤོས།">Most Read</button>
+                    <button type="button" class="druk-tab-btn" role="tab" aria-selected="false" data-tab-target="comments" data-en="Comments" data-dz="བསམ་འཆར།">Comments</button>
+                </div>
+
+                <div class="druk-tab-panel" data-tab-panel="latest" role="tabpanel">
+                    @foreach($latestnews->slice(13, 5) as $upd)
+                        <a href="{{ $articleUrl($upd) }}" class="druk-update-item">
+                            <span class="druk-update-time">{{ $upd->date ? date('d M', strtotime($upd->date)) : 'NOW' }}</span>
+                            <span class="druk-update-headline" data-en="{{ \Illuminate\Support\Str::limit($upd->title, 62) }}" data-dz="{{ \Illuminate\Support\Str::limit($upd->dzongkha_title ?: $upd->title, 62) }}">
+                                {{ \Illuminate\Support\Str::limit($lang === 'dz' && !empty($upd->dzongkha_title) ? $upd->dzongkha_title : $upd->title, 62) }}
+                            </span>
+                        </a>
+                    @endforeach
+                </div>
+
+                <div class="druk-tab-panel" data-tab-panel="popular" role="tabpanel" hidden>
+                    @foreach($popularsnews->take(5) as $pop)
+                        <a href="{{ $articleUrl($pop) }}" class="druk-update-item">
+                            <span class="druk-update-time">{{ number_format((int) $pop->viewers) }} reads</span>
+                            <span class="druk-update-headline" data-en="{{ \Illuminate\Support\Str::limit($pop->title, 62) }}" data-dz="{{ \Illuminate\Support\Str::limit($pop->dzongkha_title ?: $pop->title, 62) }}">
+                                {{ \Illuminate\Support\Str::limit($lang === 'dz' && !empty($pop->dzongkha_title) ? $pop->dzongkha_title : $pop->title, 62) }}
+                            </span>
+                        </a>
+                    @endforeach
+                </div>
+
+                <div class="druk-tab-panel" data-tab-panel="comments" role="tabpanel" hidden>
+                    @forelse($recentComments->take(5) as $cmt)
+                        <div class="druk-update-item">
+                            <span class="druk-update-time">{{ $cmt->name }}</span>
+                            <span class="druk-update-headline">“{{ \Illuminate\Support\Str::limit($cmt->comment, 58) }}”</span>
+                        </div>
+                    @empty
+                        <div class="druk-update-item">
+                            <span class="druk-update-time">Readers</span>
+                            <span class="druk-update-headline">Join the conversation on today’s articles below.</span>
+                        </div>
+                    @endforelse
+                </div>
+
+                <a href="#archive" class="druk-sidebar-cta" data-en="View all updates" data-dz="གནས་ཚུལ་ཆ་ཚང་ལྟ་བ།">View all updates</a>
+            </aside>
+
+            {{-- Compact Ngultrum & Weather Desk Right Near Top Fold --}}
+            <div class="druk-rate-box" style="padding:0.85rem 1rem;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
+                    <strong style="font-size:0.74rem;letter-spacing:0.12em;color:var(--maroon);text-transform:uppercase;" data-en="MARKETS & WEATHER" data-dz="དངུལ་ཀྲམ་དང་གནམ་གཤིས།">MARKETS &amp; WEATHER</strong>
+                    <span class="font-dz" style="font-size:0.74rem;color:var(--gold-ink);">དངུལ་ཀྲམ།</span>
+                </div>
+                <div class="druk-rate-row"><span>1 USD ⇄ BTN</span><strong>{{ newsroomSetting('rate_usd', 'Nu. 84.40') }}</strong></div>
+                <div class="druk-rate-row"><span>1 INR ⇄ BTN (Pegged)</span><strong>{{ newsroomSetting('rate_inr', 'Nu. 1.00') }}</strong></div>
+                <div class="druk-rate-row"><span>1 EUR ⇄ BTN</span><strong>{{ newsroomSetting('rate_eur', 'Nu. 89.20') }}</strong></div>
             </div>
-
-            <div class="druk-tab-panel" data-tab-panel="comments" role="tabpanel" hidden>
-                @forelse($recentComments->take(5) as $cmt)
-                    <div class="druk-update-item">
-                        <span class="druk-update-time">{{ $cmt->name }}</span>
-                        <span class="druk-update-headline">“{{ \Illuminate\Support\Str::limit($cmt->comment, 58) }}”</span>
-                    </div>
-                @empty
-                    <div class="druk-update-item">
-                        <span class="druk-update-time">Readers</span>
-                        <span class="druk-update-headline">Join the conversation on today’s articles below.</span>
-                    </div>
-                @endforelse
-            </div>
-
-            <a href="#archive" class="druk-sidebar-cta" data-en="View all updates" data-dz="གནས་ཚུལ་ཆ་ཚང་ལྟ་བ།">View all updates</a>
-        </aside>
+        </div>
     </section>
 
-    {{-- 2. TOP BHUTAN SPONSOR CALLOUT --}}
+    {{-- 2. VISUAL STORIES & SHORTS HORIZONTAL CAROUSEL (INDIA TODAY STYLE) --}}
+    <section id="visual-stories" class="druk-carousel-section" role="region" aria-roledescription="carousel" aria-label="Bhutan Visual Stories and Shorts" data-carousel>
+        <div class="druk-carousel-head">
+            <div>
+                <div class="druk-kicker" data-en="VISUAL STORIES • SWIPE" data-dz="པར་རིས་མགྱོགས་སྟོན།">VISUAL STORIES • SWIPE</div>
+                <h2 class="druk-sec-title" style="font-size:clamp(1.35rem,2.5vw,1.85rem);" data-en="In Pictures: Dispatches Across Bhutan" data-dz="པར་རིས་ཐོག་འབྲུག་ཡུལ་གནས་ཚུལ།">In Pictures: Dispatches Across Bhutan</h2>
+            </div>
+            <div class="druk-carousel-nav">
+                <button type="button" class="druk-carousel-btn" data-carousel-dir="prev" aria-label="Previous visual story">‹</button>
+                <button type="button" class="druk-carousel-btn" data-carousel-dir="next" aria-label="Next visual story">›</button>
+            </div>
+        </div>
+
+        <div class="druk-carousel-track" data-carousel-track tabindex="0" role="group" aria-label="Visual story slides">
+            @foreach($visualShorts->values() as $vIdx => $vSlide)
+                @php $vImg = asset(primaryArticleImage($vSlide->image, 'public/uploads/images/bhutan/mask-dance.webp')); @endphp
+                <a href="{{ $articleUrl($vSlide) }}"
+                   class="druk-short-slide"
+                   role="group"
+                   aria-roledescription="slide"
+                   aria-label="{{ $vIdx + 1 }} of {{ $visualShorts->count() }}">
+                    <img src="{{ $vImg }}" alt="{{ $vSlide->title }}" loading="lazy" width="240" height="340">
+                    <div class="druk-hero-scrim" aria-hidden="true"></div>
+                    <div class="druk-short-body">
+                        <span class="druk-badge-gold" style="font-size:0.6rem;padding:0.18rem 0.42rem;">{{ $vSlide->location ?: 'Bhutan' }}</span>
+                        <h3 class="font-display" style="font-size:0.96rem;line-height:1.24;margin:0.38rem 0 0;color:#FFFFFF;" data-en="{{ \Illuminate\Support\Str::limit($vSlide->title, 58) }}" data-dz="{{ \Illuminate\Support\Str::limit($vSlide->dzongkha_title ?: $vSlide->title, 58) }}">
+                            {{ \Illuminate\Support\Str::limit($lang === 'dz' && !empty($vSlide->dzongkha_title) ? $vSlide->dzongkha_title : $vSlide->title, 58) }}
+                        </h3>
+                    </div>
+                </a>
+            @endforeach
+        </div>
+        <p class="visually-hidden" role="status" aria-live="polite" data-carousel-status></p>
+    </section>
+
+    {{-- 3. TOP BHUTAN SPONSOR CALLOUT --}}
     <section aria-label="Advertisement" style="margin-bottom:2rem;">
         <div class="druk-ad-label" data-en="— ADVERTISEMENT —" data-dz="— ཚོང་བསྒྲགས། —">— ADVERTISEMENT —</div>
         <div class="druk-sponsor-top">
-            <div>
+            <div style="min-width:0;">
                 <div style="font-size:0.75rem;font-weight:800;color:var(--maroon);letter-spacing:0.14em;text-transform:uppercase;">
                     {{ newsroomSetting('top_sponsor_kicker', 'BHUTAN • JOURNEY • TRUST') }}
                 </div>
@@ -192,8 +303,8 @@
         </div>
     </section>
 
-    {{-- 3. TODAY'S NEWS WITH ALL CATEGORY FILTER PILLS & BOOKMARKS --}}
-    <section id="national" style="padding-bottom:2.5rem;">
+    {{-- 4. TODAY'S NEWS (12 STORIES WITH ALL 8 DESK FILTERS & BOOKMARKS) --}}
+    <section id="today-news" style="padding-bottom:2.25rem;">
         <div class="druk-section-head">
             <div>
                 <div class="druk-kicker" data-en="EVERYDAY POST" data-dz="ཉིན་ལྟར་གནས་ཚུལ།">EVERYDAY POST</div>
@@ -209,19 +320,14 @@
                 @php
                     $tCatDz = optional($todayStories->firstWhere('news_category', $tCat))->news_category_dz ?: $tCat;
                 @endphp
-                <button type="button"
-                        class="druk-pill"
-                        data-filter-cat="{{ $tCat }}"
-                        aria-pressed="false"
-                        data-en="{{ $tCat }}"
-                        data-dz="{{ $tCatDz }}">
+                <button type="button" class="druk-pill" data-filter-cat="{{ $tCat }}" aria-pressed="false" data-en="{{ $tCat }}" data-dz="{{ $tCatDz }}">
                     {{ $lang === 'dz' ? $tCatDz : $tCat }}
                 </button>
             @endforeach
         </div>
 
-        <div class="druk-grid-3">
-            @foreach($todayStories->take(9) as $idx => $story)
+        <div class="druk-grid-cards">
+            @foreach($todayStories as $story)
                 @php
                     $cardImg = asset(primaryArticleImage($story->image, 'public/uploads/images/bhutan/hero-dzong.webp'));
                     $storyHref = $articleUrl($story);
@@ -235,9 +341,7 @@
                         <a href="{{ $storyHref }}">
                             <img src="{{ $cardImg }}" alt="{{ $story->title }}" loading="lazy" width="420" height="240">
                         </a>
-                        <span class="druk-card-cat"
-                              data-en="{{ strtoupper($story->news_category ?: 'NEWS') }}"
-                              data-dz="{{ $story->news_category_dz ?: strtoupper($story->news_category ?: 'NEWS') }}">
+                        <span class="druk-card-cat" data-en="{{ strtoupper($story->news_category ?: 'NEWS') }}" data-dz="{{ $story->news_category_dz ?: strtoupper($story->news_category ?: 'NEWS') }}">
                             {{ strtoupper($story->news_category ?: 'NEWS') }}
                         </span>
                         <button type="button"
@@ -248,7 +352,7 @@
                                 aria-label="Save story {{ $story->title }}"
                                 aria-pressed="false"
                                 title="Save story to reading list">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
                         </button>
                     </div>
                     <div class="druk-card-body">
@@ -257,18 +361,14 @@
                             <span>• {{ $story->location ?: 'Thimphu' }}</span>
                         </div>
                         <h3 class="druk-card-title">
-                            <a href="{{ $storyHref }}"
-                               data-en="{{ $story->title }}"
-                               data-dz="{{ $story->dzongkha_title ?: $story->title }}">
+                            <a href="{{ $storyHref }}" data-en="{{ $story->title }}" data-dz="{{ $story->dzongkha_title ?: $story->title }}">
                                 {{ $lang === 'dz' && !empty($story->dzongkha_title) ? $story->dzongkha_title : $story->title }}
                             </a>
                         </h3>
                         @if(!empty($story->dzongkha_title))
                             <p class="druk-card-dz">{{ $story->dzongkha_title }}</p>
                         @endif
-                        <p class="druk-card-excerpt"
-                           data-en="{{ \Illuminate\Support\Str::limit($story->summary, 115) }}"
-                           data-dz="{{ \Illuminate\Support\Str::limit($story->dzongkha_summary ?: $story->summary, 115) }}">
+                        <p class="druk-card-excerpt" data-en="{{ \Illuminate\Support\Str::limit($story->summary, 115) }}" data-dz="{{ \Illuminate\Support\Str::limit($story->dzongkha_summary ?: $story->summary, 115) }}">
                             {{ \Illuminate\Support\Str::limit($lang === 'dz' && !empty($story->dzongkha_summary) ? $story->dzongkha_summary : $story->summary, 115) }}
                         </p>
                         <a href="{{ $storyHref }}" class="druk-card-link" data-en="READ STORY →" data-dz="ལོ་རྒྱུས་ཀློག་པ། →">READ STORY →</a>
@@ -279,153 +379,105 @@
         <div id="druk-today-empty" class="druk-status-msg" hidden data-en="No stories matched this category in today’s featured lineup." data-dz="སྡེ་ཚན་འདིའི་ནང་དེ་རིང་གི་གནས་ཚུལ་མིན་འདུག">No stories matched this category in today’s featured lineup.</div>
     </section>
 
-    {{-- 4. SECTION: NATIONAL & PARLIAMENT + 20 DZONGKHAGS REGIONAL GAZETTE + CURRENCY/WEATHER DESK --}}
-    <section style="padding-bottom:2.5rem;border-top:2px solid var(--line);padding-top:2rem;" aria-label="National and Dzongkhag Regional Dispatches">
-        <div class="druk-section-head">
-            <div>
-                <div class="druk-kicker" data-en="NATIONAL & REGIONAL BUREAU" data-dz="རྒྱལ་ཡོངས་དང་རྫོང་ཁག་གསར་འགྱུར།">NATIONAL &amp; REGIONAL BUREAU</div>
-                <h2 class="druk-sec-title" data-en="Thimphu & the 20 Dzongkhags" data-dz="ཐིམ་ཕུག་དང་རྫོང་ཁག་ཉི་ཤུ།">Thimphu &amp; the 20 Dzongkhags</h2>
-                <div class="druk-sec-dz">རྒྱལ་ཡོངས་དང་རྫོང་ཁག་གནས་ཚུལ།</div>
-            </div>
-            @if(Route::has('dzongkhag-news'))
-                <a href="{{ route('dzongkhag-news', ['Dzongkhag']) }}" class="druk-head-action" data-en="Dzongkhag Desk →" data-dz="རྫོང་ཁག་ཆ་ཚང་། →">Dzongkhag Desk →</a>
-            @endif
+    {{-- 5. BHUTAN AT A GLANCE DATA RIBBON --}}
+    <section class="druk-glance-strip" aria-label="Bhutan civic snapshot">
+        <div class="druk-glance-card">
+            <div class="druk-kicker" data-en="KINGDOM COVERAGE" data-dz="རྫོང་ཁག་ཁྱབ་ཚད།">KINGDOM COVERAGE</div>
+            <div class="druk-glance-val" data-en="20 Dzongkhags" data-dz="རྫོང་ཁག་ ༢༠">20 Dzongkhags</div>
+            <div style="font-size:0.76rem;color:var(--muted);margin-top:0.2rem;" data-en="Local bureaus & district correspondents" data-dz="ས་གནས་གསར་འགོད་པ་ཚོགས་པ།">Local bureaus &amp; district correspondents</div>
         </div>
-
-        <div class="druk-broadsheet-split">
-            {{-- Left Column: National Dispatch Feature + Stack --}}
-            <div class="druk-panel-white">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;border-bottom:1px solid var(--line);padding-bottom:0.6rem;">
-                    <strong style="color:var(--maroon);font-size:0.86rem;letter-spacing:0.1em;text-transform:uppercase;" data-en="National & Parliament" data-dz="རྒྱལ་ཡོངས་ཚོགས་འདུ།">National &amp; Parliament</strong>
-                    <span class="font-dz" style="color:var(--gold-ink);font-size:0.82rem;">རྒྱལ་ཡོངས།</span>
-                </div>
-
-                @if($nationalLead)
-                    <article style="margin-bottom:1rem;">
-                        <a href="{{ $articleUrl($nationalLead) }}" style="display:block;border-radius:0.45rem;overflow:hidden;height:220px;margin-bottom:0.85rem;">
-                            <img src="{{ asset(primaryArticleImage($nationalLead->image, 'public/uploads/images/bhutan/hero-dzong.webp')) }}" alt="{{ $nationalLead->title }}" loading="lazy" style="width:100%;height:100%;object-fit:cover;">
-                        </a>
-                        <span class="druk-badge-gold">{{ $nationalLead->location ?: 'Thimphu' }} • {{ $nationalLead->date ? date('d M', strtotime($nationalLead->date)) : 'Today' }}</span>
-                        <h3 class="font-display" style="font-size:1.38rem;margin:0.5rem 0 0;">
-                            <a href="{{ $articleUrl($nationalLead) }}"
-                               data-en="{{ $nationalLead->title }}"
-                               data-dz="{{ $nationalLead->dzongkha_title ?: $nationalLead->title }}">
-                                {{ $lang === 'dz' && !empty($nationalLead->dzongkha_title) ? $nationalLead->dzongkha_title : $nationalLead->title }}
-                            </a>
-                        </h3>
-                        <p style="font-size:0.86rem;color:var(--muted);margin:0.4rem 0 0;"
-                           data-en="{{ \Illuminate\Support\Str::limit($nationalLead->summary, 130) }}"
-                           data-dz="{{ \Illuminate\Support\Str::limit($nationalLead->dzongkha_summary ?: $nationalLead->summary, 130) }}">
-                            {{ \Illuminate\Support\Str::limit($lang === 'dz' && !empty($nationalLead->dzongkha_summary) ? $nationalLead->dzongkha_summary : $nationalLead->summary, 130) }}
-                        </p>
-                    </article>
-                @endif
-
-                <div>
-                    @foreach($nationalStack as $nItem)
-                        <div class="druk-mini-story">
-                            <a href="{{ $articleUrl($nItem) }}" class="druk-mini-thumb">
-                                <img src="{{ asset(primaryArticleImage($nItem->image, 'public/uploads/images/bhutan/hero-dzong.webp')) }}" alt="{{ $nItem->title }}" loading="lazy">
-                            </a>
-                            <div>
-                                <div style="font-size:0.7rem;color:var(--maroon);font-weight:800;">{{ $nItem->location ?: 'Thimphu' }} • {{ $nItem->date ? date('d M', strtotime($nItem->date)) : '' }}</div>
-                                <h4 style="font-family:var(--font-display);font-size:0.98rem;margin:0.2rem 0 0;line-height:1.25;">
-                                    <a href="{{ $articleUrl($nItem) }}"
-                                       data-en="{{ $nItem->title }}"
-                                       data-dz="{{ $nItem->dzongkha_title ?: $nItem->title }}">
-                                        {{ $lang === 'dz' && !empty($nItem->dzongkha_title) ? $nItem->dzongkha_title : $nItem->title }}
-                                    </a>
-                                </h4>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-
-            {{-- Right Column: Interactive Dzongkhag Filter + Ngultrum Exchange & Weather Desk --}}
-            <div style="display:flex;flex-direction:column;gap:1.25rem;">
-                <div class="druk-panel-white">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
-                        <strong style="color:var(--maroon);font-size:0.86rem;letter-spacing:0.1em;text-transform:uppercase;" data-en="Dzongkhag Bulletins" data-dz="རྫོང་ཁག་གནས་ཚུལ།">Dzongkhag Bulletins</strong>
-                        <span class="font-dz" style="color:var(--gold-ink);font-size:0.82rem;">རྫོང་ཁག།</span>
-                    </div>
-
-                    <div class="druk-pills-row" style="margin-bottom:0.75rem;" role="group" aria-label="Filter by Dzongkhag district">
-                        @foreach(['All', 'Punakha', 'Bumthang', 'Trashigang', 'Haa'] as $dzName)
-                            <button type="button" class="druk-pill {{ $dzName === 'All' ? 'is-active' : '' }}" style="padding:0.3rem 0.72rem;font-size:0.75rem;" data-filter-dzongkhag="{{ $dzName }}" aria-pressed="{{ $dzName === 'All' ? 'true' : 'false' }}">
-                                {{ $dzName }}
-                            </button>
-                        @endforeach
-                    </div>
-
-                    <div>
-                        @foreach($dzongkhagList as $dzItem)
-                            <div class="druk-mini-story" data-dzongkhag-row="{{ $dzItem->location ?: 'Punakha' }}">
-                                <a href="{{ $articleUrl($dzItem) }}" class="druk-mini-thumb">
-                                    <img src="{{ asset(primaryArticleImage($dzItem->image, 'public/uploads/images/bhutan/rice-terraces.webp')) }}" alt="{{ $dzItem->title }}" loading="lazy">
-                                </a>
-                                <div>
-                                    <span style="font-size:0.68rem;font-weight:900;color:var(--maroon);text-transform:uppercase;">📍 {{ $dzItem->location ?: 'Bhutan' }}</span>
-                                    <h4 style="font-family:var(--font-display);font-size:0.95rem;margin:0.2rem 0 0;line-height:1.25;">
-                                        <a href="{{ $articleUrl($dzItem) }}"
-                                           data-en="{{ $dzItem->title }}"
-                                           data-dz="{{ $dzItem->dzongkha_title ?: $dzItem->title }}">
-                                            {{ $lang === 'dz' && !empty($dzItem->dzongkha_title) ? $dzItem->dzongkha_title : $dzItem->title }}
-                                        </a>
-                                    </h4>
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-
-                {{-- Bhutan Ngultrum Exchange & Valley Markets Desk --}}
-                <div class="druk-rate-box">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.55rem;">
-                        <strong style="font-size:0.8rem;letter-spacing:0.12em;color:var(--maroon);text-transform:uppercase;" data-en="Ngultrum Exchange & Valleys" data-dz="དངུལ་ཀྲམ་བརྗེ་སྒྱུར་དང་གནམ་གཤིས།">Ngultrum Exchange &amp; Valleys</strong>
-                        <span class="font-dz" style="font-size:0.78rem;color:var(--gold-ink);">དངུལ་ཀྲམ།</span>
-                    </div>
-                    <div class="druk-rate-row">
-                        <span>1 USD ⇄ BTN</span>
-                        <strong>{{ newsroomSetting('rate_usd', 'Nu. 84.40') }}</strong>
-                    </div>
-                    <div class="druk-rate-row">
-                        <span>1 INR ⇄ BTN (Pegged)</span>
-                        <strong>{{ newsroomSetting('rate_inr', 'Nu. 1.00') }}</strong>
-                    </div>
-                    <div class="druk-rate-row">
-                        <span>1 EUR ⇄ BTN</span>
-                        <strong>{{ newsroomSetting('rate_eur', 'Nu. 89.20') }}</strong>
-                    </div>
-                    <div class="druk-rate-row">
-                        <span>☀ Valleys</span>
-                        <strong>Thimphu {{ newsroomSetting('weather_thimphu', '8°C') }} • Paro {{ newsroomSetting('weather_paro', '9°C') }} • Bumthang {{ newsroomSetting('weather_bumthang', '5°C') }}</strong>
-                    </div>
-                </div>
-            </div>
+        <div class="druk-glance-card">
+            <div class="druk-kicker" data-en="NGULTRUM RATE" data-dz="དངུལ་ཀྲམ་ཚད་གཞི།">NGULTRUM RATE</div>
+            <div class="druk-glance-val">{{ newsroomSetting('rate_usd', 'Nu. 84.40') }}</div>
+            <div style="font-size:0.76rem;color:var(--muted);margin-top:0.2rem;" data-en="INR pegged 1:1 • EUR {{ newsroomSetting('rate_eur', 'Nu. 89.20') }}" data-dz="རྒྱ་སྒོར་ ༡:༡ དང་ ཡུ་རོབ་ {{ newsroomSetting('rate_eur', 'Nu. 89.20') }}">INR pegged 1:1 • EUR {{ newsroomSetting('rate_eur', 'Nu. 89.20') }}</div>
+        </div>
+        <div class="druk-glance-card">
+            <div class="druk-kicker" data-en="GREEN PLEDGE" data-dz="ནགས་ཚལ་དམ་བཅའ།">GREEN PLEDGE</div>
+            <div class="druk-glance-val" data-en="60%+ Forest" data-dz="ནགས་ཚལ་ ༦༠%+">60%+ Forest</div>
+            <div style="font-size:0.76rem;color:var(--muted);margin-top:0.2rem;" data-en="Carbon-negative constitutional shield" data-dz="རྩ་ཁྲིམས་ནགས་ཚལ་སྲུང་སྐྱོབ།">Carbon-negative constitutional shield</div>
+        </div>
+        <div class="druk-glance-card">
+            <div class="druk-kicker" data-en="PRINT & PDF" data-dz="ཚགས་པར་པར་སྐྲུན།">PRINT &amp; PDF</div>
+            <div class="druk-glance-val" data-en="{{ $bhutanEpapersList->count() }} e-Papers" data-dz="ཚགས་པར་ {{ $bhutanEpapersList->count() }}"> {{ $bhutanEpapersList->count() }} e-Papers</div>
+            <div style="font-size:0.76rem;color:var(--muted);margin-top:0.2rem;" data-en="Bilingual daily digital & PDF editions" data-dz="ཉིན་ལྟར་སྐད་གཉིས་PDFཔར་མ།">Bilingual daily digital &amp; PDF editions</div>
         </div>
     </section>
 
-    {{-- 5. SECTION: CULTURE, HERITAGE & BUSINESS DESKS (3-COLUMN BROADSHEET) --}}
-    <section style="padding-bottom:2.5rem;border-top:2px solid var(--line);padding-top:2rem;" aria-label="Culture, Business and Top Readership">
-        <div class="druk-broadsheet-3">
-            {{-- Col 1: Culture & Heritage --}}
+    {{-- 6. INDIA-TODAY MULTI-DESK HEAVYWEIGHT SPREADS (ALL 8 NEWS DESKS PACKED) --}}
+    <div id="desks-showcase">
+        @foreach($heavySpreads as $spread)
+            <section class="druk-grid-2" style="padding-bottom:2.25rem;border-top:2px solid var(--line);padding-top:1.75rem;">
+                @foreach($spread['pair'] as $desk)
+                    @php
+                        $lead = $desk['items']->first();
+                        $stack = $desk['items']->slice(1, 4);
+                    @endphp
+                    <div id="{{ $desk['id'] }}" class="druk-desk-container">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:0.75rem;margin-bottom:0.9rem;border-bottom:2px solid var(--line);padding-bottom:0.55rem;">
+                            <div>
+                                <div class="druk-kicker" data-en="{{ $desk['kicker_en'] }}" data-dz="{{ $desk['kicker_dz'] }}">{{ $desk['kicker_en'] }}</div>
+                                <h2 class="font-display" style="font-size:clamp(1.25rem,2vw,1.55rem);margin:0.15rem 0 0;" data-en="{{ $desk['title_en'] }}" data-dz="{{ $desk['title_dz'] }}">{{ $desk['title_en'] }}</h2>
+                            </div>
+                            <a href="{{ $desk['url'] }}" style="font-size:0.75rem;font-weight:800;color:var(--maroon);white-space:nowrap;" data-en="All →" data-dz="ཆ་ཚང་། →">All →</a>
+                        </div>
+
+                        @if($lead)
+                            <article class="druk-desk-lead">
+                                <a href="{{ $articleUrl($lead) }}" class="druk-desk-lead-img">
+                                    <img src="{{ asset(primaryArticleImage($lead->image, $desk['fallback'])) }}" alt="{{ $lead->title }}" loading="lazy" width="460" height="280">
+                                </a>
+                                <div style="min-width:0;">
+                                    <span class="druk-badge-gold">{{ $lead->location ?: 'Bhutan' }} • {{ $lead->date ? date('d M', strtotime($lead->date)) : 'Today' }}</span>
+                                    <h3 class="font-display" style="font-size:1.18rem;line-height:1.22;margin:0.45rem 0 0;">
+                                        <a href="{{ $articleUrl($lead) }}" data-en="{{ $lead->title }}" data-dz="{{ $lead->dzongkha_title ?: $lead->title }}">
+                                            {{ $lang === 'dz' && !empty($lead->dzongkha_title) ? $lead->dzongkha_title : $lead->title }}
+                                        </a>
+                                    </h3>
+                                    <p style="font-size:0.83rem;color:var(--muted);margin:0.35rem 0 0;" data-en="{{ \Illuminate\Support\Str::limit($lead->summary, 110) }}" data-dz="{{ \Illuminate\Support\Str::limit($lead->dzongkha_summary ?: $lead->summary, 110) }}">
+                                        {{ \Illuminate\Support\Str::limit($lang === 'dz' && !empty($lead->dzongkha_summary) ? $lead->dzongkha_summary : $lead->summary, 110) }}
+                                    </p>
+                                </div>
+                            </article>
+                        @endif
+
+                        <div class="druk-bullet-list">
+                            @foreach($stack as $item)
+                                <a href="{{ $articleUrl($item) }}" class="druk-bullet-item">
+                                    <div class="druk-bullet-thumb">
+                                        <img src="{{ asset(primaryArticleImage($item->image, $desk['fallback'])) }}" alt="{{ $item->title }}" loading="lazy" width="120" height="90">
+                                    </div>
+                                    <div style="min-width:0;">
+                                        <div style="font-size:0.66rem;font-weight:800;color:var(--maroon);">{{ $item->location ?: 'Bhutan' }} • {{ $item->date ? date('d M', strtotime($item->date)) : '' }}</div>
+                                        <strong style="font-family:var(--font-display);font-size:0.9rem;line-height:1.25;display:block;margin-top:0.15rem;" data-en="{{ \Illuminate\Support\Str::limit($item->title, 68) }}" data-dz="{{ \Illuminate\Support\Str::limit($item->dzongkha_title ?: $item->title, 68) }}">
+                                            {{ \Illuminate\Support\Str::limit($lang === 'dz' && !empty($item->dzongkha_title) ? $item->dzongkha_title : $item->title, 68) }}
+                                        </strong>
+                                    </div>
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                @endforeach
+            </section>
+        @endforeach
+
+        {{-- 3-Column Desk Block: Culture | Education | Ranked Most Read --}}
+        <section class="druk-broadsheet-3" style="padding-bottom:2.25rem;border-top:2px solid var(--line);padding-top:1.75rem;" aria-label="Culture, Education and Top Readership">
             <div class="druk-panel-white">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
                     <div>
                         <div class="druk-kicker" data-en="CULTURE & HERITAGE" data-dz="ལམ་སྲོལ་དང་དུས་ཆེན།">CULTURE &amp; HERITAGE</div>
                         <h3 class="font-display" style="font-size:1.35rem;margin:0.2rem 0 0;" data-en="Culture & Tshechu" data-dz="ལམ་སྲོལ་དང་ཚེས་བཅུ།">Culture &amp; Tshechu</h3>
                     </div>
-                    <span class="font-dz" style="color:var(--gold-ink);">ལམ་སྲོལ།</span>
+                    <a href="{{ $catRoute('culture-news', 'Culture') }}" style="font-size:0.74rem;font-weight:800;color:var(--maroon);" data-en="More →" data-dz="གཞན། →">More →</a>
                 </div>
-                @foreach($cultureList->take(4) as $cItem)
+                @foreach($cultureList->take(5) as $cItem)
                     <div class="druk-mini-story">
                         <a href="{{ $articleUrl($cItem) }}" class="druk-mini-thumb">
-                            <img src="{{ asset(primaryArticleImage($cItem->image, 'public/uploads/images/bhutan/mask-dance.webp')) }}" alt="{{ $cItem->title }}" loading="lazy">
+                            <img src="{{ asset(primaryArticleImage($cItem->image, 'public/uploads/images/bhutan/mask-dance.webp')) }}" alt="{{ $cItem->title }}" loading="lazy" width="120" height="90">
                         </a>
-                        <div>
+                        <div style="min-width:0;">
                             <span style="font-size:0.68rem;font-weight:800;color:var(--maroon);">{{ $cItem->location ?: 'Paro' }}</span>
-                            <h4 style="font-family:var(--font-display);font-size:0.95rem;margin:0.15rem 0 0;line-height:1.25;">
+                            <h4 style="font-family:var(--font-display);font-size:0.94rem;margin:0.15rem 0 0;line-height:1.25;">
                                 <a href="{{ $articleUrl($cItem) }}" data-en="{{ $cItem->title }}" data-dz="{{ $cItem->dzongkha_title ?: $cItem->title }}">
                                     {{ $lang === 'dz' && !empty($cItem->dzongkha_title) ? $cItem->dzongkha_title : $cItem->title }}
                                 </a>
@@ -435,25 +487,24 @@
                 @endforeach
             </div>
 
-            {{-- Col 2: Business & Economy --}}
             <div class="druk-panel-white">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
                     <div>
-                        <div class="druk-kicker" data-en="BUSINESS & TRADE" data-dz="ཚོང་འབྲེལ་དང་དཔལ་འབྱོར།">BUSINESS &amp; TRADE</div>
-                        <h3 class="font-display" style="font-size:1.35rem;margin:0.2rem 0 0;" data-en="Markets & Craft" data-dz="ཚོང་འདུས་དང་ཐོན་སྐྱེད།">Markets &amp; Craft</h3>
+                        <div class="druk-kicker" data-en="EDUCATION & YOUTH" data-dz="ཤེས་རིག་དང་ན་གཞོན།">EDUCATION &amp; YOUTH</div>
+                        <h3 class="font-display" style="font-size:1.35rem;margin:0.2rem 0 0;" data-en="Classrooms & Science" data-dz="སློབ་གྲྭ་དང་ཚན་རིག།">Classrooms &amp; Science</h3>
                     </div>
-                    <span class="font-dz" style="color:var(--gold-ink);">ཚོང་འབྲེལ།</span>
+                    <a href="{{ $catRoute('education-news', 'Education') }}" style="font-size:0.74rem;font-weight:800;color:var(--maroon);" data-en="More →" data-dz="གཞན། →">More →</a>
                 </div>
-                @foreach($businessList->take(4) as $bItem)
+                @foreach($educationList->take(5) as $eItem)
                     <div class="druk-mini-story">
-                        <a href="{{ $articleUrl($bItem) }}" class="druk-mini-thumb">
-                            <img src="{{ asset(primaryArticleImage($bItem->image, 'public/uploads/images/bhutan/thimphu-dusk.webp')) }}" alt="{{ $bItem->title }}" loading="lazy">
+                        <a href="{{ $articleUrl($eItem) }}" class="druk-mini-thumb">
+                            <img src="{{ asset(primaryArticleImage($eItem->image, 'public/uploads/images/bhutan/hero-dzong.webp')) }}" alt="{{ $eItem->title }}" loading="lazy" width="120" height="90">
                         </a>
-                        <div>
-                            <span style="font-size:0.68rem;font-weight:800;color:var(--maroon);">{{ $bItem->location ?: 'Thimphu' }}</span>
-                            <h4 style="font-family:var(--font-display);font-size:0.95rem;margin:0.15rem 0 0;line-height:1.25;">
-                                <a href="{{ $articleUrl($bItem) }}" data-en="{{ $bItem->title }}" data-dz="{{ $bItem->dzongkha_title ?: $bItem->title }}">
-                                    {{ $lang === 'dz' && !empty($bItem->dzongkha_title) ? $bItem->dzongkha_title : $bItem->title }}
+                        <div style="min-width:0;">
+                            <span style="font-size:0.68rem;font-weight:800;color:var(--maroon);">{{ $eItem->location ?: 'Thimphu' }}</span>
+                            <h4 style="font-family:var(--font-display);font-size:0.94rem;margin:0.15rem 0 0;line-height:1.25;">
+                                <a href="{{ $articleUrl($eItem) }}" data-en="{{ $eItem->title }}" data-dz="{{ $eItem->dzongkha_title ?: $eItem->title }}">
+                                    {{ $lang === 'dz' && !empty($eItem->dzongkha_title) ? $eItem->dzongkha_title : $eItem->title }}
                                 </a>
                             </h4>
                         </div>
@@ -461,83 +512,87 @@
                 @endforeach
             </div>
 
-            {{-- Col 3: Ranked Most Read Stories --}}
             <div class="druk-panel-white">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
                     <div>
-                        <div class="druk-kicker" data-en="READER PICKS" data-dz="ཀློག་མང་ཤོས་གསར་འགྱུར།">READER PICKS</div>
+                        <div class="druk-kicker" data-en="TRENDING NOW" data-dz="ཀློག་མང་ཤོས།">TRENDING NOW</div>
                         <h3 class="font-display" style="font-size:1.35rem;margin:0.2rem 0 0;" data-en="Most Read This Week" data-dz="བདུན་འདིའི་ཀློག་མང་ཤོས།">Most Read This Week</h3>
                     </div>
                     <span class="font-dz" style="color:var(--gold-ink);">མང་ཤོས།</span>
                 </div>
-                @foreach($popularsnews->take(5) as $rIdx => $rankItem)
+                @foreach($popularsnews->take(6) as $rIdx => $rankItem)
                     <a href="{{ $articleUrl($rankItem) }}" class="druk-mini-story" style="align-items:center;">
-                        <span style="font-family:var(--font-display);font-size:1.45rem;font-weight:900;color:var(--gold-ink);width:1.8rem;flex-shrink:0;">
+                        <span style="font-family:var(--font-display);font-size:1.4rem;font-weight:900;color:var(--gold-ink);width:1.85rem;flex-shrink:0;">
                             0{{ $rIdx + 1 }}
                         </span>
-                        <div>
+                        <div style="min-width:0;">
                             <div style="font-size:0.68rem;color:var(--muted);">{{ number_format((int) $rankItem->viewers) }} reads • {{ $rankItem->news_category }}</div>
-                            <strong style="font-size:0.9rem;line-height:1.3;display:block;" data-en="{{ $rankItem->title }}" data-dz="{{ $rankItem->dzongkha_title ?: $rankItem->title }}">
+                            <strong style="font-size:0.88rem;line-height:1.3;display:block;" data-en="{{ $rankItem->title }}" data-dz="{{ $rankItem->dzongkha_title ?: $rankItem->title }}">
                                 {{ $lang === 'dz' && !empty($rankItem->dzongkha_title) ? $rankItem->dzongkha_title : $rankItem->title }}
                             </strong>
                         </div>
                     </a>
                 @endforeach
             </div>
-        </div>
-    </section>
+        </section>
+    </div>
 
-    {{-- 6. SECTION: SPORTS & ARCHERY + OPINION & EDITORIAL COLUMNS --}}
-    <section class="druk-grid-2" style="padding-bottom:2.5rem;border-top:2px solid var(--line);padding-top:2rem;" aria-label="Sports and Opinion">
-        {{-- Sports & Traditional Archery --}}
-        <div class="druk-panel-white">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+    {{-- 7. INTERACTIVE 20 DZONGKHAGS HUB & PERSPECTIVES/OPINION --}}
+    <section id="dzongkhag-desk" class="druk-broadsheet-split" style="padding-bottom:2.25rem;border-top:2px solid var(--line);padding-top:1.75rem;" aria-label="Dzongkhag dispatches and opinion commentary">
+        <div class="druk-desk-container">
+            <div class="druk-section-head" style="margin-bottom:0.85rem;">
                 <div>
-                    <div class="druk-kicker" data-en="NATIONAL GAMES" data-dz="རྒྱལ་ཡོངས་རྩེད་རིགས།">NATIONAL GAMES</div>
-                    <h2 class="druk-sec-title" style="font-size:1.6rem;" data-en="Sports & Traditional Archery" data-dz="རྩེད་རིགས་དང་སྦ་མདའ།">Sports &amp; Traditional Archery</h2>
+                    <div class="druk-kicker" data-en="NATIONAL & REGIONAL BUREAU" data-dz="རྒྱལ་ཡོངས་དང་རྫོང་ཁག་གསར་འགྱུར།">NATIONAL &amp; REGIONAL BUREAU</div>
+                    <h2 class="druk-sec-title" style="font-size:clamp(1.35rem,2.4vw,1.8rem);" data-en="Thimphu & the 20 Dzongkhags" data-dz="ཐིམ་ཕུག་དང་རྫོང་ཁག་ཉི་ཤུ།">Thimphu &amp; the 20 Dzongkhags</h2>
                 </div>
-                <span class="font-dz" style="color:var(--gold-ink);">རྩེད་རིགས།</span>
+                <a href="{{ $catRoute('dzongkhag-news', 'Dzongkhag') }}" class="druk-head-action" data-en="Dzongkhag Desk →" data-dz="རྫོང་ཁག་ཆ་ཚང་། →">Dzongkhag Desk →</a>
             </div>
 
-            @foreach($sportsList->take(4) as $spItem)
-                <div class="druk-mini-story">
-                    <a href="{{ $articleUrl($spItem) }}" class="druk-mini-thumb">
-                        <img src="{{ asset(primaryArticleImage($spItem->image, 'public/uploads/images/bhutan/mask-dance.webp')) }}" alt="{{ $spItem->title }}" loading="lazy">
-                    </a>
-                    <div>
-                        <div style="font-size:0.7rem;font-weight:800;color:var(--maroon);">{{ $spItem->location ?: 'Thimphu' }} • {{ $spItem->date ? date('d M', strtotime($spItem->date)) : '' }}</div>
-                        <h4 style="font-family:var(--font-display);font-size:1rem;margin:0.15rem 0 0;line-height:1.25;">
-                            <a href="{{ $articleUrl($spItem) }}" data-en="{{ $spItem->title }}" data-dz="{{ $spItem->dzongkha_title ?: $spItem->title }}">
-                                {{ $lang === 'dz' && !empty($spItem->dzongkha_title) ? $spItem->dzongkha_title : $spItem->title }}
-                            </a>
-                        </h4>
-                        <p style="font-size:0.8rem;color:var(--muted);margin:0.25rem 0 0;" data-en="{{ \Illuminate\Support\Str::limit($spItem->summary, 85) }}" data-dz="{{ \Illuminate\Support\Str::limit($spItem->dzongkha_summary ?: $spItem->summary, 85) }}">
-                            {{ \Illuminate\Support\Str::limit($spItem->summary, 85) }}
-                        </p>
+            <div class="druk-pills-row" style="margin-bottom:0.85rem;" role="group" aria-label="Filter by Dzongkhag district">
+                @foreach(['All', 'Thimphu', 'Paro', 'Punakha', 'Bumthang', 'Trashigang', 'Trongsa', 'Phuentsholing', 'Haa'] as $dzName)
+                    <button type="button" class="druk-pill {{ $dzName === 'All' ? 'is-active' : '' }}" style="padding:0.32rem 0.72rem;font-size:0.75rem;" data-filter-dzongkhag="{{ $dzName }}" aria-pressed="{{ $dzName === 'All' ? 'true' : 'false' }}">
+                        {{ $dzName }}
+                    </button>
+                @endforeach
+            </div>
+
+            <div class="druk-bullet-list">
+                @foreach($dzongkhagHubList->take(10) as $dzItem)
+                    <div class="druk-bullet-item" data-dzongkhag-row="{{ $dzItem->location ?: 'Punakha' }}">
+                        <a href="{{ $articleUrl($dzItem) }}" class="druk-bullet-thumb">
+                            <img src="{{ asset(primaryArticleImage($dzItem->image, 'public/uploads/images/bhutan/rice-terraces.webp')) }}" alt="{{ $dzItem->title }}" loading="lazy" width="120" height="90">
+                        </a>
+                        <div style="min-width:0;">
+                            <span style="font-size:0.66rem;font-weight:900;color:var(--maroon);text-transform:uppercase;">📍 {{ $dzItem->location ?: 'Bhutan' }} • {{ $dzItem->news_category ?: 'Dzongkhag' }}</span>
+                            <h4 style="font-family:var(--font-display);font-size:0.92rem;margin:0.15rem 0 0;line-height:1.25;">
+                                <a href="{{ $articleUrl($dzItem) }}" data-en="{{ $dzItem->title }}" data-dz="{{ $dzItem->dzongkha_title ?: $dzItem->title }}">
+                                    {{ $lang === 'dz' && !empty($dzItem->dzongkha_title) ? $dzItem->dzongkha_title : $dzItem->title }}
+                                </a>
+                            </h4>
+                        </div>
                     </div>
-                </div>
-            @endforeach
+                @endforeach
+            </div>
         </div>
 
-        {{-- Opinion & Editorial Voices --}}
         <div class="druk-panel-white">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
                 <div>
                     <div class="druk-kicker" data-en="OPINION & COLUMNS" data-dz="བསམ་འཆར་ལེའུ།">OPINION &amp; COLUMNS</div>
-                    <h2 class="druk-sec-title" style="font-size:1.6rem;" data-en="Perspectives & Commentary" data-dz="མཐོང་ཚུལ་དང་དཔྱད་བརྗོད།">Perspectives &amp; Commentary</h2>
+                    <h2 class="druk-sec-title" style="font-size:1.5rem;" data-en="Perspectives & Commentary" data-dz="མཐོང་ཚུལ་དང་དཔྱད་བརྗོད།">Perspectives &amp; Commentary</h2>
                 </div>
-                <span class="font-dz" style="color:var(--gold-ink);">བསམ་འཆར།</span>
+                <a href="{{ $catRoute('opinion-news', 'Opinion') }}" style="font-size:0.74rem;font-weight:800;color:var(--maroon);" data-en="All Columns →" data-dz="ཆ་ཚང་། →">All Columns →</a>
             </div>
 
-            <div style="display:grid;gap:0.85rem;">
-                @foreach($opinionList->take(4) as $opItem)
+            <div style="display:grid;gap:0.75rem;">
+                @foreach($opinionList->take(6) as $opItem)
                     <a href="{{ $articleUrl($opItem) }}" class="druk-opinion-card">
-                        <div style="font-size:0.7rem;font-weight:800;color:var(--maroon);">✍ {{ $opItem->reporter_name ?: 'Editorial Desk' }} • {{ $opItem->location ?: 'Bhutan' }}</div>
-                        <h4 class="font-display" style="font-size:1.05rem;margin:0.25rem 0 0;line-height:1.25;" data-en="{{ $opItem->title }}" data-dz="{{ $opItem->dzongkha_title ?: $opItem->title }}">
+                        <div style="font-size:0.68rem;font-weight:800;color:var(--maroon);">✍ {{ $opItem->reporter_name ?: 'Editorial Desk' }} • {{ $opItem->location ?: 'Bhutan' }}</div>
+                        <h4 class="font-display" style="font-size:1rem;margin:0.2rem 0 0;line-height:1.25;" data-en="{{ $opItem->title }}" data-dz="{{ $opItem->dzongkha_title ?: $opItem->title }}">
                             {{ $lang === 'dz' && !empty($opItem->dzongkha_title) ? $opItem->dzongkha_title : $opItem->title }}
                         </h4>
-                        <p style="font-size:0.82rem;color:var(--muted);margin:0.35rem 0 0;" data-en="{{ \Illuminate\Support\Str::limit($opItem->summary, 100) }}" data-dz="{{ \Illuminate\Support\Str::limit($opItem->dzongkha_summary ?: $opItem->summary, 100) }}">
-                            {{ \Illuminate\Support\Str::limit($opItem->summary, 100) }}
+                        <p style="font-size:0.8rem;color:var(--muted);margin:0.25rem 0 0;" data-en="{{ \Illuminate\Support\Str::limit($opItem->summary, 95) }}" data-dz="{{ \Illuminate\Support\Str::limit($opItem->dzongkha_summary ?: $opItem->summary, 95) }}">
+                            {{ \Illuminate\Support\Str::limit($lang === 'dz' && !empty($opItem->dzongkha_summary) ? $opItem->dzongkha_summary : $opItem->summary, 95) }}
                         </p>
                     </a>
                 @endforeach
@@ -545,61 +600,24 @@
         </div>
     </section>
 
-    {{-- 7. SECTION: EDUCATION & YOUTH + HIMALAYAN WORLD DESK (4-COL BROADSHEET) --}}
-    <section style="padding-bottom:2.5rem;border-top:2px solid var(--line);padding-top:2rem;" aria-label="Education and World">
-        <div class="druk-section-head">
-            <div>
-                <div class="druk-kicker" data-en="EDUCATION & HIMALAYAN WORLD" data-dz="ཤེས་རིག་དང་འཛམ་གླིང་།">EDUCATION &amp; HIMALAYAN WORLD</div>
-                <h2 class="druk-sec-title" data-en="Classrooms, Science & Mountain World" data-dz="སློབ་གྲྭ་དང་གངས་ལྗོངས་འཛམ་གླིང་།">Classrooms, Science &amp; Mountain World</h2>
-                <div class="druk-sec-dz">ཤེས་རིག་དང་འཛམ་གླིང་གསར་འགྱུར།</div>
-            </div>
-        </div>
-
-        <div class="druk-grid-4">
-            @foreach($educationList->take(2)->concat($worldList->take(2)) as $ewItem)
-                <article class="druk-card">
-                    <div class="druk-card-media" style="height:9.5rem;">
-                        <a href="{{ $articleUrl($ewItem) }}">
-                            <img src="{{ asset(primaryArticleImage($ewItem->image, 'public/uploads/images/bhutan/hero-dzong.webp')) }}" alt="{{ $ewItem->title }}" loading="lazy">
-                        </a>
-                        <span class="druk-card-cat" data-en="{{ strtoupper($ewItem->news_category ?: 'DESK') }}" data-dz="{{ $ewItem->news_category_dz ?: strtoupper($ewItem->news_category ?: 'DESK') }}">{{ strtoupper($ewItem->news_category ?: 'DESK') }}</span>
-                    </div>
-                    <div class="druk-card-body" style="padding:0.9rem;">
-                        <div class="druk-card-meta">
-                            <span>📍 {{ $ewItem->location ?: 'Bhutan' }}</span>
-                            <span>• {{ $ewItem->date ? date('d M', strtotime($ewItem->date)) : '' }}</span>
-                        </div>
-                        <h3 class="druk-card-title" style="font-size:1rem;">
-                            <a href="{{ $articleUrl($ewItem) }}" data-en="{{ $ewItem->title }}" data-dz="{{ $ewItem->dzongkha_title ?: $ewItem->title }}">
-                                {{ $lang === 'dz' && !empty($ewItem->dzongkha_title) ? $ewItem->dzongkha_title : $ewItem->title }}
-                            </a>
-                        </h3>
-                        <a href="{{ $articleUrl($ewItem) }}" class="druk-card-link" style="margin-top:0.5rem;" data-en="READ →" data-dz="ཀློག་པ། →">READ →</a>
-                    </div>
-                </article>
-            @endforeach
-        </div>
-    </section>
-
-    {{-- 8. EDITORIAL LETTER + REPORTERS PANEL + EVENTS + POLL + VALLEY WEATHER --}}
-    <section class="druk-grid-2" style="padding-bottom:2.5rem;border-top:2px solid var(--line);padding-top:2rem;">
+    {{-- 8. EDITORIAL LETTER, REPORTERS, NEWS TIP INTAKE, EVENTS, POLL & WEATHER --}}
+    <section class="druk-grid-2 druk-deferred-band" style="padding-bottom:2.25rem;border-top:2px solid var(--line);padding-top:1.75rem;">
         <div style="display:flex;flex-direction:column;gap:1.5rem;">
-            {{-- Editor's Message --}}
             <div class="druk-panel-white">
                 <div class="druk-section-head" style="margin-bottom:1rem;">
                     <div>
                         <div class="druk-kicker" data-en="EDITOR’S MESSAGE" data-dz="རྩོམ་སྒྲིག་པའི་འཕྲིན།">EDITOR’S MESSAGE</div>
-                        <h2 class="druk-sec-title" style="font-size:clamp(1.4rem,2.4vw,1.9rem);" data-en="{{ newsroomSetting('editor_title', 'A paper that listens first') }}" data-dz="ཀློག་མཁན་ཚོའི་སྐད་ཆ་ཐོག་མར་ཉན་པའི་ཚགས་པར།">
+                        <h2 class="druk-sec-title" style="font-size:clamp(1.35rem,2.4vw,1.85rem);" data-en="{{ newsroomSetting('editor_title', 'A paper that listens first') }}" data-dz="ཀློག་མཁན་ཚོའི་སྐད་ཆ་ཐོག་མར་ཉན་པའི་ཚགས་པར།">
                             {{ newsroomSetting('editor_title', 'A paper that listens first') }}
                         </h2>
                         <div class="druk-sec-dz">རྩོམ་སྒྲིག་པའི་འཕྲིན།</div>
                     </div>
                 </div>
 
-                <div style="display:flex;gap:1rem;align-items:flex-start;">
+                <div style="display:flex;gap:1rem;align-items:flex-start;flex-wrap:wrap;">
                     <div class="druk-avatar-monogram" aria-hidden="true">{{ newsroomSetting('editor_initial', 'D') }}</div>
-                    <div style="min-width:0;">
-                        <p class="font-display" style="font-size:1.08rem;font-style:italic;line-height:1.5;margin:0;">
+                    <div style="flex:1 1 220px;min-width:0;">
+                        <p class="font-display" style="font-size:1.05rem;font-style:italic;line-height:1.5;margin:0;">
                             {{ newsroomSetting('editor_quote', '“Good journalism begins in the village, the classroom and the market — not only in the capital.”') }}
                         </p>
                         <p style="font-size:0.86rem;font-weight:800;margin:0.75rem 0 0;">
@@ -616,7 +634,6 @@
                 </div>
             </div>
 
-            {{-- Reporters Across Bhutan & Real News Tip Intake --}}
             <div class="druk-panel-maroon">
                 <div style="display:flex;align-items:center;gap:0.45rem;color:var(--gold-light);font-size:0.72rem;font-weight:900;letter-spacing:0.14em;">
                     <span>👥 <span data-en="REPORT PANEL" data-dz="གསར་འགོད་ཚོགས་པ།">REPORT PANEL</span> • གསར་འགོད་པ།</span>
@@ -672,24 +689,23 @@
         </div>
 
         <div style="display:flex;flex-direction:column;gap:1.5rem;">
-            {{-- Upcoming Events (up to 5 events) --}}
             <div class="druk-panel-white">
                 <div class="druk-section-head" style="margin-bottom:1rem;">
                     <div>
                         <div class="druk-kicker" data-en="UPCOMING EVENTS" data-dz="འབྱུང་འགྱུར་དུས་ཆེན།">UPCOMING EVENTS</div>
-                        <h2 class="druk-sec-title" style="font-size:clamp(1.4rem,2.4vw,1.9rem);" data-en="Mark the season" data-dz="དུས་ཆེན་ལོ་ཐོ།">Mark the season</h2>
+                        <h2 class="druk-sec-title" style="font-size:clamp(1.35rem,2.4vw,1.85rem);" data-en="Mark the season" data-dz="དུས་ཆེན་ལོ་ཐོ།">Mark the season</h2>
                         <div class="druk-sec-dz">འབྱུང་འགྱུར་གྱི་དུས་ཆེན།</div>
                     </div>
                 </div>
 
                 <div style="display:flex;flex-direction:column;gap:0.9rem;">
-                    @foreach($bhutanEventsList->take(5) as $ev)
+                    @foreach($bhutanEventsList->take(6) as $ev)
                         <div class="druk-event-row">
                             <div class="druk-cal-tile">
                                 <div class="druk-cal-month">{{ $ev->month_label }}</div>
                                 <div class="druk-cal-day">{{ $ev->day_label }}</div>
                             </div>
-                            <div>
+                            <div style="min-width:0;">
                                 <h3 class="font-display" style="font-size:1.05rem;margin:0;line-height:1.25;" data-en="{{ $ev->title }}" data-dz="{{ $ev->dzongkha_title ?: $ev->title }}">
                                     {{ $lang === 'dz' && !empty($ev->dzongkha_title) ? $ev->dzongkha_title : $ev->title }}
                                 </h3>
@@ -701,7 +717,6 @@
                 </div>
             </div>
 
-            {{-- Live Reader Poll --}}
             @if(newsroomFeature('enable_reader_polls', true) && $activePoll)
                 <div class="druk-poll-box">
                     <div style="font-size:0.72rem;font-weight:900;letter-spacing:0.14em;color:var(--maroon);">
@@ -713,20 +728,13 @@
 
                     <div>
                         @foreach($activePollOptions as $opt)
-                            @php
-                                $pct = round(($opt->votes_count / $totalPollVotes) * 100);
-                            @endphp
+                            @php $pct = round(($opt->votes_count / $totalPollVotes) * 100); @endphp
                             <div>
-                                <button type="button"
-                                        class="druk-poll-opt"
-                                        data-poll-id="{{ $activePoll->id }}"
-                                        data-poll-option="{{ $opt->id }}">
+                                <button type="button" class="druk-poll-opt" data-poll-id="{{ $activePoll->id }}" data-poll-option="{{ $opt->id }}">
                                     <span>{{ $opt->label }}</span>
                                     <span data-poll-pct style="font-size:0.76rem;font-weight:800;opacity:0.85;">{{ $pct }}% ({{ $opt->votes_count }})</span>
                                 </button>
-                                <div class="druk-poll-bar">
-                                    <div class="druk-poll-bar-fill" data-poll-bar="{{ $opt->id }}" style="width:{{ $pct }}%;"></div>
-                                </div>
+                                <div class="druk-poll-bar"><div class="druk-poll-bar-fill" data-poll-bar="{{ $opt->id }}" style="width:{{ $pct }}%;"></div></div>
                             </div>
                         @endforeach
                     </div>
@@ -737,7 +745,6 @@
                 </div>
             @endif
 
-            {{-- Valley Weather Today --}}
             <div class="druk-weather-card">
                 <div class="druk-weather-icon" aria-hidden="true">☀</div>
                 <div style="min-width:0;flex:1;">
@@ -756,30 +763,28 @@
         </div>
     </section>
 
-    {{-- 9. BLOG ESSAYS & LIVE READER COMMENT THREAD --}}
-    <section style="padding-bottom:2.5rem;border-top:2px solid var(--line);padding-top:2rem;">
+    {{-- 9. BLOG ESSAYS (8 ESSAYS GRID) & LIVE READER COMMENT THREAD --}}
+    <section class="druk-deferred-band" style="padding-bottom:2.25rem;border-top:2px solid var(--line);padding-top:1.75rem;">
         <div class="druk-section-head">
             <div>
-                <div class="druk-kicker" data-en="BLOG & READERS" data-dz="རྩོམ་སྒྲིག་དང་ཀློག་མཁན།">BLOG &amp; READERS</div>
+                <div class="druk-kicker" data-en="BLOGS, EXPLAINERS & READERS" data-dz="རྩོམ་སྒྲིག་དང་ཀློག་མཁན།">BLOGS, EXPLAINERS &amp; READERS</div>
                 <h2 class="druk-sec-title" data-en="Voices, essays & Q&A" data-dz="བསམ་འཆར་དང་རྩོམ་རིག།">Voices, essays &amp; Q&amp;A</h2>
                 <div class="druk-sec-dz">ཀློག་པ་པོའི་སྐད་ཆ།</div>
             </div>
         </div>
 
-        <div class="druk-grid-3" style="margin-bottom:1.5rem;">
-            @foreach($latestBlogs->take(6) as $blog)
-                @php
-                    $blogImg = asset(primaryArticleImage($blog->image, 'public/uploads/images/bhutan/mask-dance.webp'));
-                @endphp
+        <div class="druk-grid-cards" style="margin-bottom:1.5rem;">
+            @foreach($latestBlogs->take(8) as $blog)
+                @php $blogImg = asset(primaryArticleImage($blog->image, 'public/uploads/images/bhutan/mask-dance.webp')); @endphp
                 <article class="druk-card">
-                    <div class="druk-card-media" style="height:10.5rem;">
+                    <div class="druk-card-media" style="height:10rem;">
                         <a href="{{ route('blog.details', ['id' => $blog->id, 'slug' => \Illuminate\Support\Str::slug($blog->title)]) }}">
                             <img src="{{ $blogImg }}" alt="{{ $blog->title }}" loading="lazy" width="400" height="200">
                         </a>
                     </div>
                     <div class="druk-card-body">
                         <span style="font-size:0.65rem;font-weight:900;letter-spacing:0.12em;color:var(--maroon);" data-en="ESSAY • FEATURE" data-dz="རྩོམ་རིག">ESSAY • FEATURE</span>
-                        <h3 class="druk-card-title" style="font-size:1.1rem;">
+                        <h3 class="druk-card-title" style="font-size:1.06rem;">
                             <a href="{{ route('blog.details', ['id' => $blog->id, 'slug' => \Illuminate\Support\Str::slug($blog->title)]) }}">{{ $blog->title }}</a>
                         </h3>
                         <p style="font-size:0.78rem;color:var(--muted);margin:0.45rem 0 0;">
@@ -806,7 +811,7 @@
                             <span style="width:36px;height:36px;border-radius:9999px;background:var(--gold);color:#1A120E;display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;">
                                 {{ strtoupper(substr($cmt->name, 0, 1)) }}
                             </span>
-                            <div style="flex:1;">
+                            <div style="flex:1;min-width:0;">
                                 <strong style="font-size:0.88rem;">{{ $cmt->name }}</strong>
                                 <p style="font-size:0.86rem;color:#4A423D;margin:0.2rem 0 0;">{{ $cmt->comment }}</p>
                                 @if(!empty($cmt->editor_reply))
@@ -818,13 +823,6 @@
                             </div>
                         </div>
                     @endforeach
-
-                    @if($recentComments->take(3)->whereNotNull('editor_reply')->isEmpty())
-                        <div style="margin-left:2rem;border-left:4px solid var(--gold);background:var(--paper);padding:0.75rem 1rem;">
-                            <strong style="font-size:0.82rem;color:var(--maroon);">Editor’s reply</strong>
-                            <p style="font-size:0.84rem;margin:0.25rem 0 0;">Thank you to every reader writing in from across Bhutan’s valleys. Letters and reflections are reviewed daily for our print edition.</p>
-                        </div>
-                    @endif
                 </div>
 
                 @if($firstLeadId)
@@ -849,16 +847,16 @@
         @endif
     </section>
 
-    {{-- 10. DARK LIVE VIDEO / SOCIAL FEED / 8-PHOTO GALLERY --}}
+    {{-- 10. DARK LIVE VIDEO / SOCIAL FEED / 8 VIDEOS / 8-PHOTO GALLERY --}}
     @if(newsroomFeature('enable_live_video', true))
-    <section class="druk-cinema-section" aria-label="Live broadcast and photo gallery">
+    <section id="cinema-gallery" class="druk-cinema-section druk-deferred-band" aria-label="Live broadcast and photo gallery">
         <div class="druk-cinema-header">
             <div>
                 <div style="display:flex;align-items:center;gap:0.45rem;color:#F87171;font-weight:900;font-size:0.72rem;letter-spacing:0.14em;">
                     <span class="druk-dot-red live-dot" style="background:#EF4444;" aria-hidden="true"></span>
                     <span>LIVE • VIDEO</span>
                 </div>
-                <h2 class="font-display" style="font-size:clamp(1.6rem,3.4vw,2.45rem);margin:0.4rem 0 0;color:#FFFFFF;" data-en="Watch Bhutan, as the day unfolds" data-dz="འབྲུག་ཡུལ་ཐད་སྟོན་བརྙན་འཕྲིན་ལྟ་བ།">
+                <h2 class="font-display" style="font-size:clamp(1.5rem,3.4vw,2.4rem);margin:0.4rem 0 0;color:#FFFFFF;" data-en="Watch Bhutan, as the day unfolds" data-dz="འབྲུག་ཡུལ་ཐད་སྟོན་བརྙན་འཕྲིན་ལྟ་བ།">
                     Watch Bhutan, as the day unfolds
                 </h2>
                 <p style="font-size:0.86rem;color:rgba(255,255,255,0.72);margin:0.35rem 0 0;" data-en="Live moments, festival stories and photo essays from across the country." data-dz="རྒྱལ་ཁབ་མཐའ་དབུས་མེད་པའི་དུས་ཆེན་དང་པར་རིས་ལོ་རྒྱུས།">
@@ -911,8 +909,8 @@
             </div>
         </div>
 
-        <div class="druk-grid-3" style="padding:0 1.65rem 1.5rem;">
-            @foreach($latestVideoGalleries->take(6) as $vid)
+        <div class="druk-grid-4" style="padding:0 clamp(0.85rem,2.5vw,1.65rem) 1.5rem;">
+            @foreach($latestVideoGalleries->take(8) as $vid)
                 <button type="button"
                         data-open-dialog="druk-video-dialog"
                         data-video-title="{{ $vid->title }}"
@@ -924,13 +922,13 @@
                     <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(0,0,0,0.88), transparent);"></div>
                     <div style="position:absolute;bottom:0;left:0;right:0;padding:0.85rem;">
                         <span style="font-size:0.62rem;background:#DC2626;padding:0.15rem 0.45rem;font-weight:800;border-radius:0.15rem;">▶ VIDEO</span>
-                        <p style="font-size:0.86rem;font-weight:700;margin:0.35rem 0 0;color:#FFFFFF;">{{ $vid->title }}</p>
+                        <p style="font-size:0.84rem;font-weight:700;margin:0.35rem 0 0;color:#FFFFFF;">{{ $vid->title }}</p>
                     </div>
                 </button>
             @endforeach
         </div>
 
-        <div style="padding:0 1.65rem 1.65rem;">
+        <div style="padding:0 clamp(0.85rem,2.5vw,1.65rem) 1.65rem;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
                 <span style="font-size:0.74rem;letter-spacing:0.16em;color:var(--gold-light);font-weight:800;">
                     <span data-en="PHOTO GALLERY" data-dz="པར་རིས།">PHOTO GALLERY</span> • <span class="font-dz">པར་རིས།</span>
@@ -953,7 +951,7 @@
 
     {{-- 11. TODAY'S E-PAPER PDF PUBLICATIONS (4 REAL PDF EDITIONS) --}}
     @if(newsroomFeature('enable_epaper_section', true) && $bhutanEpapersList->isNotEmpty())
-    <section id="epaper" style="padding-bottom:2.5rem;">
+    <section id="epaper" class="druk-deferred-band" style="padding-bottom:2.25rem;">
         <div class="druk-section-head">
             <div>
                 <div class="druk-kicker" data-en="PDF PUBLICATIONS" data-dz="PDF པར་སྐྲུན།">PDF PUBLICATIONS</div>
@@ -1019,7 +1017,7 @@
     @endif
 
     {{-- 12. INTERACTIVE ARCHIVE SEARCH --}}
-    <section id="archive" class="druk-panel-white" style="margin-bottom:2.5rem;padding:1.65rem;">
+    <section id="archive" class="druk-panel-white druk-deferred-band" style="margin-bottom:2.25rem;padding:clamp(1rem,2.5vw,1.65rem);">
         <div class="druk-section-head">
             <div>
                 <div class="druk-kicker" data-en="ARCHIVE" data-dz="མཛོད་ཁང་།">ARCHIVE</div>
@@ -1084,7 +1082,7 @@
     </section>
 
     {{-- 13. DUAL BOTTOM SPONSOR CALLOUTS --}}
-    <section class="druk-grid-2" style="margin-bottom:2.5rem;" aria-label="Featured sponsors">
+    <section class="druk-grid-2 druk-deferred-band" style="margin-bottom:2.25rem;" aria-label="Featured sponsors">
         <div class="druk-sponsor-navy">
             <span style="font-size:0.64rem;letter-spacing:0.24em;opacity:0.75;">ADVERTISEMENT</span>
             <h3 class="font-display" style="font-size:1.55rem;margin:0.4rem 0 0;color:#FFFFFF;">

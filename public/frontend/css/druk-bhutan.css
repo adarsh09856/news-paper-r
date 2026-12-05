@@ -31,10 +31,20 @@
   box-sizing: border-box;
 }
 
+:root {
+  --target-size: 24px;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
+}
+
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: calc(3.75rem + env(safe-area-inset-top, 0px));
   -webkit-text-size-adjust: 100%;
-  overflow-x: clip;
 }
 
 body.druk-body {
@@ -43,13 +53,29 @@ body.druk-body {
   color: var(--ink);
   font-family: var(--font-sans);
   line-height: 1.55;
-  overflow-x: clip;
+  overflow-wrap: break-word;
   padding-top: env(safe-area-inset-top, 0px);
 }
 
-img {
-  max-width: 100%;
+:where(a, code) {
+  overflow-wrap: anywhere;
+}
+
+:where(button, select, textarea, input:not([type="checkbox"], [type="radio"]), [role="button"], .druk-pill, .druk-carousel-btn) {
+  min-block-size: var(--target-size);
+}
+
+img, video {
+  max-inline-size: 100%;
   display: block;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+p, li {
+  text-wrap: pretty;
 }
 
 a {
@@ -719,9 +745,13 @@ textarea:focus-visible {
 
 @media (min-width: 1024px) {
   .druk-hero-section {
-    grid-template-columns: 6fr 3fr 3fr;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) minmax(0, 3fr);
     align-items: stretch;
   }
+}
+
+.druk-hero-section > * {
+  min-inline-size: 0;
 }
 
 .druk-hero-lead {
@@ -1080,9 +1110,17 @@ textarea:focus-visible {
   gap: 1.5rem;
 }
 
+.druk-grid-3 > *,
+.druk-grid-4 > *,
+.druk-grid-2 > *,
+.druk-broadsheet-split > *,
+.druk-broadsheet-3 > * {
+  min-inline-size: 0;
+}
+
 @media (min-width: 1024px) {
   .druk-broadsheet-split {
-    grid-template-columns: 7fr 5fr;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     align-items: start;
   }
 }
@@ -1094,7 +1132,7 @@ textarea:focus-visible {
 
 @media (min-width: 1024px) {
   .druk-broadsheet-3 {
-    grid-template-columns: 4fr 4fr 4fr;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 4fr);
     align-items: start;
   }
 }
@@ -1480,7 +1518,7 @@ textarea:focus-visible {
 }
 
 .druk-cinema-header {
-  padding: 1.5rem 1.65rem;
+  padding: clamp(1rem, 2.5vw, 1.5rem) clamp(0.85rem, 2.5vw, 1.65rem);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -1491,11 +1529,15 @@ textarea:focus-visible {
 .druk-cinema-grid {
   display: grid;
   gap: 1rem;
-  padding: 0 1.65rem 1.5rem;
+  padding: 0 clamp(0.85rem, 2.5vw, 1.65rem) clamp(1rem, 2.5vw, 1.5rem);
+}
+
+.druk-cinema-grid > * {
+  min-inline-size: 0;
 }
 
 @media (min-width: 1024px) {
-  .druk-cinema-grid { grid-template-columns: 3fr 2fr; }
+  .druk-cinema-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
 }
 
 .druk-live-stage {
@@ -1703,7 +1745,7 @@ textarea:focus-visible {
 
 /* Native <dialog> Modals */
 dialog.druk-dialog {
-  max-width: min(680px, calc(100vw - 2rem));
+  max-width: min(680px, calc(100dvw - 2rem));
   width: 100%;
   border: 1px solid var(--gold);
   border-radius: 0.75rem;
@@ -1800,4 +1842,404 @@ dialog.druk-dialog::backdrop {
   border-radius: 0.4rem;
   margin-bottom: 1rem;
   font-size: 0.86rem;
+}
+
+/* 14. India-Today-Style All-Device Portal Sections, Container Queries & Carousel */
+.druk-jump-rail {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  padding-block: 0.65rem 0.25rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 0.25rem;
+  touch-action: manipulation;
+}
+
+.druk-jump-rail::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 1120px) {
+  .druk-jump-rail {
+    flex-wrap: wrap;
+    flex-wrap: balance;
+  }
+}
+
+.druk-jump-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  scroll-snap-align: start;
+  padding: 0.36rem 0.78rem;
+  border-radius: 9999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--maroon);
+  transition: background-color 0.16s, color 0.16s, border-color 0.16s;
+}
+
+.druk-jump-pill:hover {
+  background: var(--maroon);
+  color: #FFFFFF;
+  border-color: var(--maroon);
+}
+
+/* Top 3-Column India-Today Command Layout */
+.druk-command-grid {
+  display: grid;
+  gap: 1.25rem;
+  padding-block: 1rem 1.75rem;
+}
+
+.druk-command-grid > * {
+  min-inline-size: 0;
+}
+
+@media (min-width: 640px) {
+  .druk-command-grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .druk-command-sidebar {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .druk-command-grid {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.05fr) minmax(0, 0.9fr);
+    align-items: stretch;
+  }
+  .druk-command-sidebar {
+    grid-column: auto;
+  }
+}
+
+.druk-lead-subgrid {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  margin-top: 0.9rem;
+}
+
+.druk-lead-subgrid > * {
+  min-inline-size: 0;
+}
+
+.druk-subtile {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 0.65rem;
+  align-items: start;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  padding: 0.55rem;
+  transition: border-color 0.16s, transform 0.16s;
+}
+
+.druk-subtile:hover {
+  border-color: var(--gold);
+  transform: translateY(-1px);
+}
+
+.druk-subtile-img {
+  width: 84px;
+  aspect-ratio: 4 / 3;
+  border-radius: 0.3rem;
+  overflow: hidden;
+  background: #F3E3C2;
+}
+
+.druk-subtile-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Middle Wire Stream ("The Latest") */
+.druk-wire-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-card);
+}
+
+.druk-wire-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 2px solid var(--maroon);
+  background: linear-gradient(90deg, #FFF7D6, #FFFDF6);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+.druk-wire-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.druk-wire-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.65rem;
+  align-items: start;
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid var(--line);
+  transition: background-color 0.14s;
+}
+
+.druk-wire-item:last-child {
+  border-bottom: 0;
+}
+
+.druk-wire-item:hover {
+  background: var(--paper);
+}
+
+.druk-wire-tag {
+  font-size: 0.64rem;
+  font-weight: 900;
+  color: var(--maroon);
+  background: #FCE7DF;
+  border-radius: 0.2rem;
+  padding: 0.18rem 0.42rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+  margin-top: 2px;
+}
+
+/* Accessible Visual Stories Carousel */
+.druk-carousel-section {
+  padding-block: 1.5rem 2rem;
+  border-top: 2px solid var(--line);
+}
+
+.druk-carousel-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.druk-carousel-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.druk-carousel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--maroon);
+  font-weight: 900;
+  font-size: 1rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.16s, color 0.16s, border-color 0.16s;
+}
+
+.druk-carousel-btn:hover {
+  background: var(--maroon);
+  color: #FFFFFF;
+  border-color: var(--maroon);
+}
+
+.druk-carousel-track {
+  display: flex;
+  gap: 0.85rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding-bottom: 0.35rem;
+  touch-action: manipulation;
+}
+
+.druk-carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .druk-carousel-track {
+    scroll-behavior: smooth;
+  }
+}
+
+.druk-short-slide {
+  position: relative;
+  flex: 0 0 clamp(170px, 44%, 218px);
+  scroll-snap-align: start;
+  aspect-ratio: 9 / 13;
+  border-radius: 0.6rem;
+  overflow: hidden;
+  background: #1B1210;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  align-items: flex-end;
+}
+
+@media (min-width: 768px) {
+  .druk-short-slide {
+    flex-basis: clamp(185px, 24%, 220px);
+  }
+}
+
+.druk-short-slide img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s ease;
+}
+
+.druk-short-slide:hover img {
+  transform: scale(1.05);
+}
+
+.druk-short-body {
+  position: relative;
+  padding: 0.85rem;
+  color: #FFFFFF;
+  width: 100%;
+}
+
+/* Adaptive Card Grids + Container Query Desk Panels */
+.druk-grid-cards {
+  display: grid;
+  gap: 1.15rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+
+.druk-grid-cards > * {
+  min-inline-size: 0;
+}
+
+.druk-desk-container {
+  container: desk-panel / inline-size;
+  background: #FFFFFF;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  padding: 1.15rem;
+  box-shadow: var(--shadow-card);
+  min-inline-size: 0;
+}
+
+.druk-desk-lead {
+  display: grid;
+  gap: 0.85rem;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.druk-desk-lead-img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 0.45rem;
+  overflow: hidden;
+  background: #F3E3C2;
+}
+
+.druk-desk-lead-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.druk-bullet-list {
+  display: grid;
+  gap: 0.65rem;
+}
+
+@container desk-panel (inline-size > 34rem) {
+  .druk-desk-lead {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: center;
+  }
+  .druk-bullet-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+  }
+}
+
+.druk-bullet-item {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 0.65rem;
+  align-items: start;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px dashed var(--line);
+}
+
+.druk-bullet-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.druk-bullet-thumb {
+  width: 76px;
+  aspect-ratio: 4 / 3;
+  border-radius: 0.3rem;
+  overflow: hidden;
+  background: #F3E3C2;
+}
+
+.druk-bullet-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Bhutan At A Glance 4-Metric Strip */
+.druk-glance-strip {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  margin-bottom: 1.5rem;
+}
+
+.druk-glance-card {
+  background: linear-gradient(135deg, #FFFDF6, #FBF2DA);
+  border: 1px solid var(--gold);
+  border-radius: 0.5rem;
+  padding: 0.9rem 1rem;
+  min-inline-size: 0;
+}
+
+.druk-glance-val {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--maroon);
+  line-height: 1.1;
+  margin-top: 0.25rem;
+}
+
+/* Below-the-fold Performance Deferral */
+.druk-deferred-band {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 520px;
 }

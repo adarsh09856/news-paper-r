@@ -515,4 +515,76 @@
       if (liveSub) liveSub.textContent = next ? 'Connected to Druk Gi Khabar live studio channel.' : 'Tap play to preview the live newsroom feed.';
     });
   }
+
+  /* 13. Accessible Scroll-Snap Horizontal Carousels & News Desk Utilities */
+  document.querySelectorAll('[data-carousel]').forEach(function (carousel) {
+    var track = carousel.querySelector('[data-carousel-track]');
+    var prev = carousel.querySelector('[data-carousel-dir="prev"]');
+    var next = carousel.querySelector('[data-carousel-dir="next"]');
+    var status = carousel.querySelector('[data-carousel-status]');
+    if (!track) return;
+
+    var slides = Array.prototype.slice.call(track.children);
+    var lastSettledIdx = -1;
+    var scrollTimer = null;
+
+    function stepDistance() {
+      var firstSlide = slides[0];
+      return firstSlide ? firstSlide.getBoundingClientRect().width + 14 : track.clientWidth * 0.8;
+    }
+
+    function nearestSlideIndex() {
+      var trackLeft = track.scrollLeft;
+      var bestIdx = 0;
+      var bestDist = Infinity;
+      slides.forEach(function (slide, idx) {
+        var dist = Math.abs(slide.offsetLeft - track.offsetLeft - trackLeft);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = idx;
+        }
+      });
+      return bestIdx;
+    }
+
+    function onScrollSettled(announce) {
+      if (!slides.length) return;
+      var idx = nearestSlideIndex();
+      if (announce && status && idx !== lastSettledIdx) {
+        status.textContent = 'Visual story ' + (idx + 1) + ' of ' + slides.length;
+      }
+      lastSettledIdx = idx;
+    }
+
+    if (prev) {
+      prev.addEventListener('click', function () {
+        if (track.scrollLeft <= 8 && slides.length > 2) {
+          track.scrollTo({ left: track.scrollWidth });
+        } else {
+          track.scrollBy({ left: -stepDistance() });
+        }
+      });
+    }
+
+    if (next) {
+      next.addEventListener('click', function () {
+        if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 8 && slides.length > 2) {
+          track.scrollTo({ left: 0 });
+        } else {
+          track.scrollBy({ left: stepDistance() });
+        }
+      });
+    }
+
+    if ('onscrollend' in window) {
+      track.addEventListener('scrollend', function () { onScrollSettled(true); });
+    } else {
+      track.addEventListener('scroll', function () {
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(function () { onScrollSettled(true); }, 140);
+      }, { passive: true });
+    }
+
+    onScrollSettled(false);
+  });
 })();
