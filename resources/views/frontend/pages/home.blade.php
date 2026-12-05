@@ -522,7 +522,7 @@
                 </div>
                 @foreach($popularsnews->take(6) as $rIdx => $rankItem)
                     <a href="{{ $articleUrl($rankItem) }}" class="druk-mini-story" style="align-items:center;">
-                        <span style="font-family:var(--font-display);font-size:1.4rem;font-weight:900;color:var(--gold-ink);width:1.85rem;flex-shrink:0;">
+                        <span style="font-family:var(--font-display);font-size:1.35rem;font-weight:900;color:var(--gold-ink);min-width:2.35rem;white-space:nowrap;flex-shrink:0;">
                             0{{ $rIdx + 1 }}
                         </span>
                         <div style="min-width:0;">

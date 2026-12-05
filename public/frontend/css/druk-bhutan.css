@@ -1050,9 +1050,17 @@ textarea:focus-visible {
   display: flex;
   gap: 0.5rem;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
   padding-bottom: 0.25rem;
   margin-bottom: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .druk-pills-row {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
 }
 
 .druk-pills-row::-webkit-scrollbar {
