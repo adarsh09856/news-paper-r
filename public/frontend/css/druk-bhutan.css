@@ -312,28 +312,34 @@ textarea:focus-visible {
   padding-block: 1.5rem 1.25rem;
 }
 
+.druk-masthead-center {
+  min-width: 0;
+  text-align: center;
+}
+
 .druk-masthead-side-left,
 .druk-masthead-side-right {
   display: none;
+  flex-direction: column;
+  font-size: 0.75rem;
+  color: var(--muted);
+  line-height: 1.5;
+  min-width: 0;
 }
 
-@media (min-width: 768px) {
-  .druk-masthead-side-left,
-  .druk-masthead-side-right {
-    position: absolute;
-    top: 1.5rem;
-    display: flex;
-    flex-direction: column;
-    font-size: 0.75rem;
-    color: var(--muted);
-    line-height: 1.5;
+@media (min-width: 1024px) {
+  .druk-masthead-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: start;
+    gap: 1.25rem;
   }
   .druk-masthead-side-left {
-    left: 1rem;
+    display: flex;
     text-align: left;
   }
   .druk-masthead-side-right {
-    right: 1rem;
+    display: flex;
     align-items: flex-end;
     text-align: right;
   }
@@ -360,7 +366,7 @@ textarea:focus-visible {
 
 .druk-masthead-dz {
   font-family: var(--font-dz);
-  font-size: clamp(2.1rem, 5.2vw + 0.4rem, 4.3rem);
+  font-size: clamp(2rem, 3.8vw + 0.35rem, 4.1rem);
   line-height: 1.38;
   font-weight: 700;
   color: var(--maroon);

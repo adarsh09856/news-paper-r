@@ -18,28 +18,30 @@
             <span>{{ $editionVolume }}</span>
         </div>
 
+        <div class="druk-masthead-center">
+            <div class="druk-masthead-est">
+                <span class="rule" aria-hidden="true"></span>
+                <span>EST. • {{ $mastheadLocation }}</span>
+                <span class="rule" aria-hidden="true"></span>
+            </div>
+
+            <a href="{{ route('home') }}" style="display:inline-block;">
+                <p class="druk-masthead-dz">{{ $mastheadDz }}</p>
+                <h1 class="druk-masthead-en">{{ $mastheadEn }}</h1>
+            </a>
+
+            <p class="druk-masthead-tagline">
+                {{ $taglineEn }}
+                <span style="color:var(--gold);margin-inline:0.3rem;">•</span>
+                <span class="font-dz">{{ $taglineDz }}</span>
+            </p>
+        </div>
+
         <div class="druk-masthead-side-right">
             <span style="font-weight:800;color:var(--maroon);">☀ {{ $weatherThimphu }} • {{ $weatherCondition }}</span>
             <span>{{ $sunriseTime }}</span>
             <span>Dzongkha &amp; English</span>
         </div>
-
-        <div class="druk-masthead-est">
-            <span class="rule" aria-hidden="true"></span>
-            <span>EST. • {{ $mastheadLocation }}</span>
-            <span class="rule" aria-hidden="true"></span>
-        </div>
-
-        <a href="{{ route('home') }}" style="display:inline-block;">
-            <p class="druk-masthead-dz">{{ $mastheadDz }}</p>
-            <h1 class="druk-masthead-en">{{ $mastheadEn }}</h1>
-        </a>
-
-        <p class="druk-masthead-tagline">
-            {{ $taglineEn }}
-            <span style="color:var(--gold);margin-inline:0.3rem;">•</span>
-            <span class="font-dz">{{ $taglineDz }}</span>
-        </p>
     </div>
     <div class="pattern-thin" aria-hidden="true"></div>
 </header>
