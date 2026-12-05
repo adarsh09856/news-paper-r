@@ -406,14 +406,15 @@ class BhutanNewsroomSeeder extends Seeder
         }
 
         $videoData = [
-            ['Thimphu at dusk: a city in transition', 'public/uploads/images/bhutan/thimphu-dusk.webp'],
-            ['A week with the harvest in Punakha', 'public/uploads/images/bhutan/rice-terraces.webp'],
-            ['Dawn over Tashichho Dzong & Sacred Cham', 'public/uploads/images/bhutan/hero-dzong.webp'],
+            ['Thimphu at dusk: a city in transition', 'Evening walk across Norzin Lam and Centenary Farmers Market in Thimphu.', 'public/uploads/images/bhutan/thimphu-dusk.webp'],
+            ['A week with the harvest in Punakha', 'Golden terraced slopes overlooking Pho Chhu and Mo Chhu valleys.', 'public/uploads/images/bhutan/rice-terraces.webp'],
+            ['Dawn over Tashichho Dzong & Sacred Cham', 'Morning drums and sacred festival dances in Bhutan.', 'public/uploads/images/bhutan/hero-dzong.webp'],
         ];
-        foreach ($videoData as [$vTitle, $vImg]) {
+        foreach ($videoData as [$vTitle, $vDesc, $vImg]) {
             if (! Videogallery::where('title', $vTitle)->exists()) {
                 Videogallery::create([
                     'title' => $vTitle,
+                    'description' => $vDesc,
                     'video_source' => 'Druk Live',
                     'video' => 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
                     'image' => $vImg,
