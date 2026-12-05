@@ -2,6 +2,7 @@
     $navCategories = newscategories();
     $latestEpaper = bhutanEpapers()->first();
     $isHome = request()->routeIs('home') || request()->routeIs('home-one') || request()->routeIs('home-two');
+    $lang = session('druk_locale', 'en');
 @endphp
 <nav class="druk-nav" aria-label="Main navigation">
     <div class="druk-container druk-nav-inner">
@@ -21,8 +22,10 @@
         <div class="druk-nav-links">
             <a href="{{ route('home') }}"
                class="druk-nav-link {{ $isHome ? 'is-active' : '' }}"
-               @if($isHome) aria-current="page" @endif>
-                Home
+               @if($isHome) aria-current="page" @endif
+               data-en="Home"
+               data-dz="མདུན་ཤོག">
+                {{ $lang === 'dz' ? 'མདུན་ཤོག' : 'Home' }}
             </a>
 
             @foreach($navCategories->take(8) as $navCat)
@@ -36,28 +39,34 @@
                        @if($isCurrent) aria-current="page" @endif
                        data-en="{{ $navCat->name }}"
                        data-dz="{{ $navCat->dzongkha_name ?: $navCat->name }}">
-                        {{ session('druk_locale') === 'dz' && $navCat->dzongkha_name ? $navCat->dzongkha_name : $navCat->name }}
+                        {{ $lang === 'dz' && $navCat->dzongkha_name ? $navCat->dzongkha_name : $navCat->name }}
                     </a>
                 @endif
             @endforeach
 
             <a href="{{ route('photogallery') }}"
                class="druk-nav-link {{ request()->routeIs('photogallery*') ? 'is-active' : '' }}"
-               @if(request()->routeIs('photogallery*')) aria-current="page" @endif>
-                Gallery
+               @if(request()->routeIs('photogallery*')) aria-current="page" @endif
+               data-en="Gallery"
+               data-dz="པར་རིས།">
+                {{ $lang === 'dz' ? 'པར་རིས།' : 'Gallery' }}
             </a>
-            <a href="{{ route('home') }}#archive" class="druk-nav-link">Archive</a>
+            <a href="{{ route('home') }}#archive" class="druk-nav-link" data-en="Archive" data-dz="མཛོད་ཁང་།">
+                {{ $lang === 'dz' ? 'མཛོད་ཁང་།' : 'Archive' }}
+            </a>
             <a href="{{ route('contactus') }}"
                class="druk-nav-link {{ request()->routeIs('contactus') ? 'is-active' : '' }}"
-               @if(request()->routeIs('contactus')) aria-current="page" @endif>
-                Contact
+               @if(request()->routeIs('contactus')) aria-current="page" @endif
+               data-en="Contact"
+               data-dz="འབྲེལ་བ།">
+                {{ $lang === 'dz' ? 'འབྲེལ་བ།' : 'Contact' }}
             </a>
         </div>
 
         <div class="druk-nav-right">
             <span class="druk-live-pill">
                 <span class="druk-dot-red live-dot" aria-hidden="true"></span>
-                <span>LIVE</span>
+                <span data-en="LIVE" data-dz="ཐད་སྟོན།">{{ $lang === 'dz' ? 'ཐད་སྟོན།' : 'LIVE' }}</span>
             </span>
 
             @if($latestEpaper)
@@ -68,11 +77,13 @@
                         data-epaper-dz="{{ $latestEpaper->dzongkha_title ?: 'འབྲུག་གི་གནས་ཚུལ།' }}"
                         data-epaper-meta="{{ optional($latestEpaper->edition_date)->format('d F Y') }} • {{ $latestEpaper->pages_count }} pages • {{ $latestEpaper->language_label }}"
                         data-epaper-summary="{{ $latestEpaper->summary }}"
-                        data-epaper-url="{{ route('epaper.download', $latestEpaper->id) }}">
-                    Today’s e-Paper
+                        data-epaper-url="{{ route('epaper.download', $latestEpaper->id) }}"
+                        data-en="Today’s e-Paper"
+                        data-dz="དེ་རིང་གི་ཚགས་པར།">
+                    {{ $lang === 'dz' ? 'དེ་རིང་གི་ཚགས་པར།' : 'Today’s e-Paper' }}
                 </button>
             @else
-                <a href="{{ route('home') }}#epaper" class="druk-btn-white">Today’s e-Paper</a>
+                <a href="{{ route('home') }}#epaper" class="druk-btn-white" data-en="Today’s e-Paper" data-dz="དེ་རིང་གི་ཚགས་པར།">Today’s e-Paper</a>
             @endif
         </div>
     </div>
@@ -80,25 +91,26 @@
     <div id="druk-mobile-drawer" popover="auto" aria-label="Mobile navigation drawer">
         <div class="druk-mobile-grid">
             <a href="{{ route('home') }}" class="druk-mobile-link" @if($isHome) aria-current="page" @endif>
-                <span>Home</span><span class="font-dz" style="font-size:0.78rem;opacity:0.8;">མདུན་ཤོག</span>
+                <span data-en="Home" data-dz="མདུན་ཤོག">Home</span><span class="font-dz" style="font-size:0.78rem;opacity:0.8;">མདུན་ཤོག</span>
             </a>
-            @foreach($navCategories->take(8) as $navCat)
+            @foreach($navCategories->take(10) as $navCat)
                 @php $catSlug = strtolower($navCat->slug); @endphp
                 @if(Route::has($catSlug))
                     <a href="{{ route($catSlug, [$navCat->name]) }}"
                        class="druk-mobile-link"
                        @if(request()->segment(1) === $catSlug) aria-current="page" @endif>
-                        <span>{{ $navCat->name }}</span>
+                        <span data-en="{{ $navCat->name }}" data-dz="{{ $navCat->dzongkha_name ?: $navCat->name }}">{{ $navCat->name }}</span>
                         @if($navCat->dzongkha_name)
                             <span class="font-dz" style="font-size:0.75rem;opacity:0.8;">{{ $navCat->dzongkha_name }}</span>
                         @endif
                     </a>
                 @endif
             @endforeach
-            <a href="{{ route('photogallery') }}" class="druk-mobile-link">Photo Gallery</a>
-            <a href="{{ route('home') }}#archive" class="druk-mobile-link">Archive</a>
-            <a href="{{ route('contactus') }}" class="druk-mobile-link">Contact Desk</a>
-            <a href="{{ route('signin') }}" class="druk-mobile-link">Reader Portal</a>
+            <a href="{{ route('photogallery') }}" class="druk-mobile-link" data-en="Photo Gallery" data-dz="པར་རིས།">Photo Gallery</a>
+            <a href="{{ route('home') }}#archive" class="druk-mobile-link" data-en="Archive" data-dz="མཛོད་ཁང་།">Archive</a>
+            <a href="{{ route('contactus') }}" class="druk-mobile-link" data-en="Contact Desk" data-dz="འབྲེལ་བ།">Contact Desk</a>
+            <a href="{{ route('signin') }}" class="druk-mobile-link" data-en="Reader Portal" data-dz="ཀློག་མཁན་ཁང་།">Reader Portal</a>
+            <a href="{{ route('login') }}" class="druk-mobile-link" data-en="Staff Console" data-dz="ལས་བྱེད།">Staff Console</a>
         </div>
     </div>
 </nav>

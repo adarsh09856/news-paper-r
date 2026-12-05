@@ -73,6 +73,7 @@ class NewsController extends Controller
 
         $data['title']            = $request->title;
         $data['dzongkha_title']   = $request->input('dzongkha_title');
+        $data['dzongkha_summary'] = $request->input('dzongkha_summary');
         $data['location']         = $request->input('location') ?: 'Thimphu';
         $data['summary']          = trim($request->summary);
         $data['description']      = trim($request->description);
@@ -168,6 +169,7 @@ class NewsController extends Controller
      }
         $data['title']              = $request->title;
         $data['dzongkha_title']     = $request->input('dzongkha_title', $news->dzongkha_title);
+        $data['dzongkha_summary']   = $request->input('dzongkha_summary', $news->dzongkha_summary);
         $data['location']           = $request->input('location', $news->location ?? 'Thimphu');
         $data['summary']            = trim($request->summary);
         $data['description']        = trim($request->description);

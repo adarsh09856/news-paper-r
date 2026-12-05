@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Druk Gi Khabar — Interactive Newsroom Controller (Zero-Dependency Vanilla ES)
+   Druk Gi Khabar — Bilingual Newsroom & Interactive Controller (Vanilla ES)
    ========================================================================== */
 (function () {
   'use strict';
@@ -10,18 +10,43 @@
     return meta ? meta.getAttribute('content') : '';
   };
 
-  /* 1. Language Switcher (Dzongkha / English) */
+  /* 1. Complete Full-Page Language Switcher (Dzongkha <-> English) */
   function applyLang(lang) {
-    document.documentElement.setAttribute('data-druk-lang', lang);
+    var safeLang = lang === 'dz' ? 'dz' : 'en';
+    document.documentElement.setAttribute('data-druk-lang', safeLang);
+    document.documentElement.setAttribute('lang', safeLang === 'dz' ? 'dz' : 'en');
+
     document.querySelectorAll('[data-lang-btn]').forEach(function (btn) {
-      var active = btn.getAttribute('data-lang-btn') === lang;
+      var active = btn.getAttribute('data-lang-btn') === safeLang;
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       btn.classList.toggle('is-active', active);
     });
+
     document.querySelectorAll('[data-en][data-dz]').forEach(function (el) {
-      el.textContent = lang === 'dz' ? el.getAttribute('data-dz') : el.getAttribute('data-en');
+      var target = safeLang === 'dz' ? el.getAttribute('data-dz') : el.getAttribute('data-en');
+      if (target && target.trim() !== '') {
+        el.textContent = target;
+      }
+      el.classList.toggle('font-dz', safeLang === 'dz');
+    });
+
+    document.querySelectorAll('[data-en-placeholder][data-dz-placeholder]').forEach(function (el) {
+      el.setAttribute(
+        'placeholder',
+        safeLang === 'dz' ? el.getAttribute('data-dz-placeholder') : el.getAttribute('data-en-placeholder')
+      );
     });
   }
+
+  // Hydrate active locale cleanly on load
+  var initialLang = document.documentElement.getAttribute('data-druk-lang') || 'en';
+  try {
+    var stored = localStorage.getItem('druk_lang');
+    if (stored === 'dz' || stored === 'en') {
+      initialLang = stored;
+    }
+  } catch (_) {}
+  applyLang(initialLang);
 
   document.addEventListener('click', function (e) {
     var langBtn = e.target.closest('[data-lang-btn]');
@@ -63,8 +88,7 @@
 
   if (searchToggle) {
     searchToggle.addEventListener('click', function () {
-      var isHidden = searchDrawer && searchDrawer.hasAttribute('hidden');
-      toggleSearch(isHidden);
+      toggleSearch(searchDrawer && searchDrawer.hasAttribute('hidden'));
     });
   }
   if (searchClose) {
@@ -77,19 +101,22 @@
         searchLive.textContent = '';
         return;
       }
-      var cards = Array.prototype.slice.call(document.querySelectorAll('[data-story-card]'));
-      var matches = cards.filter(function (card) {
-        return (card.getAttribute('data-search-text') || '').toLowerCase().indexOf(q) !== -1;
-      }).map(function (card) {
-        return card.getAttribute('data-story-title');
+      var seen = {};
+      var matches = [];
+      document.querySelectorAll('[data-story-card]').forEach(function (card) {
+        var title = card.getAttribute('data-story-title') || '';
+        if (!seen[title] && (card.getAttribute('data-search-text') || '').toLowerCase().indexOf(q) !== -1) {
+          seen[title] = true;
+          matches.push(title);
+        }
       });
       searchLive.textContent = matches.length
-        ? matches.length + ' local match' + (matches.length > 1 ? 'es' : '') + ': ' + matches.slice(0, 3).join(' • ') + ' (Press Enter to search full archive)'
+        ? matches.length + ' match' + (matches.length > 1 ? 'es' : '') + ': ' + matches.slice(0, 3).join(' • ') + ' (Press Enter to search full archive)'
         : 'Press Enter to search the complete Druk Gi Khabar archive.';
     });
   }
 
-  /* 3. Mobile Popover Fallback for legacy engines */
+  /* 3. Mobile Popover Fallback */
   var navBtn = document.getElementById('druk-nav-toggle');
   var drawer = document.getElementById('druk-mobile-drawer');
   if (navBtn && drawer && typeof HTMLElement.prototype.showPopover !== 'function') {
@@ -125,7 +152,7 @@
     }, 7000);
   }
 
-  /* 5. Sidebar Tabs (Latest / Most Read / Comments) */
+  /* 5. Tabs (Sidebar Updates & Broadsheet Sections) */
   document.addEventListener('click', function (e) {
     var tabBtn = e.target.closest('[data-tab-target]');
     if (!tabBtn) return;
@@ -141,22 +168,47 @@
     });
   });
 
-  /* 6. Today's News Category Filter Pills & Bookmarks */
-  function getSavedIds() {
-    try { return JSON.parse(localStorage.getItem('druk_saved_stories') || '[]'); } catch (_) { return []; }
+  /* 6. Category Pills, Dzongkhag Filter Pills & Saved Reading List */
+  function getSavedMap() {
+    try { return JSON.parse(localStorage.getItem('druk_saved_map') || '{}'); } catch (_) { return {}; }
   }
-  function saveIds(ids) {
-    try { localStorage.setItem('druk_saved_stories', JSON.stringify(ids)); } catch (_) {}
+  function saveMap(map) {
+    try { localStorage.setItem('druk_saved_map', JSON.stringify(map)); } catch (_) {}
   }
   function syncBookmarkUI() {
-    var ids = getSavedIds();
+    var map = getSavedMap();
+    var count = Object.keys(map).length;
+    var countBadge = document.getElementById('druk-saved-count');
+    if (countBadge) countBadge.textContent = String(count);
+
     document.querySelectorAll('[data-bookmark-id]').forEach(function (btn) {
-      var on = ids.indexOf(btn.getAttribute('data-bookmark-id')) !== -1;
+      var on = Boolean(map[btn.getAttribute('data-bookmark-id')]);
       btn.classList.toggle('is-saved', on);
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
   }
   syncBookmarkUI();
+
+  function renderSavedModal() {
+    var list = document.getElementById('druk-saved-list');
+    if (!list) return;
+    var map = getSavedMap();
+    var keys = Object.keys(map);
+    if (!keys.length) {
+      list.innerHTML = '<p style="color:var(--muted);margin:0;">No stories saved yet. Tap the bookmark icon on any story card to save it here.</p>';
+      return;
+    }
+    var html = '<div style="display:grid;gap:0.65rem;">';
+    keys.forEach(function (id) {
+      var item = map[id];
+      html += '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;border:1px solid var(--line);border-radius:0.4rem;padding:0.7rem 0.9rem;background:var(--paper);">' +
+        '<a href="' + item.url + '" style="font-weight:700;color:var(--maroon);font-size:0.9rem;">' + item.title + '</a>' +
+        '<button type="button" data-remove-saved="' + id + '" class="druk-pill" style="padding:0.25rem 0.65rem;font-size:0.74rem;">Remove</button>' +
+        '</div>';
+    });
+    html += '</div>';
+    list.innerHTML = html;
+  }
 
   document.addEventListener('click', function (e) {
     var pill = e.target.closest('[data-filter-cat]');
@@ -177,14 +229,43 @@
       if (emptyMsg) emptyMsg.hidden = shown > 0;
     }
 
+    var dzPill = e.target.closest('[data-filter-dzongkhag]');
+    if (dzPill) {
+      var dz = dzPill.getAttribute('data-filter-dzongkhag');
+      document.querySelectorAll('[data-filter-dzongkhag]').forEach(function (p) {
+        var on = p === dzPill;
+        p.classList.toggle('is-active', on);
+        p.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      document.querySelectorAll('[data-dzongkhag-row]').forEach(function (row) {
+        var loc = (row.getAttribute('data-dzongkhag-row') || '').toLowerCase();
+        row.style.display = (dz === 'All' || loc.indexOf(dz.toLowerCase()) !== -1) ? '' : 'none';
+      });
+    }
+
     var bmBtn = e.target.closest('[data-bookmark-id]');
     if (bmBtn) {
       var id = bmBtn.getAttribute('data-bookmark-id');
-      var ids = getSavedIds();
-      var idx = ids.indexOf(id);
-      if (idx === -1) ids.push(id); else ids.splice(idx, 1);
-      saveIds(ids);
+      var map = getSavedMap();
+      if (map[id]) {
+        delete map[id];
+      } else {
+        map[id] = {
+          title: bmBtn.getAttribute('data-bookmark-title') || 'Saved Story',
+          url: bmBtn.getAttribute('data-bookmark-url') || '#'
+        };
+      }
+      saveMap(map);
       syncBookmarkUI();
+    }
+
+    var rmBtn = e.target.closest('[data-remove-saved]');
+    if (rmBtn) {
+      var rMap = getSavedMap();
+      delete rMap[rmBtn.getAttribute('data-remove-saved')];
+      saveMap(rMap);
+      syncBookmarkUI();
+      renderSavedModal();
     }
   });
 
@@ -248,8 +329,7 @@
         res.d.options.forEach(function (opt) {
           var row = document.querySelector('[data-poll-option="' + opt.id + '"]');
           if (!row) return;
-          var selected = Number(opt.id) === Number(res.d.selected_option_id);
-          row.classList.toggle('is-selected', selected);
+          row.classList.toggle('is-selected', Number(opt.id) === Number(res.d.selected_option_id));
           var countEl = row.querySelector('[data-poll-pct]');
           if (countEl) countEl.textContent = opt.percentage + '% (' + opt.votes_count + ')';
           var barEl = document.querySelector('[data-poll-bar="' + opt.id + '"]');
@@ -345,12 +425,16 @@
     });
   }
 
-  /* 11. Native <dialog> Modals (Editor Full Message, e-Paper Reader, Live Cinema) */
+  /* 11. Native <dialog> Modals (Editor, e-Paper, Video, Saved List) */
   document.addEventListener('click', function (e) {
     var openBtn = e.target.closest('[data-open-dialog]');
     if (openBtn) {
-      var dlg = document.getElementById(openBtn.getAttribute('data-open-dialog'));
+      var dlgId = openBtn.getAttribute('data-open-dialog');
+      var dlg = document.getElementById(dlgId);
       if (dlg) {
+        if (dlgId === 'druk-saved-dialog') {
+          renderSavedModal();
+        }
         if (openBtn.hasAttribute('data-epaper-title')) {
           var t = dlg.querySelector('[data-modal-title]');
           var d = dlg.querySelector('[data-modal-date]');

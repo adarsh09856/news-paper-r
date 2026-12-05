@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-druk-lang="{{ session('druk_locale', 'dz') }}">
+<html lang="{{ session('druk_locale', 'en') }}" data-druk-lang="{{ session('druk_locale', 'en') }}">
 <head>
     @php
         $siteSettings = settings();

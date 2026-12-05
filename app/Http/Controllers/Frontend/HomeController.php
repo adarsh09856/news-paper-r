@@ -26,7 +26,7 @@ class HomeController extends Controller
             ->join('newscategories', 'newssubcategories.category_id', '=', 'newscategories.id')
             ->join('users', 'news.reporter_id', '=', 'users.id')
             ->select(
-                'news.id', 'news.title', 'news.dzongkha_title', 'news.summary',
+                'news.id', 'news.title', 'news.dzongkha_title', 'news.dzongkha_summary', 'news.summary',
                 'news.image', 'news.date', 'news.location', 'news.created_at', 'news.viewers',
                 'newssubcategories.name as news_subcategory',
                 'newscategories.name as news_category',
@@ -37,7 +37,7 @@ class HomeController extends Controller
             ->where('news.status', 1)
             ->orderByDesc('news.date')
             ->orderByDesc('news.id')
-            ->take(12)
+            ->take(24)
             ->get();
 
         $newscategories = Newscategory::with('news')
@@ -49,9 +49,10 @@ class HomeController extends Controller
             ->join('newscategories', 'newssubcategories.category_id', '=', 'newscategories.id')
             ->join('users', 'news.reporter_id', '=', 'users.id')
             ->select(
-                'news.id', 'news.title', 'news.dzongkha_title', 'news.description',
+                'news.id', 'news.title', 'news.dzongkha_title', 'news.dzongkha_summary', 'news.description',
                 'news.summary', 'news.image', 'news.date', 'news.viewers',
                 'newscategories.name as news_category',
+                'newscategories.dzongkha_name as news_category_dz',
                 'newscategories.slug as news_categoryslug',
                 DB::raw("CONCAT(users.first_name,' ',users.last_name) AS reporter_name")
             )
@@ -73,8 +74,10 @@ class HomeController extends Controller
         $latestnewslifestyle = $this->categoryLatest('Culture', 6);
         $latestnewsentertainment = $this->categoryLatest('Entertainment', 4);
         $latestnewssports = $this->categoryLatest('Sports', 5);
-        $latestnewstechnology = $this->categoryLatest('Technology', 6);
+        $latestnewstechnology = $this->categoryLatest('Education', 6);
         $latestnewsbusiness = $this->categoryLatest('Business', 6);
+        $latestnewsopinion = $this->categoryLatest('Opinion', 6);
+        $latestnewseducation = $this->categoryLatest('Education', 6);
 
         $latestphotogalleries = Photogallery::join('users', 'photogalleries.user_id', '=', 'users.id')
             ->select(
@@ -124,13 +127,13 @@ class HomeController extends Controller
             )
             ->where('blogs.status', 1)
             ->orderByDesc('blogs.id')
-            ->take(3)
+            ->take(6)
             ->get();
 
         $bhutanReporters = User::where('is_active', 1)
             ->whereIn('user_type', ['0', '2'])
             ->orderByDesc('id')
-            ->take(4)
+            ->take(6)
             ->get();
 
         $features = News::where('status', 1)->orderByDesc('viewers')->take(6)->get();
@@ -155,7 +158,8 @@ class HomeController extends Controller
             'popularsnewssports', 'popularsnewstechnology', 'latestnewsnational',
             'latestnewsworld', 'latestnewspolitics', 'latestnewslifestyle',
             'latestphotogalleries', 'latestnewsentertainment', 'latestnewssports',
-            'latestnewstechnology', 'latestnewsbusiness', 'latestVideoGalleries',
+            'latestnewstechnology', 'latestnewsbusiness', 'latestnewsopinion',
+            'latestnewseducation', 'latestVideoGalleries',
             'latestReviewNews', 'features', 'recentComments', 'latestBlogs',
             'bhutanReporters', 'bhutanEventsList', 'bhutanEpapersList',
             'activePoll', 'newsroomSettings', 'breakingList'
@@ -186,9 +190,10 @@ class HomeController extends Controller
             ->join('newscategories', 'newssubcategories.category_id', '=', 'newscategories.id')
             ->join('users', 'news.reporter_id', '=', 'users.id')
             ->select(
-                'news.id', 'news.title', 'news.dzongkha_title', 'news.summary', 'news.description',
-                'news.image', 'news.date', 'news.location', 'news.created_at',
+                'news.id', 'news.title', 'news.dzongkha_title', 'news.dzongkha_summary', 'news.summary', 'news.description',
+                'news.image', 'news.date', 'news.location', 'news.created_at', 'news.viewers',
                 'newscategories.name as news_category',
+                'newscategories.dzongkha_name as news_category_dz',
                 'newscategories.slug as news_categoryslug',
                 DB::raw("CONCAT(users.first_name,' ',users.last_name) AS reporter_name")
             )

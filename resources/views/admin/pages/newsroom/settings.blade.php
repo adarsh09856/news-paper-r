@@ -85,6 +85,18 @@
                                         <label>Sunrise Note</label>
                                         <input type="text" name="sunrise_time" class="form-control" value="{{ $settingsMap['sunrise_time'] ?? 'Sunrise 6:42 AM' }}">
                                     </div>
+                                    <div class="col-md-4 form-group mb-0">
+                                        <label>USD / BTN</label>
+                                        <input type="text" name="rate_usd" class="form-control" value="{{ $settingsMap['rate_usd'] ?? 'Nu. 84.40' }}">
+                                    </div>
+                                    <div class="col-md-4 form-group mb-0">
+                                        <label>INR / BTN</label>
+                                        <input type="text" name="rate_inr" class="form-control" value="{{ $settingsMap['rate_inr'] ?? 'Nu. 1.00 (Pegged)' }}">
+                                    </div>
+                                    <div class="col-md-4 form-group mb-0">
+                                        <label>EUR / BTN</label>
+                                        <input type="text" name="rate_eur" class="form-control" value="{{ $settingsMap['rate_eur'] ?? 'Nu. 89.20' }}">
+                                    </div>
                                 </div>
                             </div>
                         </div>

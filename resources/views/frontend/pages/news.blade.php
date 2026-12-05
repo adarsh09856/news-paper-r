@@ -28,8 +28,8 @@
         <div>
             <div class="druk-section-head">
                 <div>
-                    <div class="druk-kicker">CATEGORY ARCHIVE</div>
-                    <h2 class="druk-sec-title">{{ $newscategorysingle->name }}</h2>
+                    <div class="druk-kicker" data-en="CATEGORY ARCHIVE" data-dz="སྡེ་ཚན་མཛོད་ཁང་།">CATEGORY ARCHIVE</div>
+                    <h2 class="druk-sec-title" data-en="{{ $newscategorysingle->name }}" data-dz="{{ $newscategorysingle->dzongkha_name ?: $newscategorysingle->name }}">{{ session('druk_locale') === 'dz' && !empty($newscategorysingle->dzongkha_name) ? $newscategorysingle->dzongkha_name : $newscategorysingle->name }}</h2>
                     @if(!empty($newscategorysingle->dzongkha_name))
                         <div class="druk-sec-dz">{{ $newscategorysingle->dzongkha_name }}</div>
                     @endif
@@ -55,13 +55,13 @@
                                 <span>• {{ $news->reporter_name }}</span>
                             </div>
                             <h3 class="druk-card-title">
-                                <a href="{{ $articleUrl($news, $newscategorysingle->slug) }}">{{ $news->title }}</a>
+                                <a href="{{ $articleUrl($news, $newscategorysingle->slug) }}" data-en="{{ $news->title }}" data-dz="{{ $news->dzongkha_title ?: $news->title }}">{{ session('druk_locale') === 'dz' && !empty($news->dzongkha_title) ? $news->dzongkha_title : $news->title }}</a>
                             </h3>
                             @if(!empty($news->dzongkha_title))
                                 <p class="druk-card-dz">{{ $news->dzongkha_title }}</p>
                             @endif
-                            <p class="druk-card-excerpt">{{ \Illuminate\Support\Str::limit($news->summary, 125) }}</p>
-                            <a href="{{ $articleUrl($news, $newscategorysingle->slug) }}" class="druk-card-link">READ STORY →</a>
+                            <p class="druk-card-excerpt" data-en="{{ \Illuminate\Support\Str::limit($news->summary, 125) }}" data-dz="{{ \Illuminate\Support\Str::limit($news->dzongkha_summary ?: $news->summary, 125) }}">{{ \Illuminate\Support\Str::limit($news->summary, 125) }}</p>
+                            <a href="{{ $articleUrl($news, $newscategorysingle->slug) }}" class="druk-card-link" data-en="READ STORY →" data-dz="ལོ་རྒྱུས་ཀློག་པ། →">READ STORY →</a>
                         </div>
                     </article>
                 @empty

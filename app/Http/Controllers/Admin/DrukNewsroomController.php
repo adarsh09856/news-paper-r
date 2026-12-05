@@ -37,6 +37,7 @@ class DrukNewsroomController extends Controller
             'masthead_location', 'edition_volume', 'sunrise_time',
             'weather_thimphu', 'weather_paro', 'weather_punakha',
             'weather_bumthang', 'weather_condition',
+            'rate_usd', 'rate_inr', 'rate_eur',
             'editor_name', 'editor_role', 'editor_initial',
             'editor_title', 'editor_quote', 'editor_body',
             'top_sponsor_kicker', 'top_sponsor_title', 'top_sponsor_subtitle',
@@ -46,6 +47,7 @@ class DrukNewsroomController extends Controller
 
         $groupMap = [
             'weather_' => 'weather',
+            'rate_' => 'weather',
             'editor_' => 'editorial',
             'top_sponsor_' => 'sponsor',
             'bottom_sponsor_' => 'sponsor',

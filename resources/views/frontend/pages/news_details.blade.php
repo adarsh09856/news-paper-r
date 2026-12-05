@@ -48,13 +48,20 @@
                 @endif
             </div>
 
-            <h2 class="font-display" style="font-size:clamp(1.75rem,3.6vw,2.75rem);line-height:1.08;margin:0;">
-                {{ $getnews->title }}
+            <h2 class="font-display" style="font-size:clamp(1.75rem,3.6vw,2.75rem);line-height:1.08;margin:0;"
+                data-en="{{ $getnews->title }}"
+                data-dz="{{ $getnews->dzongkha_title ?: $getnews->title }}">
+                {{ session('druk_locale') === 'dz' && !empty($getnews->dzongkha_title) ? $getnews->dzongkha_title : $getnews->title }}
             </h2>
 
             @if(!empty($getnews->dzongkha_title))
                 <p class="font-dz" style="color:var(--gold-ink);font-size:1.2rem;margin:0.55rem 0 0;">
                     {{ $getnews->dzongkha_title }}
+                </p>
+            @endif
+            @if(!empty($getnews->dzongkha_summary))
+                <p class="font-dz" style="color:var(--muted);font-size:0.95rem;margin:0.35rem 0 0;">
+                    {{ $getnews->dzongkha_summary }}
                 </p>
             @endif
 

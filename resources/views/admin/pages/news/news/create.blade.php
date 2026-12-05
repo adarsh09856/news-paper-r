@@ -86,13 +86,17 @@
                                             </div>
                                             <div class="row">
                                                 <div class="col-md-7 form-group">
-                                                    <label for="dzongkha_title">{{ __('Dzongkha Subtitle (optional)') }}</label>
+                                                    <label for="dzongkha_title">{{ __('Dzongkha Headline (optional)') }}</label>
                                                     <input type="text" class="form-control" name="dzongkha_title" id="dzongkha_title" placeholder="e.g. ཐིམ་ཕུག་གི་ཞོགས་པ།" value="{{old('dzongkha_title')}}">
                                                 </div>
                                                 <div class="col-md-5 form-group">
                                                     <label for="location">{{ __('Dzongkhag / Bureau Location') }}</label>
                                                     <input type="text" class="form-control" name="location" id="location" placeholder="Thimphu" value="{{ old('location', !empty($fromTip) ? ($fromTip->location ?: 'Thimphu') : 'Thimphu') }}">
                                                 </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label for="dzongkha_summary">{{ __('Dzongkha Summary (optional)') }}</label>
+                                                <input type="text" class="form-control" name="dzongkha_summary" id="dzongkha_summary" placeholder="Short summary in Dzongkha..." value="{{old('dzongkha_summary')}}">
                                             </div>
                                             <div class="form-group">
                                                 <label for="exampleInputSummary">{{ __('Summary') }}</label>
