@@ -44,10 +44,7 @@ class NewsroomController extends Controller
         ]);
 
         $target = $validated['target'];
-        $results = [];
-        foreach ($validated['texts'] as $item) {
-            $results[] = drukAutoTranslate((string) $item, $target);
-        }
+        $results = drukAutoTranslateBatch($validated['texts'], $target);
 
         return response()->json([
             'ok' => true,

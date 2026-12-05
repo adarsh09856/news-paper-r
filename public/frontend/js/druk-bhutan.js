@@ -145,12 +145,12 @@
     setTranslateStatus('Translating to Dzongkha…');
 
     var batches = [];
-    for (var i = 0; i < uncachedList.length; i += 20) {
-      batches.push(uncachedList.slice(i, i + 20));
+    for (var i = 0; i < uncachedList.length; i += 10) {
+      batches.push(uncachedList.slice(i, i + 10));
     }
 
     var cursor = 0;
-    var workers = Math.min(2, batches.length);
+    var workers = Math.min(3, batches.length);
 
     function nextWorker() {
       if (myGen !== langGen || activeLang !== 'dz' || cursor >= batches.length) {
