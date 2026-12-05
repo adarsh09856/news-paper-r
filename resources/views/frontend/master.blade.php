@@ -24,7 +24,11 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600..900;1,9..144,600&family=Inter:wght@400;500;600;700;800&family=Noto+Serif+Tibetan:wght@400;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ asset('public/frontend/css/druk-bhutan.css') }}?v=20261205">
+    @php
+        $cssFile = base_path('public/frontend/css/druk-bhutan.css');
+        $cssVer = file_exists($cssFile) ? filemtime($cssFile) : '20261205b';
+    @endphp
+    <link rel="stylesheet" href="{{ asset('public/frontend/css/druk-bhutan.css') }}?v={{ $cssVer }}">
     @stack('styles')
 
     @foreach($siteAnalytics ?? [] as $gaItem)
@@ -65,7 +69,11 @@
             subscribeUrl: @json(route('subscribe.post'))
         };
     </script>
-    <script src="{{ asset('public/frontend/js/druk-bhutan.js') }}?v=20261205" defer></script>
+    @php
+        $jsFile = base_path('public/frontend/js/druk-bhutan.js');
+        $jsVer = file_exists($jsFile) ? filemtime($jsFile) : '20261205b';
+    @endphp
+    <script src="{{ asset('public/frontend/js/druk-bhutan.js') }}?v={{ $jsVer }}" defer></script>
     @stack('scripts')
 </body>
 </html>

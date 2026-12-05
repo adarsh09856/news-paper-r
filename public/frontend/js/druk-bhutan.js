@@ -194,20 +194,35 @@
     if (!list) return;
     var map = getSavedMap();
     var keys = Object.keys(map);
+    list.innerHTML = '';
     if (!keys.length) {
-      list.innerHTML = '<p style="color:var(--muted);margin:0;">No stories saved yet. Tap the bookmark icon on any story card to save it here.</p>';
+      var emptyP = document.createElement('p');
+      emptyP.style.cssText = 'color:var(--muted);margin:0;';
+      emptyP.textContent = 'No stories saved yet. Tap the bookmark icon on any story card to save it here.';
+      list.appendChild(emptyP);
       return;
     }
-    var html = '<div style="display:grid;gap:0.65rem;">';
+    var wrap = document.createElement('div');
+    wrap.style.cssText = 'display:grid;gap:0.65rem;';
     keys.forEach(function (id) {
-      var item = map[id];
-      html += '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;border:1px solid var(--line);border-radius:0.4rem;padding:0.7rem 0.9rem;background:var(--paper);">' +
-        '<a href="' + item.url + '" style="font-weight:700;color:var(--maroon);font-size:0.9rem;">' + item.title + '</a>' +
-        '<button type="button" data-remove-saved="' + id + '" class="druk-pill" style="padding:0.25rem 0.65rem;font-size:0.74rem;">Remove</button>' +
-        '</div>';
+      var item = map[id] || {};
+      var row = document.createElement('div');
+      row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:0.75rem;border:1px solid var(--line);border-radius:0.4rem;padding:0.7rem 0.9rem;background:var(--paper);';
+      var link = document.createElement('a');
+      link.setAttribute('href', item.url || '#');
+      link.style.cssText = 'font-weight:700;color:var(--maroon);font-size:0.9rem;';
+      link.textContent = item.title || 'Saved Story';
+      var rm = document.createElement('button');
+      rm.type = 'button';
+      rm.setAttribute('data-remove-saved', id);
+      rm.className = 'druk-pill';
+      rm.style.cssText = 'padding:0.25rem 0.65rem;font-size:0.74rem;';
+      rm.textContent = 'Remove';
+      row.appendChild(link);
+      row.appendChild(rm);
+      wrap.appendChild(row);
     });
-    html += '</div>';
-    list.innerHTML = html;
+    list.appendChild(wrap);
   }
 
   document.addEventListener('click', function (e) {

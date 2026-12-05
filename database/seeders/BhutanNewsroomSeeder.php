@@ -106,8 +106,9 @@ class BhutanNewsroomSeeder extends Seeder
             NewsroomSetting::firstOrCreate(['key' => $key], ['value' => $val, 'group_name' => $group]);
         }
 
-        // Archive unrelated generic demo content from original starter dump so Druk Gi Khabar stays 100% cohesive Bhutanese journalism
+        // Archive unrelated generic demo & pre-expansion duplicate content so Druk Gi Khabar stays 100% bilingual
         News::where('date', '<', '2026-01-01')->update(['status' => 0, 'breaking_news' => 0]);
+        News::whereNull('dzongkha_summary')->where('date', '<=', '2026-11-30')->update(['status' => 0, 'breaking_news' => 0]);
         Blog::where('date', '<', '2026-01-01')->update(['status' => 0]);
         Photogallery::where('image', 'NOT LIKE', '%bhutan%')->update(['status' => 0]);
         Videogallery::where('image', 'NOT LIKE', '%bhutan%')->update(['status' => 0]);
@@ -617,7 +618,8 @@ class BhutanNewsroomSeeder extends Seeder
             }
         }
 
-        // 8. Six Upcoming Bhutan Events
+        // 8. Six Upcoming Bhutan Events (clean up legacy shorter National Day duplicate if present)
+        BhutanEvent::where('title', 'National Day')->delete();
         $eventsSeed = [
             ['Thimphu Tshechu', 'ཐིམ་ཕུག་ཚེས་བཅུ།', '04', 'DEC', '2026', 'Tashichho Dzong', 'Three days of sacred dance, music and community gathering.', 'Festival', 1],
             ['Punakha Drubchen & Serda', 'སྤུ་ན་ཁ་སྒྲུབ་ཆེན།', '11', 'DEC', '2026', 'Punakha Dzong', 'Dramatic pageant commemorating Bhutan’s historic unification.', 'Heritage', 2],
