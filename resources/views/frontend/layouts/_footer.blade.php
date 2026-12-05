@@ -97,7 +97,6 @@
                 <li>✉ {{ optional($footerCompany)->email ?: 'newsroom@drukgikhabar.bt' }}</li>
                 <li>☎ {{ optional($footerCompany)->phone ?: '+975 2 000 000' }}</li>
                 <li><a href="{{ route('contactus') }}" style="color:var(--gold-light);text-decoration:underline;" data-en="Write to the Newsroom →" data-dz="གསར་འགྱུར་ལས་ཁུངས་ལུ་འབྲི། →">Write to the Newsroom →</a></li>
-                <li><a href="{{ route('login') }}" style="color:rgba(255,255,255,0.78);" data-en="Staff &amp; Super Admin Portal →" data-dz="འཛིན་སྐྱོང་དང་ལས་བྱེད་སྒོ་སྟེགས། →">Staff &amp; Super Admin Portal →</a></li>
             </ul>
         </div>
 

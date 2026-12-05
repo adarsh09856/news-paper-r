@@ -110,7 +110,9 @@
             <a href="{{ route('home') }}#archive" class="druk-mobile-link" data-en="Archive" data-dz="མཛོད་ཁང་།">Archive</a>
             <a href="{{ route('contactus') }}" class="druk-mobile-link" data-en="Contact Desk" data-dz="འབྲེལ་བ།">Contact Desk</a>
             <a href="{{ route('signin') }}" class="druk-mobile-link" data-en="Reader Portal" data-dz="ཀློག་མཁན་ཁང་།">Reader Portal</a>
-            <a href="{{ route('login') }}" class="druk-mobile-link" data-en="Staff Console" data-dz="ལས་བྱེད།">Staff Console</a>
+            @if(Auth::check())
+                <a href="{{ route('admin.dashboard') }}" class="druk-mobile-link" data-en="Admin Console" data-dz="བཀོད་ཁྱབ།">Admin Console</a>
+            @endif
         </div>
     </div>
 </nav>

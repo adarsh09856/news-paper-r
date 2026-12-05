@@ -53,8 +53,6 @@
             @endif
             @if(Auth::check())
                 <a href="{{ route('admin.dashboard') }}" class="druk-link-underline" style="color:var(--gold-light);" data-en="Admin Console" data-dz="བཀོད་ཁྱབ།">Admin Console</a>
-            @else
-                <a href="{{ route('login') }}" class="druk-link-underline" style="color:var(--gold-light);" data-en="Staff Login" data-dz="ལས་བྱེད།">Staff Login</a>
             @endif
         </div>
     </div>

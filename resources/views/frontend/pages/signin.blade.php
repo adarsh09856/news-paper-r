@@ -33,9 +33,6 @@
         <p style="font-size:0.84rem;color:var(--muted);margin:1.15rem 0 0;text-align:center;">
             Don’t have a reader account? <a href="{{ route('signup') }}" style="color:var(--maroon);font-weight:800;text-decoration:underline;">Create an account</a>
         </p>
-        <p style="font-size:0.78rem;color:var(--muted);margin:0.5rem 0 0;text-align:center;">
-            Editorial staff? <a href="{{ route('login') }}" style="color:var(--gold-ink);font-weight:700;">Go to Newsroom Admin Console →</a>
-        </p>
     </div>
 </main>
 @endsection
