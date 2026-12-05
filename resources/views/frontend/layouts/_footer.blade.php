@@ -78,7 +78,11 @@
 
     <div style="border-top:1px solid rgba(255,255,255,0.1);">
         <div class="druk-container" style="padding-block:1rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;font-size:0.76rem;color:rgba(255,255,255,0.6);">
-            <span>© {{ date('Y') }} {{ optional($footerCompany)->copyright ?: 'Druk Gi Khabar • Thimphu, Bhutan' }}</span>
+            @php
+                $copyText = trim((string) (optional($footerCompany)->copyright ?: 'Druk Gi Khabar • Thimphu, Bhutan'));
+                $copyText = preg_replace('/^(©\s*)?\d{4}\s*/u', '', $copyText);
+            @endphp
+            <span>© {{ date('Y') }} {{ $copyText }}</span>
             <span>{{ newsroomSetting('tagline_en', 'Truth • Culture • Gross National Happiness') }}</span>
         </div>
     </div>

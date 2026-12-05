@@ -420,8 +420,8 @@ textarea:focus-visible {
 }
 
 .druk-nav-link {
-  padding: 0.9rem 0.85rem;
-  font-size: 0.82rem;
+  padding: 0.9rem 0.65rem;
+  font-size: 0.79rem;
   font-weight: 600;
   white-space: nowrap;
   color: rgba(255, 255, 255, 0.94);
@@ -1217,6 +1217,18 @@ textarea:focus-visible {
   color: var(--ink);
   border-radius: 0.4rem;
   padding: 1rem;
+}
+
+.druk-tip-inputs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+}
+
+@media (min-width: 540px) {
+  .druk-tip-inputs {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 .druk-input {

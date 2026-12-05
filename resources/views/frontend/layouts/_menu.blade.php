@@ -25,7 +25,7 @@
                 Home
             </a>
 
-            @foreach($navCategories as $navCat)
+            @foreach($navCategories->take(8) as $navCat)
                 @php
                     $catSlug = strtolower($navCat->slug);
                     $isCurrent = request()->segment(1) === $catSlug || request()->routeIs($catSlug);
@@ -82,7 +82,7 @@
             <a href="{{ route('home') }}" class="druk-mobile-link" @if($isHome) aria-current="page" @endif>
                 <span>Home</span><span class="font-dz" style="font-size:0.78rem;opacity:0.8;">མདུན་ཤོག</span>
             </a>
-            @foreach($navCategories as $navCat)
+            @foreach($navCategories->take(8) as $navCat)
                 @php $catSlug = strtolower($navCat->slug); @endphp
                 @if(Route::has($catSlug))
                     <a href="{{ route($catSlug, [$navCat->name]) }}"

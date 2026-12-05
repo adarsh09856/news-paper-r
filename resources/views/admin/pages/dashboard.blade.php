@@ -285,9 +285,9 @@
 (function () {
     if (typeof Chart === 'undefined') return;
 
-    var catLabels = @json($categoryStats->pluck('name'));
-    var catViews = @json($categoryStats->pluck('total_views')->map('intval'));
-    var catCounts = @json($categoryStats->pluck('articles_count')->map('intval'));
+    var catLabels = @json($categoryStats->pluck('name')->values());
+    var catViews = @json($categoryStats->pluck('total_views')->map(function ($v) { return (int) $v; })->values());
+    var catCounts = @json($categoryStats->pluck('articles_count')->map(function ($v) { return (int) $v; })->values());
 
     var catCtx = document.getElementById('drukCategoryChart');
     if (catCtx) {

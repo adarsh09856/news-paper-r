@@ -43,10 +43,7 @@
 <body class="hold-transition sidebar-mini layout-fixed druk-admin-body">
 <div class="wrapper">
 
-    <!-- Preloader -->
-    <div class="preloader flex-column justify-content-center align-items-center">
-        <img class="animation__shake" src="{{ asset($settings->icon) }}" alt="AdminLTELogo" height="60" width="60">
-    </div>
+    {{-- Instant render without blocking preloader --}}
 
     <!-- Navbar -->
 @include('admin.layouts.header')
@@ -80,8 +77,6 @@
 <!-- jQuery UI 1.11.4 -->
 <script src="{{ asset('public/admin/plugins/jquery-ui/jquery-ui.min.js') }}"></script>
 <!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->
-<!-- JS. Contains page content -->
-@yield('js_content')
 
 <script>
     $.widget.bridge('uibutton', $.ui.button)
@@ -223,6 +218,7 @@
 
 </script>
 
+@yield('js_content')
 
 </body>
 </html>

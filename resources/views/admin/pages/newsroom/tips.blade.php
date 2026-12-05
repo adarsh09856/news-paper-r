@@ -40,7 +40,7 @@
                                             @endif
                                         </td>
                                         <td>
-                                            <form action="{{ route('admin.newsroom.tips.update', $tip->id) }}" method="POST" class="form-inline">
+                                            <form action="{{ route('admin.newsroom.tips.update', $tip->id) }}" method="POST" style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;">
                                                 @csrf
                                                 @method('PUT')
                                                 <select name="status" class="form-control form-control-sm mr-1 mb-1">

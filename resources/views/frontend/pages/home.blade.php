@@ -74,7 +74,7 @@
                     $sideImg = asset(primaryArticleImage($sideItem->image, $fallbackSide));
                 @endphp
                 <article class="druk-hero-subcard">
-                    <img src="{{ $sideImg }}" alt="{{ $sideItem->title }}" loading="lazy" width="480" height="320">
+                    <img src="{{ $sideImg }}" alt="{{ $sideItem->title }}" loading="eager" width="480" height="320">
                     <div class="druk-hero-scrim" aria-hidden="true"></div>
                     <div class="druk-hero-subcard-body">
                         <span style="font-size:0.65rem;font-weight:900;letter-spacing:0.12em;color:var(--gold-light);text-transform:uppercase;">
@@ -286,7 +286,7 @@
 
                         <form id="druk-tip-form" action="{{ route('news.tip.store') }}" method="POST">
                             @csrf
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+                            <div class="druk-tip-inputs">
                                 <div>
                                     <label for="tip-sender" class="visually-hidden">Your name</label>
                                     <input type="text" id="tip-sender" name="sender_name" class="druk-input" placeholder="Your name (optional)">

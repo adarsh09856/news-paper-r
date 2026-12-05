@@ -37,10 +37,12 @@ function imageUpload($image, $imageDirectory, $existFileUrl=null,$name=null)
 function breakingnews(){
     $breakingnews = News::join('newssubcategories','news.subcategory_id','=','newssubcategories.id')
         ->join('newscategories','newssubcategories.category_id','=','newscategories.id')
-        ->select('news.id','news.title','news.created_at','newscategories.name as news_category','newscategories.slug as news_categoryslug')
+        ->select('news.id','news.title','news.dzongkha_title','news.date','news.created_at','newscategories.name as news_category','newscategories.slug as news_categoryslug')
         ->where('news.breaking_news',1)
         ->where('news.status',1)
-        ->latest()
+        ->orderByDesc('news.date')
+        ->orderByDesc('news.id')
+        ->limit(8)
         ->get();
     return $breakingnews;
 }
@@ -48,10 +50,10 @@ function popularsnews(){
     $popularsnews = News::join('newssubcategories','news.subcategory_id','=','newssubcategories.id')
         ->join('newscategories','newssubcategories.category_id','=','newscategories.id')
         ->join('users','news.reporter_id','=','users.id')
-        ->select('news.id','news.title','news.image','news.date','newscategories.name as news_category','newscategories.slug as news_categoryslug',DB::raw("CONCAT(users.first_name,' ',users.last_name) AS reporter_name"))
+        ->select('news.id','news.title','news.dzongkha_title','news.image','news.date','news.viewers','newscategories.name as news_category','newscategories.slug as news_categoryslug',DB::raw("CONCAT(users.first_name,' ',users.last_name) AS reporter_name"))
         ->where('news.status',1)
         ->orderByDesc('news.viewers')
-        ->limit(3)
+        ->limit(5)
         ->get();
     return $popularsnews;
 }
@@ -62,6 +64,7 @@ function newscategories(){
         }
 
         return Newscategory::where('type','news')
+            ->orderByRaw('CASE WHEN dzongkha_name IS NOT NULL AND dzongkha_name != "" THEN 0 ELSE 1 END')
             ->orderBy('id')
             ->get();
     } catch (Throwable) {

@@ -22,6 +22,6 @@ class RoleMiddleware
 
             }
         }
-        abort(404);
+        abort(403, 'Unauthorized role access.');
     }
 }

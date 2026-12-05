@@ -86,6 +86,7 @@ class NewsController extends Controller
             ->where('news.id','!=',$id)
             ->where('news.status',1)
             ->where('newscategories.name',$getnews->news_category)
+            ->orderByDesc('news.date')
             ->orderByDesc('news.id')
             ->limit(3)
             ->get();

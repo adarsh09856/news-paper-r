@@ -95,8 +95,8 @@
                     </a>
                 </li>
 
-                <li class="nav-header">EDITORIAL CONTENT</li>
                 @if(Auth::user()->hasRole('super-admin', 'admin', 'editor', 'reporter'))
+                    <li class="nav-header">EDITORIAL CONTENT</li>
                     <li class="nav-item {{ Request::routeIs('admin.news*') ? 'menu-open' : '' }}">
                         <a href="#" class="nav-link {{ Request::routeIs('admin.news*') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-newspaper"></i>

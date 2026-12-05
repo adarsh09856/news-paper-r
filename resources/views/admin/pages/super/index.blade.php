@@ -124,7 +124,7 @@
                                     <tbody>
                                         @foreach($roles as $rl)
                                             <tr>
-                                                <td><strong>{{ $rl->name }}</strong><br><small class="text-muted">{{ $rl->slug }}</small></td>
+                                                <td><strong>{{ $rl->slug === 'accountent' ? 'Accountant' : $rl->name }}</strong><br><small class="text-muted">{{ $rl->slug === 'accountent' ? 'accountant (legacy: accountent)' : $rl->slug }}</small></td>
                                                 <td>
                                                     @forelse($rl->permissions as $prm)
                                                         <span class="badge badge-info mr-1">{{ $prm->name }}</span>

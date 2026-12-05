@@ -17,12 +17,9 @@
 
      }
 
-     public function hasRole($role)
+     public function hasRole(...$roles)
      {
-         if ($this->roles && $this->roles->contains('slug', $role)) {
-             return true;
-         }
-
+         $flatRoles = collect($roles)->flatten()->filter()->all();
          $typeMap = [
              '4' => 'super-admin',
              '3' => 'admin',
@@ -31,7 +28,17 @@
              '0' => 'reporter',
          ];
 
-         return isset($typeMap[(string) $this->user_type]) && $typeMap[(string) $this->user_type] === $role;
+         foreach ($flatRoles as $role) {
+             if ($this->roles && $this->roles->contains('slug', $role)) {
+                 return true;
+             }
+
+             if (isset($typeMap[(string) $this->user_type]) && $typeMap[(string) $this->user_type] === $role) {
+                 return true;
+             }
+         }
+
+         return false;
      }
 
      public function roleSlug(): string
