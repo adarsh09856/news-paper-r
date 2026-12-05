@@ -7,8 +7,8 @@ use App\Models\Newscategory;
 use App\Models\Newssubcategory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
-use Symfony\Component\Console\Input\Input;
 
 class NewscategoryController extends Controller
 {
@@ -32,21 +32,14 @@ class NewscategoryController extends Controller
             'name'=>'required',
             'slug'=>'required',
             'type'=>'required',
-            'image'=>'required'
         ]);
-        //image validation..
-        if ($request->image!=''){
+        if ($request->hasFile('image')){
             $request->validate([
-                'image'=> 'required|image|mimes:jpeg,png,jpg,gif,svg|max:150|dimensions:max_width=750,max_height=400',
-            ],[
-
-                'image.dimensions'    => 'Required image maximum  750x400 image',
-                'image.max'  => 'image size should not be more than 150 kB'
+                'image'=> 'image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
             ]);
-
         }
+        $getnewscategory = null;
         $getnewscategoryexist = Newscategory::where('type',$request->type)->exists();
-        //return $getnewscategoryexist;
         if ($getnewscategoryexist) {
             $getnewscategory = Newscategory::where('type',$request->type)->first();
             if ($getnewscategory->type=='home' || $getnewscategory->type=='contact') {
@@ -58,44 +51,45 @@ class NewscategoryController extends Controller
             $newscategories           = new Newscategory();
         }
 
-        // image..
+        $image_urls = $newscategories->image ?: 'public/uploads/images/bhutan/hero-dzong.webp';
         if ($request->hasFile('image')){
-
-            if ($request->image!=''){
-                if ($getnewscategory->type=='home' || $getnewscategory->type=='contact') {
-                    if (File::exists($newscategories->image)){
-                        unlink($newscategories->image);
-                    }
+            if ($getnewscategory && ($getnewscategory->type=='home' || $getnewscategory->type=='contact')) {
+                if ($newscategories->image && ! str_starts_with($newscategories->image, 'public/uploads/images/bhutan/') && File::exists($newscategories->image)){
+                    unlink($newscategories->image);
                 }
+            }
 
-
-                $image            = trim(str_replace(' ', '_', strtolower($request->name))).'.'.$request->image->getClientOriginalExtension();
-
-                // image path
-                $image_url          = 'public/uploads/images/news_category/' . $image;
-                //image base path
-                $destinationPath    = base_path() . '/public/uploads/images/news_category/';
-                $success            = $request->image->move($destinationPath, $image);
-                if ($success){
-                    $image_urls     = $image_url ;
-                }
-            }else{
-                $image_urls         = '' ;
+            $image            = trim(str_replace(' ', '_', strtolower($request->name))).'_'.date('YmdHis').'.'.$request->image->getClientOriginalExtension();
+            $image_url          = 'public/uploads/images/news_category/' . $image;
+            $destinationPath    = base_path() . '/public/uploads/images/news_category/';
+            File::ensureDirectoryExists($destinationPath);
+            $success            = $request->image->move($destinationPath, $image);
+            if ($success){
+                $image_urls     = $image_url ;
             }
         }
 
         $newscategories->name          = trim($request->name) ;
         $newscategories->dzongkha_name = trim((string) $request->input('dzongkha_name', ''));
         $newscategories->slug          = trim(strtolower($request->slug)) ;
-        $newscategories->type     = trim(strtolower($request->type)) ;
-        $newscategories->image    = $image_urls ;
-        $newscategories->user_id  = Auth()->user()->id;
+        $newscategories->type          = trim(strtolower($request->type)) ;
+        $newscategories->image         = $image_urls ;
+        $newscategories->menu_publish  = 1 ;
+        $newscategories->user_id       = Auth()->user()->id;
         $newscategories->save();
-        //session message
-        $this->setSuccess('Inserted');
-        //redirect route
-        return redirect()->route('admin.news.category');
 
+        if (! Newssubcategory::where('category_id', $newscategories->id)->exists()) {
+            Newssubcategory::create([
+                'category_id' => $newscategories->id,
+                'name' => $newscategories->name . ' Desk',
+                'user_id' => Auth()->user()->id,
+            ]);
+        }
+
+        Artisan::call('route:clear');
+        recordNewsroomAudit('category.created', 'Newscategory', $newscategories->id, 'Created category: ' . $newscategories->name);
+        $this->setSuccess('Inserted');
+        return redirect()->route('admin.news.category');
     }
     /**
      * Display a listing of the News Category edit data.
@@ -113,37 +107,20 @@ class NewscategoryController extends Controller
              'slug' => 'required',
              'type' => 'required',
          ]);
-        if ($request->image!=''){
-            $request->validate([
-                'image'=> 'required|image|mimes:jpeg,png,jpg,gif,svg|max:150|dimensions:max_width=750,max_height=400',
-            ],[
-
-                'image.dimensions'    => 'Required image maximum 750x400 image',
-                'image.max'           => 'image size should not be more than 150 kB'
-            ]);
-
-        }
-
         if ($request->hasFile('image')){
-
-            if ($request->image!=''){
-
-                if (File::exists($newscategory->image)){
-                    unlink($newscategory->image);
-                }
-
-                $image            = trim(str_replace(' ', '_', strtolower($request->name))).'.'.$request->image->getClientOriginalExtension();
-                // image path
-                $image_url          = 'public/uploads/images/news_category/' . $image;
-                //image base path
-                $destinationPath    = base_path() . '/public/uploads/images/news_category/';
-                $success            = $request->image->move($destinationPath, $image);
-                if ($success){
-                    $image_urls     = $image_url ;
-                }
-            }else{
-                $image_urls         = $newscategory->image ;
+            $request->validate([
+                'image'=> 'image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
+            ]);
+            if ($newscategory->image && ! str_starts_with($newscategory->image, 'public/uploads/images/bhutan/') && File::exists($newscategory->image)){
+                unlink($newscategory->image);
             }
+
+            $image            = trim(str_replace(' ', '_', strtolower($request->name))).'_'.date('YmdHis').'.'.$request->image->getClientOriginalExtension();
+            $image_url          = 'public/uploads/images/news_category/' . $image;
+            $destinationPath    = base_path() . '/public/uploads/images/news_category/';
+            File::ensureDirectoryExists($destinationPath);
+            $success            = $request->image->move($destinationPath, $image);
+            $image_urls         = $success ? $image_url : $newscategory->image;
         }else{
             $image_urls         = $newscategory->image ;
         }
@@ -160,19 +137,18 @@ class NewscategoryController extends Controller
                 'user_id'=> Auth()->user()->id
             ]
         );
-        //session message
+        Artisan::call('route:clear');
+        recordNewsroomAudit('category.updated', 'Newscategory', $newscategory->id, 'Updated category: ' . $request->name);
         $this->setSuccess('Updated');
-        //redirect route
         return redirect()->route('admin.news.category');
     }
 
-    /**
-     * Destroy  of the  requested data.
-     *
-     */
     public function maanNewsCategoryDestroy(Newscategory $newscategory)
     {
+        recordNewsroomAudit('category.deleted', 'Newscategory', $newscategory->id, 'Deleted category: ' . $newscategory->name);
         $newscategory->delete();
+        Artisan::call('route:clear');
+        $this->setSuccess('Deleted');
         return redirect()->route('admin.news.category');
     }
 

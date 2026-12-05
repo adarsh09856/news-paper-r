@@ -109,6 +109,7 @@ class HomeController extends Controller
                 'news.title as news_title',
                 'newscategories.slug as news_categoryslug'
             )
+            ->where('newscomments.status', 1)
             ->orderByDesc('newscomments.id')
             ->take(5)
             ->get();

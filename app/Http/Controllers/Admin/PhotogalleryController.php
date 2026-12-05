@@ -33,6 +33,7 @@ class PhotogalleryController extends Controller
                     $image_url          = 'public/uploads/images/photogallery/' . $picture;
                     //image base path
                     $destinationPath    = base_path() . '/public/uploads/images/photogallery/';
+                    File::ensureDirectoryExists($destinationPath);
                     $success            = $image->move($destinationPath, $picture);
                     if ($success){
                         $image_urls     = $image_url ;
@@ -73,7 +74,7 @@ class PhotogalleryController extends Controller
 
         ]);
         if ($request->hasFile('image')){
-            if ($photogallery->image){
+            if ($photogallery->image && ! str_starts_with($photogallery->image, 'public/uploads/images/bhutan/')){
                 if (File::exists($photogallery->image)){
                     unlink($photogallery->image);
                 }
@@ -84,6 +85,7 @@ class PhotogalleryController extends Controller
             $image_url          = 'public/uploads/images/photogallery/' . $picture;
             //image base path
             $destinationPath    = base_path() . '/public/uploads/images/photogallery/';
+            File::ensureDirectoryExists($destinationPath);
             $success            = $request->image->move($destinationPath, $picture);
             if ($success){
                 $image_urls     = $image_url ;
@@ -110,7 +112,7 @@ class PhotogalleryController extends Controller
 
     public function maanPhotogalleryDestroy(Photogallery $photogallery)
     {
-        if (File::exists($photogallery->image)){
+        if ($photogallery->image && ! str_starts_with($photogallery->image, 'public/uploads/images/bhutan/') && File::exists($photogallery->image)){
             unlink($photogallery->image);
         }
         $photogallery->delete();

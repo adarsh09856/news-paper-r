@@ -7,16 +7,22 @@ use App\Models\News;
 use App\Models\Newscategory;
 use App\Models\Newsspeciality;
 use App\Models\Newssubcategory;
+use App\Models\NewsTip;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 
 class NewsController extends Controller
 {
     public function maanNewsIndex()
     {
-        $newsall = News::orderByDesc('id')->paginate(10);
+        $newsall = News::leftJoin('newssubcategories', 'news.subcategory_id', '=', 'newssubcategories.id')
+            ->leftJoin('newscategories', 'newssubcategories.category_id', '=', 'newscategories.id')
+            ->select('news.*', 'newscategories.name as news_category', 'newscategories.slug as news_categoryslug')
+            ->orderByDesc('news.id')
+            ->paginate(12);
         return view('admin.pages.news.news.index',compact('newsall'));
     }
 
@@ -30,7 +36,8 @@ class NewsController extends Controller
         $newscategories     = Newscategory::where('type','news')->get();
         $newsspecialities   = Newsspeciality::all();
         $newsreporters      = User::whereIn('user_type',['0','2','3','4'])->get();
-        return view('admin.pages.news.news.create',compact('newscategories','newsspecialities','newsreporters'));
+        $fromTip            = $request->filled('tip_id') ? NewsTip::find($request->tip_id) : null;
+        return view('admin.pages.news.news.create',compact('newscategories','newsspecialities','newsreporters','fromTip'));
     }
 
     public function maanNewsStore(Request $request)
@@ -41,59 +48,56 @@ class NewsController extends Controller
             'description'=>'required',
             'category_id'=>'required',
             'subcategory_id'=>'required',
-            'date'=>'required',
-            'tags'=>'required',
-            'speciality_id'=>'required',
-            'reporter_id'=>'required',
-            'meta_keyword'=>'required',
-            'meta_description'=>'required',
         ]);
-
 
         $news_image_urls = [];
         if ($request->hasFile('image')){
             $request->validate([
                 'image.*'=>'required|image|mimes:jpeg,png,jpg,gif,svg,webp|max:4096',
             ]);
+            $news_destinationPath = base_path() . '/public/uploads/images/newsimages/';
+            File::ensureDirectoryExists($news_destinationPath);
+            $news_image_url = [];
             foreach ($request->file('image') as $image) {
                 $news_imagename         = $image->getClientOriginalName();
                 $news_image             = 'maannewsimage' . date('dmY_His') . '_' . $news_imagename;
                 $news_image_url[]       = 'public/uploads/images/newsimages/' . $news_image;
-                $news_destinationPath   = base_path() . '/public/uploads/images/newsimages/';
                 $news_success           = $image->move($news_destinationPath, $news_image);
             }
             if (!empty($news_success)){
                 $news_image_urls = $news_image_url ;
-
             }
+        } else {
+            $news_image_urls = ['public/uploads/images/bhutan/hero-dzong.webp'];
         }
 
-        $data['title']          = $request->title;
-        $data['dzongkha_title'] = $request->input('dzongkha_title');
-        $data['location']       = $request->input('location', 'Thimphu');
-        $data['summary']        = trim($request->summary);
-        $data['description']    = trim($request->description);
-        $data['subcategory_id'] = $request->subcategory_id;
-        $data['date']           = date('Y-m-d', strtotime($request->date));
-        $data['tags']           = $request->tags;
-        $data['speciality_id']  = $request->speciality_id;
-        $data['reporter_id']    = $request->reporter_id;
-        $data['meta_keyword']    = $request->meta_keyword;
-        $data['meta_description']    = $request->meta_description;
-        if($request->status){
-            $data['status']     = 1 ;
-        }else{
-            $data['status']     = 0 ;
-        }
-        if($request->breaking_news){
-            $data['breaking_news'] = 1 ;
-        }else{
-            $data['breaking_news'] = 0 ;
-        }
-        $data['image']          = json_encode($news_image_urls);
-        $data['user_id']        = Auth::user()->id;
+        $data['title']            = $request->title;
+        $data['dzongkha_title']   = $request->input('dzongkha_title');
+        $data['location']         = $request->input('location') ?: 'Thimphu';
+        $data['summary']          = trim($request->summary);
+        $data['description']      = trim($request->description);
+        $data['subcategory_id']   = $request->subcategory_id;
+        $data['date']             = $request->filled('date') ? date('Y-m-d', strtotime($request->date)) : date('Y-m-d');
+        $data['tags']             = $request->input('tags') ?: 'Bhutan,News,' . $data['location'];
+        $data['speciality_id']    = $request->input('speciality_id') ?: (optional(Newsspeciality::first())->id ?? 1);
+        $data['reporter_id']      = $request->input('reporter_id') ?: Auth::user()->id;
+        $data['meta_keyword']     = $request->input('meta_keyword') ?: $data['title'];
+        $data['meta_description'] = $request->input('meta_description') ?: $data['summary'];
+        $data['status']           = $request->boolean('status') ? 1 : 0;
+        $data['breaking_news']    = $request->boolean('breaking_news') ? 1 : 0;
+        $data['image']            = json_encode($news_image_urls);
+        $data['user_id']          = Auth::user()->id;
         $createdNews = News::create($data);
-        recordNewsroomAudit('news.created', 'News', $createdNews->id, 'Published/saved article: ' . $createdNews->title);
+
+        if ($request->filled('source_tip_id')) {
+            NewsTip::where('id', $request->source_tip_id)->update([
+                'status' => 'assigned',
+                'assigned_reporter_id' => $data['reporter_id'],
+                'admin_notes' => 'Converted to article #' . $createdNews->id,
+            ]);
+        }
+
+        recordNewsroomAudit('news.created', 'News', $createdNews->id, 'Created article: ' . $createdNews->title);
 
         //post count
         $postcount                  = Newscategory::where('id',$request->category_id)->value('post_counter');
@@ -139,18 +143,20 @@ class NewsController extends Controller
              'image.*'=>'required|image|mimes:jpeg,png,jpg,gif,svg,webp|max:4096',
          ]);
          $getimages = json_decode($news->image);
-         if ($getimages){
+         if (is_array($getimages)){
              foreach ($getimages as $image){
-                 if (File::exists($image)){
+                 if ($image && ! str_starts_with($image, 'public/uploads/images/bhutan/') && File::exists($image)){
                      unlink($image);
                  }
              }
          }
+         $news_image_url = [];
+         $news_destinationPath = base_path() . '/public/uploads/images/newsimages/';
+         File::ensureDirectoryExists($news_destinationPath);
          foreach ($request->file('image') as $image) {
              $news_imagename        = $image->getClientOriginalName();
              $news_image            = 'maannewsimage' . date('dmY_His') . '_' . $news_imagename;
              $news_image_url[]      = 'public/uploads/images/newsimages/' . $news_image;
-             $news_destinationPath  = base_path() . '/public/uploads/images/newsimages/';
              $news_success          = $image->move($news_destinationPath, $news_image);
          }
          if ($news_success){
@@ -197,7 +203,7 @@ class NewsController extends Controller
         $images = json_decode($news->image);
         if (is_array($images)) {
             foreach ($images as $image){
-                if ($image && File::exists($image)){
+                if ($image && ! str_starts_with($image, 'public/uploads/images/bhutan/') && File::exists($image)){
                     unlink($image);
                 }
             }

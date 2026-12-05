@@ -44,7 +44,7 @@ class AjaxController extends Controller
             }
             if ($request->statustext=='News Category'){
                 Newscategory::where('id',$request->id)->update(['menu_publish'=>$request->status]);
-
+                \Illuminate\Support\Facades\Artisan::call('route:clear');
             }
             if ($request->statustext=='Footer Status'){
                 Footer::where('id',$request->id)->update(['status'=>$request->status]);
@@ -57,6 +57,10 @@ class AjaxController extends Controller
             if ($request->statustext=='Header'){
                 Header::where('id',$request->id)->update(['status'=>$request->status]);
 
+            }
+
+            if (function_exists('recordNewsroomAudit')) {
+                recordNewsroomAudit('ajax.status_toggle', (string) $request->statustext, $request->id, 'Set status=' . $request->status);
             }
             //is active ..
             if ( in_array('Active', $statusLastText)) {

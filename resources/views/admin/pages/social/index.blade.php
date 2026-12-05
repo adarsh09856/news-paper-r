@@ -1,4 +1,4 @@
-@extends('admin.master')
+﻿@extends('admin.master')
 
 @section('main_content')
     <style>
@@ -42,7 +42,7 @@
                                     <h3 class="card-title">{{ __('Social Info') }}</h3>
                                 </div>
                                 <div class="col-2">
-                                    @if( Auth::user()->permissions->contains('slug','create'))
+                                    @if( Auth::user()->hasPermission('create'))
                                         <button type="button" class="btn btn-sm btn-success float-right mb-3" data-toggle="modal" data-target="#modal-default"><span class="fas fa-plus"></span>
                                             {{ __('Add Info') }}
                                         </button>
@@ -75,7 +75,7 @@
                                                 <td class="maanaction">
                                                     <div class="row" id="maanaction-in">
                                                         {{--edit opiton--}}
-                                                        @if(Auth::user()->permissions->contains('slug','edit'))
+                                                        @if(Auth::user()->hasPermission('edit'))
                                                             <a href=""  class="edit-item" id="edit-item_{{$social->id}}"
                                                                data-toggle="modal" data-target="#modal-default-edit" data-id ="{{$social->id}}" data-url="{{$social->url}}" data-icon_code="{{$social->icon_code}}"
                                                                data-follower="{{$social->follower}}" >
@@ -84,7 +84,7 @@
 
                                                         @endif
                                                         {{-- delete option--}}
-                                                        @if(Auth::user()->permissions->contains('slug','delete'))
+                                                        @if(Auth::user()->hasPermission('delete'))
 
                                                             <form class="archiveItem" action="{{ route('admin.social.destroy',$social->id) }}" method="post" >
                                                                 @csrf

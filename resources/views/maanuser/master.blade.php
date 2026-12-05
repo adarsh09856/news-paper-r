@@ -5,8 +5,8 @@
     <meta name="viewport" content="{{ __('width=device-width, initial-scale=1') }}">
     <!-- favicon -->
     <link rel="icon" href="{{ asset(config('app.icon')) }}">
-    <meta name="csrf-token">
-    <title>{{ __('MAAN|LMS') }}</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Druk Gi Khabar — Reader Portal</title>
     <!-- Google Font: Source Sans Pro -->
     <link rel="stylesheet" href="{{ asset('public/admin/fonts/google-font-sans-pro.css') }}">
     <!-- Font Awesome -->
@@ -16,15 +16,10 @@
     <!-- Theme style -->
     <link rel="stylesheet" href="{{ asset('public/admin/dist/css/adminlte.min.css') }}">
     <link rel="stylesheet" href="{{ asset('public/admin/css/maan-custom.css') }}">
-
+    <link rel="stylesheet" href="{{ asset('public/admin/css/druk-admin-glass.css') }}?v=20261205">
 </head>
-<body class="hold-transition sidebar-mini layout-fixed">
+<body class="hold-transition sidebar-mini layout-fixed druk-admin-body">
 <div class="wrapper">
-
-    <!-- Preloader -->
-    <div class="preloader flex-column justify-content-center align-items-center">
-        <img class="animation__shake" src="{{ asset(config('app.icon')) }}" alt="AdminLTELogo" height="60" width="60">
-    </div>
 
     <!-- Navbar -->
     @include('maanuser.partials.header')
@@ -60,8 +55,6 @@
 <script src="{{ asset('public/admin/plugins/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
 
 <script src="{{ asset('public/admin/dist/js/adminlte.js') }}"></script>
-<!-- AdminLTE for demo purposes -->
-<script src="{{ asset('public/admin/dist/js/demo.js') }}"></script>
 
 </body>
 </html>

@@ -1,4 +1,4 @@
-@extends('admin.master')
+﻿@extends('admin.master')
 
 @section('main_content')
     <style>
@@ -38,12 +38,12 @@
                             <div class="card-header col-12 row ">
 
                                 <div class="col-10">
-                                    <h3 class="card-title">{{ __('Category List') }}</h3>
+                                    <h3 class="card-title font-weight-bold" style="color:#7A1C1C;">{{ __('All News Articles') }}</h3>
                                 </div>
                                 <div class="col-2 ">
-                                    @if(Auth::user()->permissions->contains('slug','create'))
-                                    <a href="{{ route('admin.news.create') }}" class="btn btn-sm btn-success float-right mb-3"><span class="fas fa-plus"></span>
-                                        {{ __('Add') }}
+                                    @if(Auth::user()->hasPermission('create'))
+                                    <a href="{{ route('admin.news.create') }}" class="btn btn-sm btn-druk float-right mb-3"><span class="fas fa-plus"></span>
+                                        {{ __('Add Story') }}
                                     </a>
                                     @endif
                                 </div>
@@ -67,23 +67,26 @@
                                         <tbody>
 
                                         @foreach($newsall as $key=>$news)
+                                            @php
+                                                $thumb = primaryArticleImage($news->image, 'public/uploads/images/bhutan/hero-dzong.webp');
+                                                $slug = !empty($news->news_categoryslug) ? strtolower($news->news_categoryslug) : 'national-news';
+                                                $liveUrl = Route::has($slug . '.details')
+                                                    ? route($slug . '.details', ['id' => $news->id, 'slug' => \Illuminate\Support\Str::slug($news->title)])
+                                                    : url('/');
+                                            @endphp
                                             <tr>
-                                                <td>{{ $loop->iteration }}</td>
-                                                @php
-                                                $images = json_decode($news->image, true);
-                                                @endphp
-
+                                                <td>{{ $newsall->firstItem() + $key }}</td>
                                                 <td>
-                                                    @if($images !='')
-                                                        @foreach($images as $image)
-                                                            @if(File::exists($image))
-                                                    <img src="{{ asset($image) }}" alt="news image">
-                                                            @endif
-                                                        @endforeach
-                                                        @endif
+                                                    <img src="{{ asset($thumb) }}" alt="news image" style="height:70px;width:96px;object-fit:cover;border-radius:6px;">
                                                 </td>
-                                                <td>{{ $news->title }}</td>
-                                                <td>{{ $news->summary }}</td>
+                                                <td>
+                                                    <strong>{{ $news->title }}</strong>
+                                                    @if(!empty($news->dzongkha_title))
+                                                        <div class="small text-muted">{{ $news->dzongkha_title }}</div>
+                                                    @endif
+                                                    <span class="badge badge-light border mt-1">{{ $news->news_category ?: 'News' }} • {{ $news->location ?: 'Thimphu' }}</span>
+                                                </td>
+                                                <td>{{ \Illuminate\Support\Str::limit($news->summary, 95) }}</td>
                                                 <td><div class=" custom-control custom-switch custom-switch-off-danger custom-switch-on-success">
                                                         <input type="checkbox" class="custom-control-input status-item" name="status_{{$news->id}}" id="status_{{$news->id}}" data-id ="{{$news->id}}" data-status-text="News" @if($news->status) checked @endif>
                                                         <label class="custom-control-label" for="status_{{$news->id}}"></label>
@@ -91,21 +94,26 @@
                                                 </td>
                                                 <td>
                                                     <div class=" custom-control custom-switch custom-switch-off-danger custom-switch-on-success">
-                                                        <input type="checkbox" class="custom-control-input status-item" name="status_{{$news->id}}" id="breakingnews_{{$news->id}}" data-idbreaking ="{{$news->id}}" data-status-textbreaking="Breaking News" @if($news->breaking_news) checked @endif>
+                                                        <input type="checkbox" class="custom-control-input status-item" name="breakingnews_{{$news->id}}" id="breakingnews_{{$news->id}}" data-id="{{$news->id}}" data-idbreaking ="{{$news->id}}" data-status-textbreaking="Breaking News" @if($news->breaking_news) checked @endif>
                                                         <label class="custom-control-label" for="breakingnews_{{$news->id}}"></label>
                                                     </div>
                                                 </td>
 
                                                 <td class="maanaction">
-                                                    <div class="row" id="maanaction-in">
+                                                    <div class="row" id="maanaction-in" style="gap:0.45rem;align-items:center;">
+                                                        @if($news->status)
+                                                        <a href="{{ $liveUrl }}" target="_blank" rel="noopener noreferrer" title="View Live on Website">
+                                                            <i class="fa fa-external-link-alt text-success"></i>
+                                                        </a>
+                                                        @endif
                                                         {{--edit opiton--}}
-                                                        @if(Auth::user()->permissions->contains('slug','edit'))
+                                                        @if(Auth::user()->hasPermission('edit'))
                                                         <a href="{{ route('admin.news.edit',$news->id) }}"  class="edit-item" id="edit-item_{{$news->id}}" >
                                                             <i class="fa fa-edit text-info"></i>
                                                         </a>
                                                         @endif
                                                         {{-- delete option--}}
-                                                        @if(Auth::user()->permissions->contains('slug','delete'))
+                                                        @if(Auth::user()->hasPermission('delete'))
                                                         <form class="archiveItem" action="{{ route('admin.news.destroy',$news->id) }}" method="post" >
                                                             @csrf
                                                             @method('delete')

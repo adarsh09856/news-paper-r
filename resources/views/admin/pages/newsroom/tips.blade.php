@@ -60,11 +60,14 @@
                                                 <button type="submit" class="btn btn-sm btn-druk mb-1">Save</button>
                                             </form>
                                         </td>
-                                        <td>
+                                        <td class="d-flex flex-column" style="gap:0.35rem;">
+                                            <a href="{{ route('admin.news.create', ['tip_id' => $tip->id]) }}" class="btn btn-xs btn-druk-gold text-nowrap" title="Convert tip into news draft">
+                                                <i class="fas fa-newspaper mr-1"></i> To Story
+                                            </a>
                                             <form action="{{ route('admin.newsroom.tips.destroy', $tip->id) }}" method="POST" onsubmit="return confirm('Delete this tip?');">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="btn btn-xs btn-outline-danger"><i class="fas fa-trash"></i></button>
+                                                <button type="submit" class="btn btn-xs btn-outline-danger btn-block"><i class="fas fa-trash"></i></button>
                                             </form>
                                         </td>
                                     </tr>

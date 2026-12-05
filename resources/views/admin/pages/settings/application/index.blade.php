@@ -1,4 +1,4 @@
-@extends('admin.master')
+﻿@extends('admin.master')
 
 @section('css_content')
     <style>
@@ -72,7 +72,7 @@
                                                             <h3 class="card-title">{{ __('Settings List') }}</h3>
                                                         </div>
                                                         <div class="col-2 pull-right ">
-                                                            @if(Auth::user()->permissions->contains('slug','create'))
+                                                            @if(Auth::user()->hasPermission('create'))
                                                                 <button type="button" class="btn btn-sm btn-success float-sm-right " data-toggle="modal" data-target="#modal-default"><span class="fas fa-plus"></span>
                                                                     {{ __('Add Name') }}
                                                                 </button>
@@ -110,14 +110,14 @@
                                                                         <td class="maanaction">
                                                                             <div class="row" id="maanaction-in">
                                                                                 {{--edit opiton--}}
-                                                                                @if(Auth::user()->permissions->contains('slug','edit'))
+                                                                                @if(Auth::user()->hasPermission('edit'))
                                                                                     <a href=""  class="edit-item" id="edit-item_{{$setting->id}}" data-toggle="modal" data-target="#modal-default-edit" data-id ="{{$setting->id}}"  data-title ="{{$setting->title}}"  data-name ="{{$setting->name}}"   data-short-name ="{{$setting->short_name}}" data-footer-content ="{{$setting->footer_content}}"data-play-store-url ="{{$setting->play_store_url}}"data-app-store-url ="{{$setting->app_store_url}}"  >
                                                                                         <i class="fa fa-edit text-info"></i>
                                                                                     </a>
                                                                                 @endif
                                                                                 {{-- delete option--}}
                                                                                 @if($loop->iteration>1)
-                                                                                @if(Auth::user()->permissions->contains('slug','delete'))
+                                                                                @if(Auth::user()->hasPermission('delete'))
 
                                                                                     <form class="archiveItem" action="{{ route('admin.settings.destroy',$setting->id) }}" method="post" >
                                                                                         @csrf
@@ -150,7 +150,7 @@
                                                             <h3 class="card-title">{{ __('Settings List') }}</h3>
                                                         </div>
                                                         <div class="col-2 pull-right ">
-                                                            @if(Auth::user()->permissions->contains('slug','create'))
+                                                            @if(Auth::user()->hasPermission('create'))
                                                                 <button type="button" class="btn btn-sm btn-success float-sm-right " data-toggle="modal" data-target="#modal-icon"><span class="fas fa-plus"></span>
                                                                     {{ __('Add Icon') }}
                                                                 </button>
@@ -180,14 +180,14 @@
                                                                         <td class="maanaction">
                                                                             <div class="row" id="maanaction-in">
                                                                                 {{--edit opiton--}}
-                                                                                @if(Auth::user()->permissions->contains('slug','edit'))
+                                                                                @if(Auth::user()->hasPermission('edit'))
                                                                                     <a href=""  class="edit-item"  id="edit-item-icon_{{$setting->id}}" data-toggle="modal" data-target="#modal-icon-edit" data-id ="{{$setting->id}}"  data-favicon ="{{$setting->favicon}}"  data-icon ="{{$setting->icon}}" >
                                                                                         <i class="fa fa-edit text-info"></i>
                                                                                     </a>
                                                                                 @endif
                                                                                 {{-- delete option--}}
                                                                                 @if($loop->iteration>1)
-                                                                                @if(Auth::user()->permissions->contains('slug','delete'))
+                                                                                @if(Auth::user()->hasPermission('delete'))
 
                                                                                     <form class="archiveItem" action="{{ route('admin.setting.destroy',$setting->id) }}" method="post" >
                                                                                         @csrf
@@ -220,7 +220,7 @@
                                                             <h3 class="card-title">{{ __('Settings List') }}</h3>
                                                         </div>
                                                         <div class="col-2 pull-right ">
-                                                            @if(Auth::user()->permissions->contains('slug','create'))
+                                                            @if(Auth::user()->hasPermission('create'))
                                                                 <button type="button" class="btn btn-sm btn-success float-sm-right " data-toggle="modal" data-target="#modal-logo"><span class="fas fa-plus"></span>
                                                                     {{ __('Add Logo') }}
                                                                 </button>
@@ -250,14 +250,14 @@
                                                                         <td class="maanaction">
                                                                             <div class="row" id="maanaction-in">
                                                                                 {{--edit opiton--}}
-                                                                                @if(Auth::user()->permissions->contains('slug','edit'))
+                                                                                @if(Auth::user()->hasPermission('edit'))
                                                                                     <a href=""  class="edit-item"  id="edit-item-logo_{{$setting->id}}" data-toggle="modal" data-target="#modal-logo-edit" data-id ="{{$setting->id}}"  data-logo ="{{$setting->logo}}"  data-logo-footer ="{{$setting->logo_footer}}" >
                                                                                         <i class="fa fa-edit text-info"></i>
                                                                                     </a>
                                                                                 @endif
                                                                                 {{-- delete option--}}
                                                                                 @if($loop->iteration>1)
-                                                                                @if(Auth::user()->permissions->contains('slug','delete'))
+                                                                                @if(Auth::user()->hasPermission('delete'))
 
                                                                                     <form class="archiveItem" action="{{ route('admin.setting.destroy',$setting->id) }}" method="post" >
                                                                                         @csrf

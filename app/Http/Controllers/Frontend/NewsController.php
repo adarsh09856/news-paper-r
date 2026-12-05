@@ -24,8 +24,9 @@ class NewsController extends Controller
         $newscomments->name = $request->name;
         $newscomments->email = $request->email;
         $newscomments->comment = $request->comment;
+        $newscomments->status = 1;
         $newscomments->save();
-        return redirect()->back();
+        return redirect()->back()->with('comment_success', 'Thank you! Your comment has been published.');
     }
 
     public function maanNews($newscategory)
@@ -68,7 +69,7 @@ class NewsController extends Controller
         //update
         News::where('id',$id)->update($data) ;
         // get comments
-        $newscomments = Newscomment::where('news_id',$id)->paginate(10);
+        $newscomments = Newscomment::where('news_id',$id)->where('status', 1)->orderByDesc('id')->paginate(10);
 
         $getnews = News::join('newssubcategories','news.subcategory_id','=','newssubcategories.id')
             ->join('newscategories','newssubcategories.category_id','=','newscategories.id')

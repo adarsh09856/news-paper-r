@@ -1,4 +1,4 @@
-@extends('admin.master')
+﻿@extends('admin.master')
 
 @section('main_content')
 
@@ -36,7 +36,7 @@
                                 </div>
                                 <div class="col-2 ">
 
-                                    @if(Auth::user()->permissions->contains('slug','create'))
+                                    @if(Auth::user()->hasPermission('create'))
                                     <a href="{{ route('admin.blog.create') }}" class="btn btn-sm btn-success float-right mb-3"><span class="fas fa-plus"></span>
                                         {{ __('Add') }}
                                     </a>
@@ -75,13 +75,13 @@
                                                 <td class="maanaction">
                                                     <div class="row" id="maanaction-in">
                                                         {{--edit opiton--}}
-                                                        @if(Auth::user()->permissions->contains('slug','edit'))
+                                                        @if(Auth::user()->hasPermission('edit'))
                                                         <a href="{{ route('admin.blog.edit',$blog->id) }}"  class="edit-item" id="edit-item_{{$blog->id}}" >
                                                             <i class="fa fa-edit text-info"></i>
                                                         </a>
                                                         @endif
                                                         {{-- delete option--}}
-                                                        @if(Auth::user()->permissions->contains('slug','delete'))
+                                                        @if(Auth::user()->hasPermission('delete'))
 
                                                         <form class="archiveItem" action="{{ route('admin.blog.destroy',$blog->id) }}" method="post" >
                                                             @csrf

@@ -433,22 +433,33 @@
                 </div>
 
                 <div style="margin-top:1rem;display:grid;gap:1rem;">
+                    @if(session('comment_success'))
+                        <div class="druk-alert-success" role="status">{{ session('comment_success') }}</div>
+                    @endif
                     @foreach($recentComments->take(3) as $cmt)
                         <div style="display:flex;gap:0.75rem;align-items:flex-start;">
                             <span style="width:36px;height:36px;border-radius:9999px;background:var(--gold);color:#1A120E;display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;">
                                 {{ strtoupper(substr($cmt->name, 0, 1)) }}
                             </span>
-                            <div>
+                            <div style="flex:1;">
                                 <strong style="font-size:0.88rem;">{{ $cmt->name }}</strong>
                                 <p style="font-size:0.86rem;color:#4A423D;margin:0.2rem 0 0;">{{ $cmt->comment }}</p>
+                                @if(!empty($cmt->editor_reply))
+                                    <div style="margin-top:0.55rem;border-left:4px solid var(--gold);background:var(--paper);padding:0.6rem 0.85rem;">
+                                        <strong style="font-size:0.78rem;color:var(--maroon);">{{ $cmt->replied_by ?: 'Editor’s reply' }}</strong>
+                                        <p style="font-size:0.83rem;margin:0.2rem 0 0;">{{ $cmt->editor_reply }}</p>
+                                    </div>
+                                @endif
                             </div>
                         </div>
                     @endforeach
 
-                    <div style="margin-left:2rem;border-left:4px solid var(--gold);background:var(--paper);padding:0.75rem 1rem;">
-                        <strong style="font-size:0.82rem;color:var(--maroon);">Editor’s reply</strong>
-                        <p style="font-size:0.84rem;margin:0.25rem 0 0;">Thank you to every reader writing in from across Bhutan’s valleys. Letters and reflections are reviewed daily for our print edition.</p>
-                    </div>
+                    @if($recentComments->take(3)->whereNotNull('editor_reply')->isEmpty())
+                        <div style="margin-left:2rem;border-left:4px solid var(--gold);background:var(--paper);padding:0.75rem 1rem;">
+                            <strong style="font-size:0.82rem;color:var(--maroon);">Editor’s reply</strong>
+                            <p style="font-size:0.84rem;margin:0.25rem 0 0;">Thank you to every reader writing in from across Bhutan’s valleys. Letters and reflections are reviewed daily for our print edition.</p>
+                        </div>
+                    @endif
                 </div>
 
                 @if($firstLeadId)
@@ -535,14 +546,20 @@
 
         <div class="druk-grid-3" style="padding:0 1.65rem 1.5rem;">
             @foreach($latestVideoGalleries->take(3) as $vid)
-                <div style="position:relative;border-radius:0.5rem;overflow:hidden;height:10.5rem;background:#221B18;">
+                <button type="button"
+                        data-open-dialog="druk-video-dialog"
+                        data-video-title="{{ $vid->title }}"
+                        data-video-desc="{{ $vid->description }}"
+                        data-video-src="{{ $vid->video }}"
+                        data-video-option="{{ $vid->video_option }}"
+                        style="text-align:left;border:0;padding:0;cursor:pointer;position:relative;border-radius:0.5rem;overflow:hidden;height:10.5rem;background:#221B18;color:#FFFFFF;">
                     <img src="{{ asset($vid->image ?: 'public/uploads/images/bhutan/rice-terraces.webp') }}" alt="{{ $vid->title }}" style="width:100%;height:100%;object-fit:cover;opacity:0.78;" loading="lazy">
                     <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(0,0,0,0.88), transparent);"></div>
                     <div style="position:absolute;bottom:0;left:0;right:0;padding:0.85rem;">
                         <span style="font-size:0.62rem;background:#DC2626;padding:0.15rem 0.45rem;font-weight:800;border-radius:0.15rem;">▶ VIDEO</span>
-                        <p style="font-size:0.86rem;font-weight:700;margin:0.35rem 0 0;">{{ $vid->title }}</p>
+                        <p style="font-size:0.86rem;font-weight:700;margin:0.35rem 0 0;color:#FFFFFF;">{{ $vid->title }}</p>
                     </div>
-                </div>
+                </button>
             @endforeach
         </div>
 
@@ -733,6 +750,21 @@
         <p style="font-weight:800;margin-bottom:0;">
             — {{ newsroomSetting('editor_name', 'Dorji Wangchuk') }}, {{ newsroomSetting('editor_role', 'Editor-in-Chief') }}
         </p>
+    </div>
+</dialog>
+
+{{-- Video Cinema Preview <dialog> --}}
+<dialog id="druk-video-dialog" class="druk-dialog" aria-labelledby="druk-video-dialog-title">
+    <div class="druk-dialog-head">
+        <div>
+            <div style="font-size:0.68rem;letter-spacing:0.2em;color:var(--gold-light);font-weight:800;">DRUK CINEMA • གསོན་པོའི་བརྙན།</div>
+            <h3 id="druk-video-dialog-title" class="font-display" data-video-modal-title style="margin:0.2rem 0 0;font-size:1.25rem;">Broadcast Story</h3>
+        </div>
+        <button type="button" data-close-dialog style="background:rgba(255,255,255,0.15);color:#FFFFFF;border:0;width:36px;height:36px;border-radius:999px;cursor:pointer;font-size:1.1rem;" aria-label="Close video modal">✕</button>
+    </div>
+    <div class="druk-dialog-body">
+        <div data-video-modal-stage style="border-radius:0.45rem;overflow:hidden;background:#000000;aspect-ratio:16/9;"></div>
+        <p data-video-modal-desc class="druk-prose" style="margin:0.9rem 0 0;font-size:0.92rem;color:var(--muted);"></p>
     </div>
 </dialog>
 @endsection

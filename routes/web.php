@@ -319,12 +319,18 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function (){
 
         Route::get('/polls', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'pollsIndex'])->name('polls');
         Route::post('/polls', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'pollsStore'])->name('polls.store');
+        Route::put('/polls/{poll}', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'pollsUpdate'])->name('polls.update');
         Route::post('/polls/{poll}/activate', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'pollsActivate'])->name('polls.activate');
         Route::delete('/polls/{poll}', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'pollsDestroy'])->name('polls.destroy');
 
         Route::get('/epapers', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'epapersIndex'])->name('epapers');
         Route::post('/epapers', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'epapersStore'])->name('epapers.store');
+        Route::put('/epapers/{epaper}', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'epapersUpdate'])->name('epapers.update');
         Route::delete('/epapers/{epaper}', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'epapersDestroy'])->name('epapers.destroy');
+
+        Route::get('/comments', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'commentsIndex'])->name('comments');
+        Route::put('/comments/{comment}', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'commentsUpdate'])->name('comments.update');
+        Route::delete('/comments/{comment}', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'commentsDestroy'])->name('comments.destroy');
     });
 
     // Reader News Tips Inbox (also accessible to Reporters for assigned tips)

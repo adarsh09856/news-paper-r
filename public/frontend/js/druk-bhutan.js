@@ -365,6 +365,28 @@
             dl.setAttribute('href', openBtn.getAttribute('data-epaper-url'));
           }
         }
+        if (openBtn.hasAttribute('data-video-src')) {
+          var vt = dlg.querySelector('[data-video-modal-title]');
+          var vd = dlg.querySelector('[data-video-modal-desc]');
+          var vs = dlg.querySelector('[data-video-modal-stage]');
+          var src = openBtn.getAttribute('data-video-src') || '';
+          var opt = openBtn.getAttribute('data-video-option') || '';
+          if (vt) vt.textContent = openBtn.getAttribute('data-video-title') || 'Druk Broadcast';
+          if (vd) vd.textContent = openBtn.getAttribute('data-video-desc') || '';
+          if (vs) {
+            vs.innerHTML = '';
+            if (opt === 'Upload Video' && src) {
+              vs.innerHTML = '<video controls autoplay style="width:100%;height:100%;"><source src="' + src + '"></video>';
+            } else {
+              var ytMatch = src.match(/(?:v=|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+              if (ytMatch) {
+                vs.innerHTML = '<iframe src="https://www.youtube.com/embed/' + ytMatch[1] + '" allow="autoplay; encrypted-media" allowfullscreen style="width:100%;height:100%;border:0;"></iframe>';
+              } else {
+                vs.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:#F2D98B;padding:1rem;text-align:center;"><p style="margin-bottom:0.75rem;">External video broadcast</p><a href="' + src + '" target="_blank" rel="noopener noreferrer" class="druk-btn-gold">Open Video Stream</a></div>';
+              }
+            }
+          }
+        }
         if (typeof dlg.showModal === 'function') dlg.showModal();
       }
     }
@@ -372,7 +394,11 @@
     var closeBtn = e.target.closest('[data-close-dialog]');
     if (closeBtn) {
       var parentDlg = closeBtn.closest('dialog');
-      if (parentDlg && typeof parentDlg.close === 'function') parentDlg.close();
+      if (parentDlg) {
+        var stage = parentDlg.querySelector('[data-video-modal-stage]');
+        if (stage) stage.innerHTML = '';
+        if (typeof parentDlg.close === 'function') parentDlg.close();
+      }
     }
   });
 

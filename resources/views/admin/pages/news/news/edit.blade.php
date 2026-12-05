@@ -239,7 +239,7 @@
 
         var config = {
             routes: {
-                newscategory: "{{ URL::to('admin/news/edit') }}"
+                newscategory: "{{ route('admin.news.create') }}"
             }
         };
 

@@ -1,4 +1,4 @@
-@extends('admin.master')
+﻿@extends('admin.master')
 
 @section('main_content')
 
@@ -35,7 +35,7 @@
                                     <h3 class="card-title">{{ __('Sub-category List') }}</h3>
                                 </div>
                                 <div class="col-2 ">
-                                    @if(Auth::user()->permissions->contains('slug','create'))
+                                    @if(Auth::user()->hasPermission('create'))
                                     <button type="button" class="btn btn-sm btn-success float-right mb-3" data-toggle="modal" data-target="#modal-default"><span class="fas fa-plus"></span>
                                         {{ __('Add Sub-category') }}
                                     </button>
@@ -66,13 +66,13 @@
                                                 <td class="maanaction">
                                                     <div class="row" id="maanaction-in">
                                                         {{--edit opiton--}}
-                                                        @if(Auth::user()->permissions->contains('slug','edit'))
+                                                        @if(Auth::user()->hasPermission('edit'))
                                                         <a href=""  class="edit-item" id="edit-item_{{$subcategory->id}}" data-toggle="modal" data-target="#modal-edit" data-id ="{{$subcategory->id}}"  data-name ="{{$subcategory->name}}"data-category_id ="{{$subcategory->category_id}}" >
                                                             <i class="fa fa-edit text-info"></i>
                                                         </a>
                                                         @endif
                                                         {{-- delete option--}}
-                                                        @if(Auth::user()->permissions->contains('slug','delete'))
+                                                        @if(Auth::user()->hasPermission('delete'))
                                                         <form class="archiveItem" action="{{ route('admin.news.subcategory.destroy',$subcategory->id) }}" method="post" >
                                                             @csrf
                                                             @method('delete')

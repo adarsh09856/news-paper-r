@@ -1,4 +1,4 @@
-@extends('admin.master')
+﻿@extends('admin.master')
 
 @section('main_content')
     <style>
@@ -49,7 +49,7 @@
                                     <h3 class="card-title">{{ __('Gallery List') }}</h3>
                                 </div>
                                 <div class="col-2 ">
-                                    @if(Auth::user()->permissions->contains('slug','create'))
+                                    @if(Auth::user()->hasPermission('create'))
                                     <button type="button" class="btn btn-sm btn-success float-right mb-3" data-toggle="modal" data-target="#modal-default"><span class="fas fa-plus"></span>
                                         {{ __('Add Gallery') }}
                                     </button>
@@ -87,14 +87,14 @@
                                                 <td class="maanaction">
                                                     <div class="row" id="maanaction-in">
                                                         {{--edit opiton--}}
-                                                        @if(Auth::user()->permissions->contains('slug','edit'))
+                                                        @if(Auth::user()->hasPermission('edit'))
                                                         <a href="{{route('admin.photogallery.edit',$photogallery->id)}}"  class="edit-item" id="edit-item_{{$photogallery->id}}" >
                                                             <i class="fa fa-edit text-info"></i>
                                                         </a>
 
                                                         @endif
                                                         {{-- delete option--}}
-                                                        @if(Auth::user()->permissions->contains('slug','delete'))
+                                                        @if(Auth::user()->hasPermission('delete'))
 
                                                         <form class="archiveItem" action="{{ route('admin.photogallery.destroy',$photogallery->id) }}" method="post" >
                                                             @csrf

@@ -1,4 +1,4 @@
-@extends('admin.master')
+﻿@extends('admin.master')
 
 @section('css_content')
     <style>
@@ -72,7 +72,7 @@
                                                 <td class="maanaction">
 
                                                     {{-- delete option--}}
-                                                    @if(Auth::user()->permissions->contains('slug','delete'))
+                                                    @if(Auth::user()->hasPermission('delete'))
 
                                                         <form class="archiveItem" action="{{ route('admin.subscriber.destroy',$subscriber->id) }}" method="post" >
                                                             @csrf

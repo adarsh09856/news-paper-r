@@ -41,6 +41,7 @@ class VideogalleryController extends Controller
             $video_url          = 'public/uploads/videos/videogallery/' . $videos;
             //video base path
             $destinationPath    = base_path() . '/public/uploads/videos/videogallery/';
+            File::ensureDirectoryExists($destinationPath);
             $success            = $request->video->move($destinationPath, $videos);
             if ($success){
                 $video_urls     = $video_url ;
@@ -104,6 +105,7 @@ class VideogalleryController extends Controller
             $video_url          = 'public/uploads/videos/videogallery/' . $videos;
             //video base path
             $destinationPath    = base_path() . '/public/uploads/videos/videogallery/';
+            File::ensureDirectoryExists($destinationPath);
             $success            = $request->video->move($destinationPath, $videos);
             if ($success){
                 $video_urls     = $video_url ;
@@ -145,7 +147,7 @@ class VideogalleryController extends Controller
     {
         if (File::exists($videogallery->video)){
             unlink($videogallery->video);
-        }if (File::exists($videogallery->image)){
+        }if ($videogallery->image && ! str_starts_with($videogallery->image, 'public/uploads/images/bhutan/') && File::exists($videogallery->image)){
             unlink($videogallery->image);
         }
         $videogallery->delete();

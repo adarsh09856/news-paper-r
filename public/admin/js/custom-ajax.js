@@ -5,7 +5,7 @@
 * */
 "use strict";
 $(document).ready(function(){
-    $.ajaxSetup({ headers: { "X-CSRF-TOKEN": $('meta[name="csrf-token"]') } });
+    $.ajaxSetup({ headers: { "X-CSRF-TOKEN": $('meta[name="csrf-token"]').attr('content') } });
 // news category
     $("#newscategory_id").on("change",function (){
 
@@ -157,106 +157,43 @@ $(document).ready(function(){
 
 });
 /** =====================**
- * blog published
- * blog unpublished
+ * Delegated Publish & Breaking Status Switch Handlers
  **=======================*/
-$('.status-item').each(function () {
-    var container = $(this);
-    var service = container.data('id');
-    //publish unpublish
-    $('#menu_publish_'+service).on('click',function () {
-        var id = $('#menu_publish_'+service).data('id');
-        var statustext = $('#menu_publish_'+service).data('status-text');
-        if ($('#menu_publish_'+service).is(":checked"))
-        {
-            var status = 1
-        }else {
-            var status = 0
-        }
-        //call ajax function
-        ajaxFunction(id,statustext,status);
+$(document).on('change', '.status-item', function () {
+    var $el = $(this);
+    var status = $el.is(':checked') ? 1 : 0;
 
-    })
-    //publish unpublish
-    $('#status_'+service).on('click',function () {
-        var id = $('#status_'+service).data('id');
-        var statustext = $('#status_'+service).data('status-text');
+    if ($el.data('status-textbreaking')) {
+        var breakingId = $el.data('idbreaking') || $el.data('id');
+        ajaxFunction(breakingId, $el.data('status-textbreaking'), status);
+        return;
+    }
 
-        if ($('#status_'+service).is(":checked"))
-        {
-            var status = 1
-        }else {
-            var status = 0
-        }
+    if ($el.data('idcontactus')) {
+        ajaxFunction($el.data('idcontactus'), $el.data('status-textcontactus'), status);
+        return;
+    }
 
-        //call ajax function
-       ajaxFunction(id,statustext,status);
-    });
-    $('#breakingnews_'+service).on('click',function () {
-        var id = $('#breakingnews_'+service).data('idbreaking');
-        var statustext = $('#breakingnews_'+service).data('status-textbreaking');
+    if ($el.data('id-isactive')) {
+        ajaxFunction($el.data('id-isactive'), $el.data('status-text'), status);
+        setTimeout(function () { window.location.reload(); }, 500);
+        return;
+    }
 
-        if ($('#breakingnews_'+service).is(":checked"))
-        {
-            var status = 1
-        }else {
-            var status = 0
-        }
-        //call ajax function
-       ajaxFunction(id,statustext,status);
+    var id = $el.data('id');
+    var statustext = $el.data('status-text');
+    if (id !== undefined && statustext) {
+        ajaxFunction(id, statustext, status);
+    }
+});
 
-    });
-    //contact us
-    $('#contactus_'+service).on('click',function () {
-
-        var id = $('#contactus_'+service).data('idcontactus');
-        var statustext = $('#contactus_'+service).data('status-textcontactus');
-        if ($('#contactus_'+service).is(":checked"))
-        {
-            var status = 1
-        }else {
-            var status = 0
-        }
-        //call ajax function
-       ajaxFunction(id,statustext,status);
-
-    });
-    // is active ...
-    let is_active = '#is_active_'+service ;
-    $(is_active).on('click',function () {
-
-        var id = $(is_active).data('id-isactive');
-        var statustext = $(is_active).data('status-text');
-
-        if ($(is_active).is(":checked"))
-        {
-            var status = 1
-        }else {
-            var status = 0
-        }
-        //call ajax function
-       ajaxFunction(id,statustext,status);
-
-        setTimeout(function (){
-            window.location.reload(true);
-            //location.reload();
-        },500)
-
-    });
-    $('#theme_active_'+service).on('click',function () {
-        var id = $('#theme_active_'+service).data('id');
-        let is_active = $('#theme_active_'+service).data('is-active');
-        var statustext = $('#theme_active_'+service).data('status-text');
-        if (is_active!=1)
-        {
-            var status = 1
-        }else {
-            var status = 0
-        }
-        //call ajax function
-        ajaxFunction(id,statustext,status);
-
-    });
+$(document).on('click', '[id^="theme_active_"]', function () {
+    var $el = $(this);
+    var id = $el.data('id');
+    var isActive = $el.data('is-active');
+    var statustext = $el.data('status-text');
+    var status = (isActive != 1) ? 1 : 0;
+    ajaxFunction(id, statustext, status);
 });
 //theme color change
 

@@ -62,9 +62,20 @@
                                             <span class="badge badge-{{ $poll->is_active ? 'success' : 'secondary' }}">{{ $poll->is_active ? 'ACTIVE LIVE' : 'ARCHIVED' }}</span>
                                             <h5 class="font-weight-bold mt-2 mb-1">{{ $poll->question }}</h5>
                                         </div>
-                                        <div class="d-flex">
+                                        <div class="d-flex" style="gap:0.3rem;">
+                                            <button type="button"
+                                                    class="btn btn-xs btn-outline-info edit-poll-btn"
+                                                    data-toggle="modal"
+                                                    data-target="#editPollModal"
+                                                    data-url="{{ route('admin.newsroom.polls.update', $poll->id) }}"
+                                                    data-kicker="{{ $poll->kicker }}"
+                                                    data-question="{{ $poll->question }}"
+                                                    data-dz="{{ $poll->dzongkha_question }}"
+                                                    data-options='@json($poll->options->map(function($o){ return ["id"=>$o->id,"label"=>$o->label]; }))'>
+                                                <i class="fas fa-edit"></i>
+                                            </button>
                                             @if(!$poll->is_active)
-                                                <form action="{{ route('admin.newsroom.polls.activate', $poll->id) }}" method="POST" class="mr-1">
+                                                <form action="{{ route('admin.newsroom.polls.activate', $poll->id) }}" method="POST">
                                                     @csrf
                                                     <button type="submit" class="btn btn-xs btn-druk-gold">Set Live</button>
                                                 </form>
@@ -95,6 +106,34 @@
         </div>
     </section>
 </div>
+
+<div class="modal fade" id="editPollModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content druk-glass-card">
+            <div class="modal-header">
+                <h5 class="modal-title font-weight-bold" style="color:#7A1C1C;">Edit Reader Poll</h5>
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <form id="editPollForm" method="POST" action="">
+                @csrf
+                @method('PUT')
+                <div class="modal-body">
+                    <div class="form-group"><label>Kicker</label><input type="text" name="kicker" id="ep_kicker" class="form-control"></div>
+                    <div class="form-group"><label>Question</label><input type="text" name="question" id="ep_question" required class="form-control"></div>
+                    <div class="form-group"><label>Dzongkha Question</label><input type="text" name="dzongkha_question" id="ep_dz" class="form-control"></div>
+                    <div class="form-group">
+                        <label>Answer Options</label>
+                        <div id="ep_options_container"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-druk btn-sm">Update Poll</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 @endsection
 
 @section('js_content')
@@ -106,6 +145,19 @@ document.getElementById('add-poll-opt-btn').addEventListener('click', function (
     inp.className = 'form-control mb-2';
     inp.placeholder = 'Another option';
     document.getElementById('poll-options-wrap').appendChild(inp);
+});
+
+$(document).on('click', '.edit-poll-btn', function () {
+    var b = $(this);
+    $('#editPollForm').attr('action', b.data('url'));
+    $('#ep_kicker').val(b.data('kicker'));
+    $('#ep_question').val(b.data('question'));
+    $('#ep_dz').val(b.data('dz'));
+    var box = $('#ep_options_container').empty();
+    var opts = b.data('options') || [];
+    opts.forEach(function (opt) {
+        box.append($('<input>').attr({type:'text', name:'options[' + opt.id + ']', required:true, class:'form-control mb-2'}).val(opt.label));
+    });
 });
 </script>
 @endsection

@@ -104,6 +104,10 @@
                         Reader Voices ({{ $newscomments->total() }})
                     </h3>
 
+                    @if(session('comment_success'))
+                        <div class="druk-alert-success" role="status">{{ session('comment_success') }}</div>
+                    @endif
+
                     <div style="display:grid;gap:0.85rem;margin-bottom:1.5rem;">
                         @forelse($newscomments as $comment)
                             <div style="background:var(--paper);border:1px solid var(--line);border-radius:0.4rem;padding:0.9rem 1rem;">
@@ -112,6 +116,12 @@
                                     <span>{{ optional($comment->created_at)->format('d M Y') }}</span>
                                 </div>
                                 <p style="margin:0.35rem 0 0;font-size:0.9rem;">{{ $comment->comment }}</p>
+                                @if(!empty($comment->editor_reply))
+                                    <div style="margin-top:0.65rem;border-left:4px solid var(--gold);background:#FFFFFF;padding:0.55rem 0.85rem;">
+                                        <strong style="font-size:0.76rem;color:var(--maroon);">{{ $comment->replied_by ?: 'Editor’s reply' }}</strong>
+                                        <p style="margin:0.2rem 0 0;font-size:0.85rem;">{{ $comment->editor_reply }}</p>
+                                    </div>
+                                @endif
                             </div>
                         @empty
                             <p style="font-size:0.86rem;color:var(--muted);margin:0;">Be the first reader to comment on this report.</p>

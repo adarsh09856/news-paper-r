@@ -1,4 +1,4 @@
-@extends('admin.master')
+﻿@extends('admin.master')
 
 @section('main_content')
 
@@ -36,7 +36,7 @@
                                 </div>
                                 <div class="col-2 ">
 
-                                    @if(Auth::user()->permissions->contains('slug','create'))
+                                    @if(Auth::user()->hasPermission('create'))
                                         <button type="button" class="btn btn-sm btn-success float-right mb-3" data-toggle="modal" data-target="#modal-default"><span class="fas fa-plus"></span>
                                             {{ __('Add Category') }}
                                         </button>
@@ -66,14 +66,14 @@
                                                 <td class="maanaction">
                                                     <div class="row" id="maanaction-in">
 
-                                                        @if(Auth::user()->permissions->contains('slug','edit'))
+                                                        @if(Auth::user()->hasPermission('edit'))
                                                             <a href=""  class="edit-item" id="edit-item_{{$category->id}}" data-toggle="modal" data-target="#modal-edit" data-id ="{{$category->id}}"  data-name ="{{$category->name}}" >
                                                                 <i class="fa fa-edit text-info"></i>
                                                             </a>
 
                                                         @endif
                                                         {{-- delete option--}}
-                                                        @if(Auth::user()->permissions->contains('slug','delete'))
+                                                        @if(Auth::user()->hasPermission('delete'))
                                                             <form class="archiveItem" action="{{ route('admin.blog.category.destroy',$category->id) }}" method="post" >
                                                                 @csrf
                                                                 @method('delete')

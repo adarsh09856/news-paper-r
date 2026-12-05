@@ -1,4 +1,4 @@
-@extends('admin.master')
+﻿@extends('admin.master')
 
 @section('main_content')
 
@@ -35,7 +35,7 @@
                                     <h3 class="card-title">{{ __('Theme List') }}</h3>
                                 </div>
                                 {{--<div class="col-2 ">
-                                    @if(Auth::user()->permissions->contains('slug','create'))
+                                    @if(Auth::user()->hasPermission('create'))
                                         <button type="button" class="btn btn-sm btn-success float-right mb-3" data-toggle="modal" data-target="#modal-default"><span class="fas fa-plus"></span>
                                             {{ __('Add') }}
                                         </button>

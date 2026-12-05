@@ -68,6 +68,31 @@
          ][$this->roleSlug()] ?? ucfirst($this->roleSlug());
      }
 
+     public function hasPermission(string $slug): bool
+     {
+         if ($this->hasRole('super-admin', 'admin', 'editor')) {
+             return true;
+         }
+
+         if ($this->permissions && $this->permissions->contains('slug', $slug)) {
+             return true;
+         }
+
+         if ($this->roles) {
+             foreach ($this->roles as $role) {
+                 if ($role->permissions && $role->permissions->contains('slug', $slug)) {
+                     return true;
+                 }
+             }
+         }
+
+         if ((string) $this->user_type === '0' && in_array($slug, ['view', 'create', 'edit'], true)) {
+             return true;
+         }
+
+         return false;
+     }
+
  }
 
 

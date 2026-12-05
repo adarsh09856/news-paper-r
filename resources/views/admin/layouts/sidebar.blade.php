@@ -81,6 +81,12 @@
                             <p>{{ __('e-Paper Editions') }}</p>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a href="{{ route('admin.newsroom.comments') }}" class="nav-link {{ Request::routeIs('admin.newsroom.comments*') ? 'active' : '' }}">
+                            <i class="nav-icon fas fa-comments"></i>
+                            <p>{{ __('Reader Comments') }}</p>
+                        </a>
+                    </li>
                 @endif
 
                 <li class="nav-item">

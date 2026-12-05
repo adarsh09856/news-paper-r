@@ -1,4 +1,4 @@
-@extends('admin.master')
+﻿@extends('admin.master')
 
 @section('main_content')
     <style>
@@ -41,7 +41,7 @@
                                     <h3 class="card-title">{{ __('User List') }}</h3>
                                 </div>
                                 <div class="col-2 ">
-                                    @if(Auth::user()->permissions->contains('slug','create'))
+                                    @if(Auth::user()->hasPermission('create'))
 
                                     <a href="{{ route('admin.user.create') }}" class="btn btn-sm btn-success float-right mb-3"><span class="fas fa-plus"></span>
                                         {{ __('Add') }}
@@ -103,7 +103,7 @@
                                                 <td class="maanaction">
                                                     <div class="row" id="maanaction-in">
                                                         {{--edit opiton--}}
-                                                        @if(Auth::user()->permissions->contains('slug','edit'))
+                                                        @if(Auth::user()->hasPermission('edit'))
 
                                                             @if($user->user_type==4 &&$user->id==1)
 
@@ -114,7 +114,7 @@
                                                                 @endif
                                                         @endif
                                                         {{-- delete option --}}
-                                                        @if(Auth::user()->permissions->contains('slug','delete'))
+                                                        @if(Auth::user()->hasPermission('delete'))
 
                                                             @if($user->user_type==4 &&$user->id==1)
 

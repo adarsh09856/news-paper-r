@@ -114,9 +114,21 @@
                                                 </div>
                                             </div>
                                             <div class="form-group row">
-                                                <label class="col-sm-3 col-md-3 col-form-label" for="exampleInputNationalId">{{ __('National ID') }}</label>
+                                                <label class="col-sm-3 col-md-3 col-form-label" for="bureau_location">{{ __('Bureau Dzongkhag') }}</label>
+                                                <div class="col-sm-8 col-md-8">
+                                                    <input type="text" class="form-control" name="bureau_location" id="bureau_location" value="{{ $reporter->bureau_location ?: 'Thimphu' }}">
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label class="col-sm-3 col-md-3 col-form-label" for="beat_title">{{ __('Reporting Beat') }}</label>
+                                                <div class="col-sm-8 col-md-8">
+                                                    <input type="text" class="form-control" name="beat_title" id="beat_title" value="{{ $reporter->beat_title ?: 'District Correspondent' }}">
+                                                </div>
+                                            </div>
+                                            <div class="form-group row">
+                                                <label class="col-sm-3 col-md-3 col-form-label" for="exampleInputNationalId">{{ __('National ID (optional)') }}</label>
                                                 <div class="col-sm-8 co-md-8">
-                                                    <input type="text" class="form-control" name="national_id" id="national_id" placeholder="national id" value="{{ $reporter->national_id }}" required>
+                                                    <input type="text" class="form-control" name="national_id" id="national_id" placeholder="national id" value="{{ $reporter->national_id }}">
                                                     @error('national_id')
                                                     <span class="text-danger">
                                                         {{$message}}
@@ -126,9 +138,9 @@
                                                 </div>
                                             </div>
                                             <div class="form-group row">
-                                                <label class="col-sm-3 col-md-3 col-form-label" for="exampleInputFatherName">{{ __('Father Name') }}</label>
+                                                <label class="col-sm-3 col-md-3 col-form-label" for="exampleInputFatherName">{{ __('Father Name (optional)') }}</label>
                                                 <div class="col-sm-8 co-md-8">
-                                                    <input type="text" class="form-control" name="father_name" id="father_name" placeholder="Father name" value="{{ $reporter->father_name }}" required>
+                                                    <input type="text" class="form-control" name="father_name" id="father_name" placeholder="Father name" value="{{ $reporter->father_name }}">
                                                     @error('father_name')
                                                     <span class="text-danger">
                                                         {{$message}}
@@ -138,9 +150,9 @@
                                                 </div>
                                             </div>
                                             <div class="form-group row">
-                                                <label class="col-sm-3 col-md-3 col-form-label" for="exampleInputMotherName">{{ __('Mother Name') }}</label>
+                                                <label class="col-sm-3 col-md-3 col-form-label" for="exampleInputMotherName">{{ __('Mother Name (optional)') }}</label>
                                                 <div class="col-sm-8 co-md-8">
-                                                    <input type="text" class="form-control" name="mother_name" id="mother_name" placeholder="Mother name" value="{{ $reporter->mother_name }}" required>
+                                                    <input type="text" class="form-control" name="mother_name" id="mother_name" placeholder="Mother name" value="{{ $reporter->mother_name }}">
                                                     @error('mother_name')
                                                     <span class="text-danger">
                                                         {{$message}}

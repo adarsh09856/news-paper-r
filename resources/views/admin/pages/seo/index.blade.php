@@ -1,4 +1,4 @@
-@extends('admin.master')
+﻿@extends('admin.master')
 
 @section('css_content')
     <style>
@@ -70,7 +70,7 @@
                                                             <h3 class="card-title">{{ __('SEO Optimization') }}</h3>
                                                         </div>
                                                         <div class="col-2 pull-right ">
-                                                            @if(Auth::user()->permissions->contains('slug','create'))
+                                                            @if(Auth::user()->hasPermission('create'))
                                                                 <button type="button" class="btn btn-sm btn-success float-sm-right " data-toggle="modal" data-target="#modal-default"><span class="fas fa-plus"></span>
                                                                     {{ __('Add') }}
                                                                 </button>
@@ -107,14 +107,14 @@
                                                                         <td class="maanaction">
                                                                             <div class="row" id="maanaction-in">
                                                                                 {{--edit opiton--}}
-                                                                                @if(Auth::user()->permissions->contains('slug','edit'))
+                                                                                @if(Auth::user()->hasPermission('edit'))
                                                                                     <a href=""  class="edit-item" id="edit-item_{{$seooptimization->id}}" data-toggle="modal" data-target="#modal-default-edit" data-id ="{{$seooptimization->id}}"  data-keywords ="{{$seooptimization->keywords}}"  data-author ="{{$seooptimization->author}}"   data-meta-title ="{{$seooptimization->meta_title}}" data-meta-description ="{{$seooptimization->meta_description}}" data-google-analytics ="{{$seooptimization->google_analytics}}"  >
                                                                                         <i class="fa fa-edit text-info"></i>
                                                                                     </a>
                                                                                 @endif
                                                                                 {{-- delete option--}}
                                                                                 @if($loop->iteration>1)
-                                                                                @if(Auth::user()->permissions->contains('slug','delete'))
+                                                                                @if(Auth::user()->hasPermission('delete'))
 
                                                                                     <form class="archiveItem" action="{{ route('admin.settings.destroy',$seooptimization->id) }}" method="post" >
                                                                                         @csrf
@@ -147,7 +147,7 @@
                                                             <h3 class="card-title">{{ __('Sitemap') }}</h3>
                                                         </div>
                                                         <div class="col-2 pull-right ">
-                                                            @if(Auth::user()->permissions->contains('slug','create'))
+                                                            @if(Auth::user()->hasPermission('create'))
                                                                 <a href="{{ route('admin.seo.sitemap') }}" class="btn btn-sm btn-success float-sm-right "><span class="fas fa-plus"></span>
                                                                     {{ __('Generate Sitemap') }}
                                                                 </a>

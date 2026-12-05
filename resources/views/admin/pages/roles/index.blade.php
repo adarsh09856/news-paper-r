@@ -1,4 +1,4 @@
-@extends('admin.master')
+﻿@extends('admin.master')
 
 @section('css_content')
     <style>
@@ -83,13 +83,13 @@
                                                             {{__('Not Editable')}}
                                                         @else
                                                             {{--edit opiton--}}
-                                                            @if(Auth::user()->permissions->contains('slug','edit'))
+                                                            @if(Auth::user()->hasPermission('edit'))
                                                                 <a href="{{ route('admin.role.edit',$role->id) }}"  class="edit-item"  >
                                                                     <i class="fa fa-edit text-info"></i>
                                                                 </a>
                                                             @endif
                                                             {{-- delete option--}}
-                                                            @if(Auth::user()->permissions->contains('slug','delete'))
+                                                            @if(Auth::user()->hasPermission('delete'))
 
                                                                 <form class="archiveItem" action="{{ route('admin.role.destroy',$role->id) }}" method="post" >
                                                                     @csrf

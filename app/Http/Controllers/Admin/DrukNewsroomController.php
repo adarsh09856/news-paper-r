@@ -7,6 +7,7 @@ use App\Models\BhutanEvent;
 use App\Models\Epaper;
 use App\Models\News;
 use App\Models\Newscategory;
+use App\Models\Newscomment;
 use App\Models\NewsroomAuditLog;
 use App\Models\NewsroomSetting;
 use App\Models\NewsTip;
@@ -187,6 +188,40 @@ class DrukNewsroomController extends Controller
         return redirect()->route('admin.newsroom.polls');
     }
 
+    public function pollsUpdate(Request $request, Poll $poll)
+    {
+        $request->validate([
+            'question' => 'required|string|max:255',
+            'dzongkha_question' => 'nullable|string|max:255',
+            'kicker' => 'nullable|string|max:80',
+            'options' => 'nullable|array',
+            'options.*' => 'nullable|string|max:180',
+        ]);
+
+        DB::transaction(function () use ($request, $poll) {
+            $poll->update([
+                'kicker' => $request->input('kicker') ?: 'READER POLL',
+                'question' => $request->question,
+                'dzongkha_question' => $request->dzongkha_question,
+            ]);
+
+            if (is_array($request->options)) {
+                foreach ($request->options as $optId => $optLabel) {
+                    if (is_numeric($optId) && trim((string) $optLabel) !== '') {
+                        PollOption::where('poll_id', $poll->id)
+                            ->where('id', (int) $optId)
+                            ->update(['label' => trim($optLabel)]);
+                    }
+                }
+            }
+
+            recordNewsroomAudit('poll.updated', 'Poll', $poll->id, 'Updated poll: ' . $poll->question);
+        });
+
+        $this->setSuccess('Updated');
+        return redirect()->route('admin.newsroom.polls');
+    }
+
     public function pollsDestroy(Poll $poll)
     {
         recordNewsroomAudit('poll.deleted', 'Poll', $poll->id, 'Deleted poll: ' . $poll->question);
@@ -250,6 +285,93 @@ class DrukNewsroomController extends Controller
         recordNewsroomAudit('epaper.created', 'Epaper', $epaper->id, 'Published e-Paper edition: ' . $epaper->title);
         $this->setSuccess('Inserted');
         return redirect()->route('admin.newsroom.epapers');
+    }
+
+    public function epapersUpdate(Request $request, Epaper $epaper)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:180',
+            'dzongkha_title' => 'nullable|string|max:180',
+            'edition_date' => 'required|date',
+            'edition_label' => 'nullable|string|max:40',
+            'pages_count' => 'required|integer|min:1|max:200',
+            'language_label' => 'nullable|string|max:100',
+            'summary' => 'nullable|string|max:1000',
+            'pdf_file' => 'nullable|file|mimes:pdf|max:20480',
+            'cover_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
+        ]);
+
+        if ($request->hasFile('pdf_file')) {
+            if ($epaper->pdf_path && File::exists(base_path($epaper->pdf_path))) {
+                File::delete(base_path($epaper->pdf_path));
+            }
+            $dir = base_path('public/uploads/epapers');
+            File::ensureDirectoryExists($dir);
+            $name = 'epaper_' . date('Ymd_His') . '_' . Str::slug($validated['title']) . '.pdf';
+            $request->file('pdf_file')->move($dir, $name);
+            $epaper->pdf_path = 'public/uploads/epapers/' . $name;
+        }
+
+        if ($request->hasFile('cover_image')) {
+            if ($epaper->cover_image && ! str_starts_with($epaper->cover_image, 'public/uploads/images/bhutan/') && File::exists(base_path($epaper->cover_image))) {
+                File::delete(base_path($epaper->cover_image));
+            }
+            $dir = base_path('public/uploads/epapers');
+            File::ensureDirectoryExists($dir);
+            $name = 'cover_' . date('Ymd_His') . '.' . $request->file('cover_image')->getClientOriginalExtension();
+            $request->file('cover_image')->move($dir, $name);
+            $epaper->cover_image = 'public/uploads/epapers/' . $name;
+        }
+
+        $epaper->title = $validated['title'];
+        $epaper->dzongkha_title = $validated['dzongkha_title'] ?: 'འབྲུག་གི་གནས་ཚུལ།';
+        $epaper->edition_date = $validated['edition_date'];
+        $epaper->edition_label = $validated['edition_label'] ?: 'ARCHIVE';
+        $epaper->pages_count = $validated['pages_count'];
+        $epaper->language_label = $validated['language_label'] ?: 'Dzongkha & English';
+        $epaper->summary = $validated['summary'] ?? $epaper->summary;
+        $epaper->status = $request->boolean('status', true);
+        $epaper->save();
+
+        recordNewsroomAudit('epaper.updated', 'Epaper', $epaper->id, 'Updated e-Paper edition: ' . $epaper->title);
+        $this->setSuccess('Updated');
+        return redirect()->route('admin.newsroom.epapers');
+    }
+
+    public function commentsIndex()
+    {
+        $comments = Newscomment::leftJoin('news', 'newscomments.news_id', '=', 'news.id')
+            ->select('newscomments.*', 'news.title as news_title')
+            ->orderByDesc('newscomments.id')
+            ->paginate(15);
+        return view('admin.pages.newsroom.comments', compact('comments'));
+    }
+
+    public function commentsUpdate(Request $request, Newscomment $comment)
+    {
+        $validated = $request->validate([
+            'status' => 'required|in:0,1',
+            'editor_reply' => 'nullable|string|max:2000',
+        ]);
+
+        $comment->status = (int) $validated['status'];
+        $comment->editor_reply = $validated['editor_reply'] ? trim($validated['editor_reply']) : null;
+        $comment->replied_by = $comment->editor_reply
+            ? (trim(auth()->user()->first_name . ' ' . auth()->user()->last_name) . ' • ' . auth()->user()->roleLabel())
+            : null;
+        $comment->save();
+
+        recordNewsroomAudit('comment.moderated', 'Newscomment', $comment->id, 'Status=' . $comment->status . ' on comment by ' . $comment->name);
+        $this->setSuccess('Updated');
+        return redirect()->route('admin.newsroom.comments');
+    }
+
+    public function commentsDestroy(Newscomment $comment)
+    {
+        recordNewsroomAudit('comment.deleted', 'Newscomment', $comment->id, 'Deleted comment by ' . $comment->name);
+        $comment->delete();
+        $this->setSuccess('Deleted');
+        return redirect()->route('admin.newsroom.comments');
     }
 
     public function epapersDestroy(Epaper $epaper)

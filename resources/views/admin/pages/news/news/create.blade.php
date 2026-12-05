@@ -66,12 +66,18 @@
                                 <!-- form start -->
                                 <form method="POST" action="{{ route('admin.news') }}" enctype="multipart/form-data">
                                     @csrf
+                                    @if(!empty($fromTip))
+                                        <input type="hidden" name="source_tip_id" value="{{ $fromTip->id }}">
+                                        <div class="alert alert-info mb-3">
+                                            <strong>Converting Citizen Tip #{{ $fromTip->id }}</strong> from <em>{{ $fromTip->sender_name }} ({{ $fromTip->location ?: 'Bhutan' }})</em> into an article. Publishing this story will automatically mark the tip as assigned.
+                                        </div>
+                                    @endif
                                     <div class="modal-body">
 
                                         <div class="card-body">
                                             <div class="form-group">
                                                 <label for="exampleInputTitle">{{ __('Title') }}</label>
-                                                <input type="text" class="form-control" name="title" id="title" placeholder="Enter title" value="{{old('title')}}" required>
+                                                <input type="text" class="form-control" name="title" id="title" placeholder="Enter title" value="{{ old('title', !empty($fromTip) ? 'Report from ' . ($fromTip->location ?: 'Bhutan') . ': ' . \Illuminate\Support\Str::limit($fromTip->tip_content, 65) : '') }}" required>
                                                 @error('title')
                                                 <span class="text-danger">
                             {{$message}}
@@ -85,12 +91,12 @@
                                                 </div>
                                                 <div class="col-md-5 form-group">
                                                     <label for="location">{{ __('Dzongkhag / Bureau Location') }}</label>
-                                                    <input type="text" class="form-control" name="location" id="location" placeholder="Thimphu" value="{{old('location', 'Thimphu')}}">
+                                                    <input type="text" class="form-control" name="location" id="location" placeholder="Thimphu" value="{{ old('location', !empty($fromTip) ? ($fromTip->location ?: 'Thimphu') : 'Thimphu') }}">
                                                 </div>
                                             </div>
                                             <div class="form-group">
                                                 <label for="exampleInputSummary">{{ __('Summary') }}</label>
-                                                <textarea class="form-control" name="summary" id="summary_news">{{old('summary')}}</textarea>
+                                                <textarea class="form-control" name="summary" id="summary_news" required>{{ old('summary', !empty($fromTip) ? $fromTip->tip_content : '') }}</textarea>
                                                 @error('summary')
                                                 <span class="text-danger">
                                                 {{$message}}
@@ -102,7 +108,7 @@
                                                 <label for="exampleInputDescription">{{ __('Description') }}</label>
 
                                           <textarea class="form-group" name="description" id="summernote">
-                                            {{old('description')}}
+                                            {{ old('description', !empty($fromTip) ? '<p>' . e($fromTip->tip_content) . '</p><p>Reported from ' . e($fromTip->location ?: 'Bhutan') . ' via Druk Gi Khabar Reader Desk.</p>' : '') }}
                                           </textarea>
 
                                                 @error('description')
@@ -197,7 +203,7 @@
                                             <div class="form-group row">
                                                 <label  class="col-md-3" for="publish">{{ __('Publish / Unpublish') }}</label>
                                                 <div class="col-md-6 custom-control custom-switch custom-switch-off-danger custom-switch-on-success">
-                                                    <input type="checkbox" class="custom-control-input" name="status" id="status">
+                                                    <input type="checkbox" class="custom-control-input" name="status" id="status" checked>
                                                     <label class="custom-control-label" for="status"></label>
                                                 </div>
 

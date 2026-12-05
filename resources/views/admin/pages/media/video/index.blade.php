@@ -1,4 +1,4 @@
-@extends('admin.master')
+﻿@extends('admin.master')
 
 @section('main_content')
     <style>
@@ -47,7 +47,7 @@
                                 </div>
                                 <div class="col-2 ">
 
-                                    @if(Auth::user()->permissions->contains('slug','create'))
+                                    @if(Auth::user()->hasPermission('create'))
                                     <a href="{{route('admin.videogallery.create')}}" class="btn btn-sm btn-success float-right mb-3" ><span class="fas fa-plus"></span>
                                         {{ __('Add Gallery') }}
                                     </a>
@@ -75,18 +75,19 @@
                                                 <td>{{ $loop->iteration }}</td>
                                                 <td>
                                                     @if ( $videogallery->video_option =='Upload Video')
-                                                        <div class="embed-responsive embed-responsive-16by9">
-                                                            <video controls="true" class="embed-responsive-item">
+                                                        <div class="embed-responsive embed-responsive-16by9" style="max-width:180px;">
+                                                            <video controls class="embed-responsive-item">
                                                                 <source src="{{ asset($videogallery->video) }}" type="video/mp4" />
                                                             </video>
                                                         </div>
                                                     @else
-                                                        <iframe src="{{ asset($videogallery->video) }}" allow="fullscreen" ></iframe>
+                                                        <div class="d-flex align-items-center" style="gap:0.5rem;">
+                                                            @if($videogallery->image)
+                                                                <img src="{{ asset($videogallery->image) }}" alt="{{ $videogallery->title }}" style="height:56px;width:88px;object-fit:cover;border-radius:6px;">
+                                                            @endif
+                                                            <a href="{{ $videogallery->video }}" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-druk-gold">Watch Link</a>
+                                                        </div>
                                                     @endif
-
-
-
-
                                                 </td>
                                                 <td>{{ $videogallery->title }}</td>
                                                 <td><div class=" custom-control custom-switch custom-switch-off-danger custom-switch-on-success">
@@ -99,13 +100,13 @@
                                                     <div class="row" id="maanaction-in">
                                                         {{--edit opiton--}}
 
-                                                        @if(Auth::user()->permissions->contains('slug','edit'))
+                                                        @if(Auth::user()->hasPermission('edit'))
                                                         <a href="{{route('admin.videogallery.edit',$videogallery->id)}}"  class="edit-item" id="edit-item_{{$videogallery->id}}" >
                                                             <i class="fa fa-edit text-info"></i>
                                                         </a>
                                                         @endif
                                                         {{-- delete option--}}
-                                                        @if(Auth::user()->permissions->contains('slug','delete'))
+                                                        @if(Auth::user()->hasPermission('delete'))
 
                                                         <form class="archiveItem" action="{{ route('admin.videogallery.destroy',$videogallery->id) }}" method="post" >
                                                             @csrf

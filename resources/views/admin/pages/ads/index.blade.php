@@ -1,4 +1,4 @@
-@extends('admin.master')
+﻿@extends('admin.master')
 
 @section('css_content')
     <style>
@@ -70,7 +70,7 @@
                                                             <h3 class="card-title">{{ __('Ad Spaces') }}</h3>
                                                         </div>
                                                         <div class="col-2 pull-right ">
-                                                            @if(Auth::user()->permissions->contains('slug','create'))
+                                                            @if(Auth::user()->hasPermission('create'))
                                                                 <button type="button" class="btn btn-sm btn-success float-sm-right " data-toggle="modal" data-target="#modal-default"><span class="fas fa-plus"></span>
                                                                     {{ __('Add') }}
                                                                 </button>
@@ -108,14 +108,14 @@
                                                                         <td class="maanaction">
                                                                             <div class="row" id="maanaction-in">
                                                                                 {{--edit opiton--}}
-                                                                                @if(Auth::user()->permissions->contains('slug','edit'))
+                                                                                @if(Auth::user()->hasPermission('edit'))
                                                                                     <a href=""  class="edit-item" id="edit-item_{{$advertisement->id}}" data-toggle="modal" data-target="#modal-default-edit" data-id ="{{$advertisement->id}}"  data-header_ads ="{{$advertisement->header_ads}}"  data-sidebar_ads ="{{$advertisement->sidebar_ads}}"   data-before_post_ads ="{{$advertisement->before_post_ads}}"  data-after_post_ads ="{{$advertisement->after_post_ads}}"   >
                                                                                         <i class="fa fa-edit text-info"></i>
                                                                                     </a>
                                                                                 @endif
                                                                                 {{-- delete option--}}
 
-                                                                                @if(Auth::user()->permissions->contains('slug','delete'))
+                                                                                @if(Auth::user()->hasPermission('delete'))
 
                                                                                     <form class="archiveItem" action="{{ route('admin.ads.destroy',$advertisement->id) }}" method="post" >
                                                                                         @csrf
@@ -148,7 +148,7 @@
                                                             <h3 class="card-title">{{ __(' Header code') }}</h3>
                                                         </div>
                                                         <div class="col-2 pull-right ">
-                                                            @if(Auth::user()->permissions->contains('slug','create'))
+                                                            @if(Auth::user()->hasPermission('create'))
                                                                 <button type="button" class="btn btn-sm btn-success float-sm-right " data-toggle="modal" data-target="#modal-icon"><span class="fas fa-plus"></span>
                                                                     {{ __('Add') }}
                                                                 </button>
@@ -177,14 +177,14 @@
                                                                     <td class="maanaction">
                                                                         <div class="row" id="maanaction-in">
                                                                             {{--edit opiton--}}
-                                                                            @if(Auth::user()->permissions->contains('slug','edit'))
+                                                                            @if(Auth::user()->hasPermission('edit'))
                                                                                 <a href=""  class="edit-item-google" id="edit-item-google_{{$googleanalytic->id}}" data-toggle="modal" data-target="#modal-google-edit" data-google-id ="{{$googleanalytic->id}}"  data-google_analytics ="{{$googleanalytic->google_analytics}}"  >
                                                                                     <i class="fa fa-edit text-info"></i>
                                                                                 </a>
                                                                             @endif
                                                                             {{-- delete option--}}
 
-                                                                                @if(Auth::user()->permissions->contains('slug','delete'))
+                                                                                @if(Auth::user()->hasPermission('delete'))
 
                                                                                     <form class="archiveItem" action="{{ route('admin.ads.googleanalytics.destroy',$googleanalytic->id) }}" method="post" >
                                                                                         @csrf

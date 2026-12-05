@@ -42,19 +42,21 @@ class BlogController extends Controller
 
         ]);
         if ($request->hasFile('image')){
+            $blog_image_url = [];
+            $blog_destinationPath = base_path() . '/public/uploads/images/blogimages/';
+            File::ensureDirectoryExists($blog_destinationPath);
             foreach ($request->file('image') as $image) {
                 $blog_imagename = $image->getClientOriginalName();
                 $blog_image = 'maanblogimage' . date('dmY_His') . '_' . $blog_imagename;
                 $blog_image_url[] = 'public/uploads/images/blogimages/' . $blog_image;
-                $blog_destinationPath = base_path() . '/public/uploads/images/blogimages/';
                 $blog_success = $image->move($blog_destinationPath, $blog_image);
             }
-            if ($blog_success){
+            if (!empty($blog_success)){
                 $blog_image_urls = $blog_image_url ;
 
             }
         }else{
-            $blog_image_urls = '' ;
+            $blog_image_urls = [] ;
         }
         $data['title']          = $request->title;
         $data['summary']        = $request->summary;
@@ -71,7 +73,9 @@ class BlogController extends Controller
 
         $data['image']          = json_encode($blog_image_urls);
         $data['user_id']        = Auth::user()->id;
-        Blog::create($data);
+        $created = Blog::create($data);
+        recordNewsroomAudit('blog.created', 'Blog', $created->id, 'Published blog: ' . $created->title);
+        $this->setSuccess('Inserted');
         return redirect()->route('admin.blog') ;
     }
     public function maanBlogEdit(Request $request, Blog $blog)
@@ -98,19 +102,21 @@ class BlogController extends Controller
         ]);
         if ($request->hasFile('image')){
             $getimages = json_decode($blog->image);
-            if ($getimages){
+            if (is_array($getimages)){
                 foreach ($getimages as $image){
-                    if (File::exists($image)){
+                    if ($image && ! str_starts_with($image, 'public/uploads/images/bhutan/') && File::exists($image)){
                         unlink($image);
                     }
                 }
             }
 
+            $blog_image_url = [];
+            $blog_destinationPath = base_path() . '/public/uploads/images/blogimages/';
+            File::ensureDirectoryExists($blog_destinationPath);
             foreach ($request->file('image') as $image) {
                 $blog_imagename = $image->getClientOriginalName();
                 $blog_image = 'maanblogimage' . date('dmY_His') . '_' . $blog_imagename;
                 $blog_image_url[] = 'public/uploads/images/blogimages/' . $blog_image;
-                $blog_destinationPath = base_path() . '/public/uploads/images/blogimages/';
                 $blog_success = $image->move($blog_destinationPath, $blog_image);
             }
             if ($blog_success){
@@ -135,19 +141,25 @@ class BlogController extends Controller
         $data['image']          = $blog_image_urls;
         $data['user_id']        = Auth::user()->id;
         Blog::where('id',$blog->id)->update($data);
+        recordNewsroomAudit('blog.updated', 'Blog', $blog->id, 'Updated blog: ' . $request->title);
+        $this->setSuccess('Updated');
         return redirect()->route('admin.blog') ;
     }
     public function maanBlogDestroy(Blog $blog)
     {
         $images = json_decode($blog->image);
 
-        foreach ($images as $image){
-            if (File::exists($image)){
-                unlink($image);
+        if (is_array($images)) {
+            foreach ($images as $image){
+                if ($image && ! str_starts_with($image, 'public/uploads/images/bhutan/') && File::exists($image)){
+                    unlink($image);
+                }
             }
         }
 
+        recordNewsroomAudit('blog.deleted', 'Blog', $blog->id, 'Deleted blog: ' . $blog->title);
         $blog->delete();
+        $this->setSuccess('Deleted');
         return redirect()->route('admin.blog');
     }
 

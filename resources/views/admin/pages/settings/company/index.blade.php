@@ -1,4 +1,4 @@
-@extends('admin.master')
+﻿@extends('admin.master')
 
 @section('main_content')
     <style>
@@ -42,7 +42,7 @@
                                     <h3 class="card-title">{{ __('Company Info') }}</h3>
                                 </div>
                                 <div class="col-2 ">
-                                    @if(Auth::user()->permissions->contains('slug','create'))
+                                    @if(Auth::user()->hasPermission('create'))
                                         <button type="button" class="btn btn-sm btn-success float-right mb-3" data-toggle="modal" data-target="#modal-default"><span class="fas fa-plus"></span>
                                             {{ __('Add Info') }}
                                         </button>
@@ -88,7 +88,7 @@
                                                 <td class="maanaction">
                                                     <div class="row" id="maanaction-in">
                                                         {{--edit opiton--}}
-                                                        @if(Auth::user()->permissions->contains('slug','edit'))
+                                                        @if(Auth::user()->hasPermission('edit'))
                                                             <a href=""  class="edit-item" id="edit-item_{{$company->id}}"
                                                                data-toggle="modal" data-target="#modal-default-edit" data-id ="{{$company->id}}" data-name="{{$company->name}}" data-address_line1="{{$company->address_line1}}" data-address_line2="{{$company->address_line2}}" data-phone="{{$company->phone}}" data-email="{{$company->email}}" data-location_map="{{$company->location_map}}" data-message="{{$company->message}}" data-copyright="{{$company->copyright}}" data-version="{{$company->version}}">
                                                                 <i class="fa fa-edit text-info"></i>
@@ -96,7 +96,7 @@
 
                                                         @endif
                                                         {{-- delete option--}}
-                                                        @if(Auth::user()->permissions->contains('slug','delete'))
+                                                        @if(Auth::user()->hasPermission('delete'))
 
                                                             <form class="archiveItem" action="{{ route('admin.company.destroy',$company->id) }}" method="post" >
                                                                 @csrf

@@ -1,4 +1,4 @@
-@extends('admin.master')
+﻿@extends('admin.master')
 
 @section('main_content')
 
@@ -58,7 +58,7 @@
                                                 <td class="maanaction">
                                                     <div class="row" id="maanaction-in">
                                                         {{--edit opiton--}}
-                                                        @if(Auth::user()->permissions->contains('slug','edit'))
+                                                        @if(Auth::user()->hasPermission('edit'))
                                                         <a href=""  class="edit-item" id="edit-item_{{$speciality->id}}" data-toggle="modal" data-target="#modal-edit" data-id ="{{$speciality->id}}"  data-name ="{{$speciality->name}}" >
                                                             <i class="fa fa-edit text-info"></i>
                                                         </a>

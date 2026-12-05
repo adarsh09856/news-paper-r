@@ -50,26 +50,20 @@ class NewsreporterController extends Controller
             'last_name'=> 'required',
             'email'=> 'required|email|unique:users',
             'phone'=> 'required',
-            'national_id'=> 'required',
-            'father_name'=> 'required',
-            'mother_name'=> 'required',
-            'present_address'=> 'required',
-            'permanent_address'=> 'required',
-            'appointed_date'=> 'required',
             'password'=>'required',
             'password_confirmation'=>'required|same:password',
         ]);
+        $reporter_image_urls = '';
         if ($request->hasFile('image')){
             $reporter_imagename         = $request->file('image')->getClientOriginalName();
             $reporter_image             = 'maanreporterimage'.date('dmY_His').'_'.$reporter_imagename;
             $reporter_image_url         = 'public/uploads/images/reporterimages/' . $reporter_image;
             $reporter_destinationPath   = base_path() . '/public/uploads/images/reporterimages/';
+            File::ensureDirectoryExists($reporter_destinationPath);
             $reporter_success           = $request->file('image')->move($reporter_destinationPath, $reporter_image);
             if ($reporter_success){
                 $reporter_image_urls = $reporter_image_url ;
             }
-        }else{
-            $reporter_image_urls = '' ;
         }
 
             $reporters = new User();
@@ -78,14 +72,17 @@ class NewsreporterController extends Controller
             $reporters->email               = $request->email ;
             $reporters->phone               = $request->phone ;
             $reporters->password            = Hash::make($request->password) ;
-            $reporters->user_name           = trim(strtolower($request->first_name)).trim(strtolower($request->last_name));
+            $reporters->user_name           = trim(strtolower($request->first_name)).trim(strtolower($request->last_name)).rand(10,99);
             $reporters->user_type           = '0' ;
-            $reporters->national_id         = $request->national_id ;
-            $reporters->father_name         = $request->father_name ;
-            $reporters->mother_name         = $request->mother_name ;
-            $reporters->present_address     = $request->present_address ;
-            $reporters->permanent_address   = $request->permanent_address ;
-            $reporters->appointed_date      = date('Y-m-d', strtotime($request->appointed_date));
+            $reporters->is_active           = 1 ;
+            $reporters->bureau_location     = $request->input('bureau_location') ?: 'Thimphu';
+            $reporters->beat_title          = $request->input('beat_title') ?: 'District Correspondent';
+            $reporters->national_id         = $request->input('national_id') ?: 'BT-' . rand(10000,99999);
+            $reporters->father_name         = $request->input('father_name') ?: '—';
+            $reporters->mother_name         = $request->input('mother_name') ?: '—';
+            $reporters->present_address     = $request->input('present_address') ?: ($reporters->bureau_location . ', Bhutan');
+            $reporters->permanent_address   = $request->input('permanent_address') ?: ($reporters->bureau_location . ', Bhutan');
+            $reporters->appointed_date      = $request->filled('appointed_date') ? date('Y-m-d', strtotime($request->appointed_date)) : date('Y-m-d');
             $reporters->image               = $reporter_image_urls;
             $reporters->save();
 
@@ -112,22 +109,19 @@ class NewsreporterController extends Controller
     public function maanReporterEdit($reporter)
     {
         $roles =Role::where('slug','reporter')->get();
-         $reporter = User::where('id',$reporter)->first();
+        $reporter = User::findOrFail($reporter);
         $reporterRole = $reporter->roles->first();
         if ($reporterRole!=null){
             $rolePermissions = $reporterRole->permissions;
+            $reporterPermissions = $reporterRole->permissions;
         }else{
-            $rolePermissions = null;
+            $rolePermissions = collect();
+            $reporterPermissions = $reporter->permissions;
         }
-        $reporterPermissions = $reporterRole->permissions;
-
 
         return view('admin.pages.reporter.edit',compact('reporter','roles','reporterRole','rolePermissions','reporterPermissions'));
     }
-    /**
-     * Updated a listing of the  requested data.
-     *
-     */
+
     public function maanReporterUpdate(Request $request,$reporter)
     {
         $request->validate([
@@ -135,35 +129,26 @@ class NewsreporterController extends Controller
             'last_name'=> 'required',
             'email'=> 'required|email|unique:users,email,'.$reporter,
             'phone'=> 'required',
-            'national_id'=> 'required',
-            'father_name'=> 'required',
-            'mother_name'=> 'required',
-            'present_address'=> 'required',
-            'permanent_address'=> 'required',
-            'appointed_date'=> 'required',
-
         ]);
 
         $getimageurl = User::where('id',$reporter)->value('image');
 
         if ($request->hasFile('image')){
-            if(File::exists($getimageurl)){
+            if($getimageurl && ! str_starts_with($getimageurl, 'public/uploads/images/bhutan/') && File::exists($getimageurl)){
                 unlink($getimageurl);
             }
             $reporter_imagename         = $request->file('image')->getClientOriginalName();
-
             $reporter_image             = 'maanreporterimage'.date('dmY_His').'_'.$reporter_imagename;
             $reporter_image_url         = 'public/uploads/images/reporterimages/' . $reporter_image;
             $reporter_destinationPath   = base_path() . '/public/uploads/images/reporterimages/';
+            File::ensureDirectoryExists($reporter_destinationPath);
             $reporter_success           = $request->file('image')->move($reporter_destinationPath, $reporter_image);
-            if ($reporter_success){
-                $reporter_image_urls = $reporter_image_url ;
-            }
+            $reporter_image_urls        = $reporter_success ? $reporter_image_url : $getimageurl;
         }else{
             $reporter_image_urls = $getimageurl ;
         }
 
-        $reporter = User::find( $reporter);
+        $reporter = User::findOrFail($reporter);
         $reporter->first_name          = $request->first_name ;
         $reporter->last_name           = $request->last_name ;
         $reporter->email               = $request->email ;
@@ -171,16 +156,20 @@ class NewsreporterController extends Controller
         if ($request->password !=NULL){
             $reporter->password        = Hash::make($request->password) ;
         }
-        $reporter->user_name           = trim(strtolower($request->first_name)).trim(strtolower($request->last_name));
         $reporter->user_type           = '0' ;
-        $reporter->national_id         = $request->national_id ;
-        $reporter->father_name         = $request->father_name ;
-        $reporter->mother_name         = $request->mother_name ;
-        $reporter->present_address     = $request->present_address ;
-        $reporter->permanent_address   = $request->permanent_address ;
-        $reporter->appointed_date      = date('Y-m-d', strtotime($request->appointed_date));
+        $reporter->bureau_location     = $request->input('bureau_location', $reporter->bureau_location ?: 'Thimphu');
+        $reporter->beat_title          = $request->input('beat_title', $reporter->beat_title ?: 'District Correspondent');
+        $reporter->national_id         = $request->input('national_id', $reporter->national_id);
+        $reporter->father_name         = $request->input('father_name', $reporter->father_name);
+        $reporter->mother_name         = $request->input('mother_name', $reporter->mother_name);
+        $reporter->present_address     = $request->input('present_address', $reporter->present_address);
+        $reporter->permanent_address   = $request->input('permanent_address', $reporter->permanent_address);
+        if ($request->filled('appointed_date')) {
+            $reporter->appointed_date = date('Y-m-d', strtotime($request->appointed_date));
+        }
         $reporter->image               = $reporter_image_urls;
         $reporter->save();
+        recordNewsroomAudit('reporter.updated', 'User', $reporter->id, 'Updated reporter: ' . $reporter->email);
         $reporter->roles()->detach();
         $reporter->permissions()->detach();
 
@@ -209,7 +198,7 @@ class NewsreporterController extends Controller
     public function maanReporterDestroy($reporter)
     {
         $reporterfiend = User::find($reporter);
-        if (File::exists($reporterfiend->image)){
+        if ($reporterfiend->image && ! str_starts_with($reporterfiend->image, 'public/uploads/images/bhutan/') && File::exists($reporterfiend->image)){
             unlink($reporterfiend->image);
         }
         $reporterfiend->roles()->detach();
