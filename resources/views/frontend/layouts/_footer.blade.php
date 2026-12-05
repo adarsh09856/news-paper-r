@@ -1,5 +1,5 @@
 @php
-    $footerCompany = company();
+    $footerCompany = companies();
     $footerCategories = newscategories()->take(6);
 @endphp
 <footer class="druk-footer">

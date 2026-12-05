@@ -156,7 +156,7 @@
             </div>
 
             @if(newsroomFeature('enable_epaper_section', true))
-                @php $topPaper = bhutanEpapers(1)->first(); @endphp
+                @php $topPaper = bhutanEpapers()->first(); @endphp
                 @if($topPaper)
                     <div class="druk-panel-maroon">
                         <div style="font-size:0.68rem;color:var(--gold-light);font-weight:800;letter-spacing:0.16em;">PRINT EDITION • PDF</div>

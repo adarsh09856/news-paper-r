@@ -27,9 +27,11 @@
     <link rel="stylesheet" href="{{ asset('public/frontend/css/druk-bhutan.css') }}?v=20261205">
     @stack('styles')
 
-    @if($siteAnalytics && !empty($siteAnalytics->google_analytics))
-        {!! $siteAnalytics->google_analytics !!}
-    @endif
+    @foreach($siteAnalytics ?? [] as $gaItem)
+        @if(!empty($gaItem->google_analytics))
+            {!! $gaItem->google_analytics !!}
+        @endif
+    @endforeach
 </head>
 <body class="druk-body">
     @php

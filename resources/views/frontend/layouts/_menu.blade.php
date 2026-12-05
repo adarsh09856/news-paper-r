@@ -1,6 +1,6 @@
 @php
     $navCategories = newscategories();
-    $latestEpaper = optional(bhutanEpapers(1))->first();
+    $latestEpaper = bhutanEpapers()->first();
     $isHome = request()->routeIs('home') || request()->routeIs('home-one') || request()->routeIs('home-two');
 @endphp
 <nav class="druk-nav" aria-label="Main navigation">
