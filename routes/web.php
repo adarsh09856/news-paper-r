@@ -220,6 +220,8 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function (){
 
         //Route news
         Route::get('/news',[NewsController::class,'maanNewsIndex'])->name('news');
+        //Route news preview Dzongkha -> English before publication
+        Route::post('/news/translate-preview',[NewsController::class,'translateDzToEnPreview'])->name('news.translate_preview');
         //Route news create
         Route::get('/news/create',[NewsController::class,'maanNewsCreate'])->name('news.create');
         //Route news store

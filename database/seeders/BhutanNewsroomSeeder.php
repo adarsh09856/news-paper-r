@@ -64,12 +64,12 @@ class BhutanNewsroomSeeder extends Seeder
 
         // 2. Newsroom settings defaults (masthead, weather, currency, editorial, sponsors, features)
         $defaultSettings = [
-            'masthead_dz' => ['འབྲུག་གི་གནས་ཚུལ།', 'masthead'],
+            'masthead_dz' => ['རྒྱལ་སྤྱི་གསར་ཤོག། • འབྲུག་གི་གནས་ཚུལ།', 'masthead'],
             'masthead_en' => ['DRUK GI KHABAR', 'masthead'],
             'tagline_en' => ['Truth • Culture • Gross National Happiness', 'masthead'],
             'tagline_dz' => ['བདེན་པ། ལམ་སྲོལ། དགའ་སྐྱིད།', 'masthead'],
             'masthead_location' => ['THIMPHU • BHUTAN', 'masthead'],
-            'edition_volume' => ['Vol. 12 • Issue 214', 'masthead'],
+            'edition_volume' => ['ལོ་ངོ་ ༡༦ པའི་ཐོན་རིམ་ ༤༧ པ། • Vol. 16, Issue 47', 'masthead'],
             'sunrise_time' => ['Sunrise 6:42 AM', 'weather'],
             'weather_thimphu' => ['8°C', 'weather'],
             'weather_paro' => ['9°C', 'weather'],
@@ -217,44 +217,120 @@ class BhutanNewsroomSeeder extends Seeder
 
         $specialityId = optional(Newsspeciality::first())->id ?? 1;
 
-        // 5. 32 Rich Bilingual Bhutanese Stories Across All 8 Desks
+        // 5. Authentic Gyalchi Sarshog (Issue 47, Dec 6, 2026) + Bilingual Bhutanese Stories Across All 8 Desks
         $stories = [
+            // AUTHENTIC GYALCHI SARSHOG ISSUE 47 FLAGSHIP DISPATCHES (DEC 6, 2026)
+            [
+                'cat' => 'National', 'loc' => 'Gelephu', 'date' => '2026-12-06', 'breaking' => 1, 'views' => 186400, 'rep' => 0,
+                'img' => 'public/uploads/images/bhutan/hero-dzong.webp',
+                'title' => 'His Majesty The King presides over groundbreaking ceremony for Royal Bhutan Club golf course at Gelephu',
+                'dz' => 'མི་དབང་མངའ་ཞབས་མཆོག་གིས་ དགེ་ལེགས་ཕུག་ལུ་ འབྲུག་རྒྱལ་འཛིན་རྒྱལ་ཁབ་ཀྱི་ ཚོགས་ཕྲན་དོན་ལས་ ས་བསླང་རྟེན་འབྲེལ་ནང་ དབུ་བཞུགས་མཛད་གནང་ཡོདཔ།',
+                'summary' => 'The 18-hole championship course spanning 270 acres in Gelephu Mindfulness City is designed by Tom Doak and Vijit Nandrajog to protect golden langur and elephant corridors.',
+                'dz_sum' => 'དགེ་ལེགས་ཕུག་དྲན་ཤེས་ཁྲོམ་ཚོགས་ནང་ ས་ཆ་ཨེ་ཀར་ ༢༧༠ གྱི་ནང་འཁོད་ལུ་ ས་དོང་ ༡༨ འབད་མི་ རྒྱུག་རྩེད་ཐང་དེ་ སྤྱ་གསེར་མདོག་ཅན་དང་ གླངམོ་ཆེ་ཚུ་གི་རྒྱུན་ལམ་ ཉེན་སྲུང་ཐོག་ལས་ བཟོ་བཀོད་འབད་ཡོདཔ་ཨིན་པས།',
+                'dz_desc' => '<p>སྤྱི་ཟླ་ ༡༡ པའི་ཚེས་ ༢༨ ལུ་ མི་དབང་མངའ་བདག་རིན་པོ་ཆེ་མཆོག་གིས་ དགེ་ལེགས་ཕུག་ དྲན་ཤེས་ཁྲོམ་ཚོགས་ནང་ འབྲུག་རྒྱལ་འཛིན་རྒྱལ་ཁབ་ཀྱི་ ཚོགས་ཕྲན་དོན་ལུ་ ས་བསླང་རྟེན་འབྲེལ་ནང་ དབུ་བཞུགས་མཛད་གནང་ནུག།</p><p>ཚོགས་ཕྲན་དེ་གི་ རྒྱུག་རྩེད་ཐང་དེ་ ས་ཆ་ཨེ་ཀར་ ༢༧༠ གྱི་ ནང་འཁོད་ལུ་ ས་དོང་ ༡༨ ཡོདཔ་ད་ རྒྱུག་རྩེད་ཐང་དེ་ཡང་ འཛམ་གླིང་ནང་ ཡོངས་གྲགས་ཅན་གྱི་ རྒྱུག་རྩེད་ཐང་གི་བཟོ་བཀོདཔ་ ཊོམ་ཌོ་ཨག་གིས་ ལྷོ་ཨེ་ཤི་ཡ་ལུ་ མིང་གཏམ་ཅན་གྱི་བཟོ་བཀོདཔ་ བི་ཇིཏ་ནཱན་ཌྲ་ཇོག་དང་ མཉམ་འབྲེལ་ཐོག་ལས་ བཟོ་བཀོད་འབད་ཡོདཔ་ཨིན་པས།</p><p>ཊོམ་ཌོ་ཨག་གི་ ས་རྒྱ་ཆུང་ཀུའི་ བཟོ་བཀོད་ཀྱི་ ཐབས་ལམ་ཐོག་ལས་ དགེ་ལེགས་ཕུག་གི་ རྒྱུག་རྩེད་ཐང་དེ་ ས་ཆའི་དབྱིབས་ཚུ་ སྒྱུར་བཅོས་མ་བཏང་བར་ སའི་ཆགས་ཚུལ་ལུ་བརྟེན་པའི་ བཟོ་བཀོད་འབད་ནི་དེ་གིས་ སྤྱ་གསེར་མདོག་ཅན་དང་ གླངམོ་ཆེ་ཚུ་གི་ རྒྱུན་ལམ་ཚུ་ ཉེན་སྲུང་འབད་དེ་ བཟོ་བཀོད་འབད་ཡོདཔ་ཨིན་པའི་གནས་ཚུལ།</p>',
+                'desc' => '<p>On 28 November 2026, His Majesty The King presided over the groundbreaking ceremony (Sabslang Tendrel) for the Royal Bhutan Club in Gelephu Mindfulness City.</p><p>Spanning 270 acres, the 18-hole golf course has been crafted by globally renowned golf course architect Tom Doak in collaboration with leading South Asian designer Vijit Nandrajog.</p><p>Guided by minimal-footprint design principles, the course follows the natural contours of the land without reshaping hillsides, deliberately safeguarding migration corridors for endangered golden langurs and wild elephants across Gelephu.</p>',
+                'reviewed' => true,
+            ],
+            [
+                'cat' => 'Culture', 'loc' => 'Thimphu', 'date' => '2026-12-06', 'breaking' => 1, 'views' => 164900, 'rep' => 1,
+                'img' => 'public/uploads/images/bhutan/mask-dance.webp',
+                'title' => 'His Holiness the Je Khenpo presides over Gonpo Stongtshog ceremony at Kuenselphodrang',
+                'dz' => 'ཀུན་གསལ་ཕོ་བྲང་ལུ་ སྐྱབས་རྗེ་རྗེ་མཁན་རིན་པོ་ཆེ་མཆོག་ དབུ་བཞུགས་ཐོག་ལས་ མགོན་པོའི་སྟོང་ཚོགས་གནང་ཡོདཔ།',
+                'summary' => 'Following a five-day Medicine Buddha Drubchen by sixty monks, His Holiness presided over extensive Tshogkhor offerings to Pal Yeshey Gonpo at Buddha Dordenma.',
+                'dz_sum' => 'རང་ཟླ་ ༡༠ པའི་ཚེས་ ༢༥ སྤྱི་ཟླ་ ༡༢ པའི་ཚེས་ ༤ ལུ་ སྐྱབས་རྗེ་རྗེ་མཁན་རིན་པོ་ཆེ་མཆོག་ དབུ་བཞུགས་ཐོག་ལས་ ཐིམ་ཕུ་ཀུན་གསལ་ཕོ་བྲང་ སྟོན་པ་རྡོར་གདན་མའི་ས་ཁོངས་ནང་ དཔལ་ཡེ་ཤེས་མགོན་པོ་ལྕམ་དྲལ་གསུམ་ལུ་ ཚོགས་འཁོར་རྒྱས་པ་ཕུལ་གནང་ནུག།',
+                'dz_desc' => '<p>རང་ཟླ་ ༡༠ པའི་ཚེས་ ༢༥ སྤྱི་ཟླ་ ༡༢ པའི་ཚེས་ ༤ ལུ་ སྐྱབས་རྗེ་རྗེ་མཁན་རིན་པོ་ཆེ་མཆོག་ དབུ་བཞུགས་ཐོག་ལས་ ཐིམ་ཕུ་ཀུན་གསལ་ཕོ་བྲང་ སྟོན་པ་རྡོར་གདན་མའི་ ས་ཁོངས་ནང་སྦེ་ དཔལ་ཡེ་ཤེས་མགོན་པོ་ལྕམ་དྲལ་གསུམ་ལུ་ ཚོགས་འཁོར་རྒྱས་པ་ ཕུལ་གནང་ནུག།</p><p>དེ་ཡང་ རང་ཟླ་ ༡༠ པའི་ཚེས་ ༡༩ སྤྱི་ཟླ་ ༡༡ པའི་ཚེས་ ༢༨ ལས་ འགོ་བཙུགས་ཏེ་ ཉིན་གྲངས་ ༥ གི་རིང་ལུ་ དགེ་སློང་ཞལ་གྲངས་ ༦༠ དེ་ཅིག་གིས་ སངས་རྒྱས་སྨན་བླའི་ སྒྲུབ་ཆེན་གནང་པའི་ བཀའ་དྲིན་གཏང་རག་གི་དོན་ལུ་ཨིན་པས།</p><p>དེ་མ་ཚད་ དེ་གི་ཧེ་མ་ཡང་ ཉིན་གྲངས་ ༧ གྱི་རིང་ལུ་ གུ་རུ་དྲག་དམར་གྱི་ ཚོགས་འབུམ་དང་ ཚེ་འགུགས་ ལྷ་ཆེན་དབང་ཕྱུག་ཆེན་པོའི་ ཕྱྭ་ཁུག་གཡང་ཁུག་ཚུ་གནང་ནུག། དེ་བཟུམ་མའི་ བསྟན་སྤྱིའི་སྐུ་རིམ་ཚུ་ཡང་ སྐྱབས་རྗེ་རིན་པོ་ཆེ་མཆོག་གིས་ སྦྱིན་བདག་མཛད་ཐོག་ལས་ གནང་ཡོད་པའི་གནས་ཚུལ།</p>',
+                'desc' => '<p>On 4 December 2026 (25th day of the 10th Bhutanese month), His Holiness the Je Khenpo presided over the grand Gonpo Stongtshog Ganachakra offering dedicated to Pal Yeshey Gonpo at Kuenselphodrang Buddha Dordenma in Thimphu.</p><p>The ceremony served as thanksgiving following a five-day Sangay Menla (Medicine Buddha) Drubchen performed by approximately sixty ordained monks beginning 28 November.</p><p>Prior to the Drubchen, a seven-day Guru Dragmar Tshogbum, longevity rituals, and prosperity invocations sponsored by His Holiness for the well-being of the Dharma and Kingdom were also successfully conducted.</p>',
+                'reviewed' => true,
+            ],
+            [
+                'cat' => 'National', 'loc' => 'Thimphu', 'date' => '2026-12-06', 'breaking' => 1, 'views' => 152300, 'rep' => 0,
+                'img' => 'public/uploads/images/bhutan/thimphu-dusk.webp',
+                'title' => 'Pay Revision Bill of Bhutan 2026 tabled in the National Assembly',
+                'dz' => 'འབྲུག་གི་དངུལ་ཕོགས་བསྐྱར་བཟོའི་ དཔྱད་ཡིག་ ༢༠༢༦ ཅན་མ་ རྒྱལ་ཡོངས་ཚོགས་འདུ་ཆེན་མོའི་ནང་ཕུལ་ཡོདཔ།',
+                'summary' => 'The Seventh Pay Commission proposes a 17.5% universal basic pay increase plus 25%–50% targeted allowances for civil servants effective 1 January 2027.',
+                'dz_sum' => 'དངུལ་ཕོགས་ལྷན་ཚོགས་བདུན་པ་གིས་ མི་མང་ལས་གཡོགཔ་ཚུ་གི་དོན་ལུ་ གཞི་རྟེན་དངུལ་ཕོགས་ བརྒྱ་ཆ་ ༡༧.༥ ཡར་སེང་དང་ དམིགས་གཏད་ཅན་གྱི་བདེ་སྒྲིག་ བརྒྱ་ཆ་ ༢༥ ལས་ ༥༠ གི་གྲོས་འཆར་ སྤྱི་ཚོགས་ནང་ཕུལ་ནུག།',
+                'dz_desc' => '<p>སྤྱི་ལོ་ ༢༠༢༦ སྤྱི་ཟླ་ ༡༢ པའི་ཚེས་ ༣ ལུ་ དངུལ་ཕོགས་ལྷན་ཚོགས་བདུན་པའི་ འབྲུག་གི་དངུལ་ཕོགས་བསྐྱར་བཟོའི་ སྙན་ཞུ་དེ་ དངུལ་རྩིས་བློན་པོ་གིས་ རྩིས་ལོ་ ༢༠༢༦-༢༧ གྱི་ ལྷན་ཐབས་འཆར་དངུལ་དཔྱ་བགོའི་ དཔྱད་ཡིག་དང་སྦྲགས་ཏེ་ རྒྱལ་ཡོངས་ཚོགས་འདུ་ཆེན་མོའི་ནང་ གསལ་བཤད་ཕུལ་ཡི།</p><p>དངུལ་ཕོགས་ལྷན་ཚོགས་བདུན་པ་གིས་ མི་མང་ལས་གཡོགཔ་ཚུ་གི་དོན་ལུ་ དམའ་མཐའི་གཞི་རྟེན་དངུལ་ཕོགས་དེ་ ཡོངས་ཁྱབ་ཅན་སྦེ་ བརྒྱ་ཆ་ ༡༧.༥ རེ་ ཡར་སེང་ཐོག་ལུ་ གཞི་སྒྱུར་འབད་དགོཔ་གི་ཁར་ གོ་གནས་སྡེ་རིམ་ག་རའི་དོན་ལུ་ དམིགས་གཏད་ཅན་གྱི་དངུལ་ཕོགས་བདེ་སྒྲིག་ བརྒྱ་ཆ་ ༢༥ ལས་ ༥༠ གི་བར་ན་ བཟོ་ཡོད་པའི་ གྲོས་འཆར་བཀོད་དེ་ཡོདཔ་ཨིན་པས།</p><p>གྲོས་འཆར་དེ་ སྤྱི་ཚོགས་ནང་ལས་ གནང་བ་འགྲུབ་པ་ཅིན་ སྤྱི་ལོ་ ༢༠༢༧ སྤྱི་ཟླ་ ༡ པའི་ཚེས་ ༡ ལས་ ལག་ལེན་འཐབ་ནི་ཨིནམ་ད་ བསྐྱར་ཞིབ་ཀྱི་དོན་ལུ་ སྤྱི་ཟླ་ ༡༢ པའི་ཚེས་ ༡༠ ལུ་ ལྷག་ཐེངས་གསུམ་པའི་དོན་ལུ་ ཚོགས་ཁང་ནང་ཕུལ་ཏེ་ གསུང་གྲོས་གནང་ནི་ཨིན་པའི་གནས་ཚུལ།</p>',
+                'desc' => '<p>On 3 December 2026, the Finance Minister tabled the Seventh Pay Commission’s Pay Revision Bill of Bhutan 2026 alongside the FY 2026–27 Supplementary Budget Appropriation Bill in the National Assembly.</p><p>The Commission recommended raising minimum basic pay by a uniform 17.5 percent across civil service grades, paired with targeted pay adjustments ranging between 25 percent and 50 percent to strengthen retention in critical public roles.</p><p>If approved by Parliament, the revised salary structure will take effect from 1 January 2027, following Economic and Finance Committee scrutiny scheduled for third reading on 10 December.</p>',
+                'reviewed' => true,
+            ],
+            [
+                'cat' => 'National', 'loc' => 'Thimphu', 'date' => '2026-12-06', 'breaking' => 1, 'views' => 139100, 'rep' => 0,
+                'img' => 'public/uploads/images/bhutan/hero-dzong.webp',
+                'title' => 'National Council adopts Jabmi (Amendment) Bill of Bhutan 2026',
+                'dz' => 'རྒྱལ་ཡོངས་ཚོགས་སྡེའི་ནང་ལས་ འབྲུག་གི་རྒྱབ་མི་ (འཕྲི་སྣོན་) དཔྱད་ཡིག་ ༢༠༢༦ ཅན་མ་ ཆ་འཇོག་གནང་ཡོདཔ།',
+                'summary' => 'Following review during the 38th Session, the National Council endorsed National Assembly revisions to the Jabmi Amendment Bill for Royal Assent.',
+                'dz_sum' => 'སྤྱི་ཟླ་ ༡༢ པའི་ཚེས་ ༣ ལུ་ རྒྱལ་ཡོངས་ཚོགས་སྡེའི་ ཚོགས་ཐེངས་ ༣༨ པའི་ བཞུགས་རིམ་ ༡༦ པའི་ནང་ འབྲུག་གི་རྒྱབ་མི་ (འཕྲི་སྣོན་) དཔྱད་ཡིག་ ༢༠༢༦ ཅན་མ་ ཆ་འཇོག་གནང་ནུག།',
+                'dz_desc' => '<p>སྤྱི་ཟླ་ ༡༢ པའི་ཚེས་ ༣ ལུ་ རྒྱལ་ཡོངས་ཚོགས་སྡེའི་ ཚོགས་ཐེངས་ ༣༨ པའི་ བཞུགས་རིམ་ ༡༦ པའི་ནང་ འབྲུག་གི་རྒྱབ་མི་ (འཕྲི་སྣོན་) དཔྱད་ཡིག་ ༢༠༢༦ ཅན་མའི་གུ་ བསྐྱར་གྲོས་གནང་སྟེ་ ཆ་འཇོག་གནང་ཡོདཔ་ཨིན་པས།</p><p>དཔྱད་ཡིག་དེ་ རྒྱལ་ཡོངས་ཚོགས་སྡེའི་ ཚོགས་ཐེངས་ ༣༧ པའི་ནང་ལས་ འཕྲི་སྣོན་དང་ ཆ་འཇོག་གྲུབ་སྟེ་ རྒྱལ་ཡོངས་ཚོགས་འདུ་ལུ་ ཕུལ་གནང་ཡོདཔ་ད་ ཚོགས་སྡེ་གིས་འཕྲི་སྣོན་མཛད་མི་ དོན་ཚན་ ༡༤ ལས་ དོན་ཚན་ ༦ ངོས་ལེན་དང་ དོན་ཚན་གསརཔ་ ༥ བཙུགས་གནང་ཡོདཔ་ཨིན་པས།</p><p>འབྲུག་གི་རྒྱབ་མི་ (འཕྲི་སྣོན་) དཔྱད་ཡིག་ ༢༠༢༦ ཅན་མ་དེ་ རྩ་ཁྲིམས་ཆེན་མོའི་ རྩ་ཚན་ ༡༣ པའི་ དོན་ཚན་ ༧ པའི་ དགོངས་དོན་ལྟར་དུ་ ཉིན་གྲངས་ ༡༥ གི་ནང་འཁོད་ལུ་ མི་དབང་མངའ་བདག་རིན་པོ་ཆེ་མཆོག་ལུ་ བཀའ་གྲོལ་གྱི་དོན་ལས་ ཕུལ་ནི་ཨིན་པའི་གནས་ཚུལ།</p>',
+                'desc' => '<p>During the 16th sitting of its 38th Session on 3 December 2026, the National Council reviewed and adopted the Jabmi (Amendment) Bill of Bhutan 2026.</p><p>Of the 14 amendments originally proposed by the National Council, the National Assembly accepted six, amended fourteen wording provisions, and introduced five new clauses. Finding the changes stylistic without altering substantive legal intent, the Council endorsed the Bill.</p><p>In accordance with Article 13, Section 7 of the Constitution of the Kingdom of Bhutan, the adopted Bill will now be submitted within 15 days to His Majesty The King for Royal Assent.</p>',
+                'reviewed' => true,
+            ],
+            [
+                'cat' => 'Dzongkhag', 'loc' => 'Punakha', 'date' => '2026-12-06', 'breaking' => 0, 'views' => 112500, 'rep' => 2,
+                'img' => 'public/uploads/images/bhutan/mask-dance.webp',
+                'title' => 'Zhung Dratshang Yonten Lopen opens Vinaya discipline training in Punakha',
+                'dz' => 'གཞུང་གྲྭ་ཚང་གི་ ཡོན་ཏན་སློབ་དཔོན་མཆོག་གིས་ རབ་སྡེ་གྲྭ་ཚང་ཁག་གི་ ཆོས་ཁྲིམས་པ་ཚུ་གི་དོན་ལས་ སྦྱོང་བརྡར་ལས་རིམ་འགོ་འབྱེད།',
+                'summary' => 'Week-long training on Chhoekhrimpa monastic discipline and Driglam Chhoesum held at Pungthang Dewachenpo Phodrang in Punakha.',
+                'dz_sum' => 'སྤུངས་ཐང་བདེ་བ་ཆེན་པོའི་ཕོ་བྲང་ནང་ གཞུང་གྲྭ་ཚང་གི་ ཡོན་ཏན་སློབ་དཔོན་ ཀུན་བཟང་འཕྲིན་ལས་མཆོག་གིས་ རབ་སྡེ་གྲྭ་ཚང་ཁག་གི་ ཆོས་ཁྲིམས་པ་ཚུ་གི་དོན་ལས་ སྦྱོང་བརྡར་ལས་རིམ་ འགོ་འབྱེད་མཛད་གནང་ནུག།',
+                'dz_desc' => '<p>རང་ཟླ་ ༡༠ པའི་ཚེས་ ༢༣ སྤྱི་ཟླ་ ༡༢ པའི་ཚེས་ ༡ ལུ་ སྤུངས་ཐང་བདེ་བ་ཆེན་པོའི་ཕོ་བྲང་ནང་ བསྟན་སྤྱིའི་སྐུ་རིམ་ མགོན་པོའི་མདོས་ཆོག་ གནང་མི་དང་བསྟུན་ཏེ་ གཞུང་གྲྭ་ཚང་གི་ཡོན་ཏན་སློབ་དཔོན་ ཀུན་བཟང་འཕྲིན་ལས་མཆོག་གིས་ རབ་སྡེ་གྲྭ་ཚང་ཁག་གི་ ཆོས་ཁྲིམས་པ་ཚུ་གི་དོན་ལས་ སྦྱོང་བརྡར་ལས་རིམ་ཅིག་ འགོ་འབྱེད་མཛད་གནང་ནུག།</p><p>དེ་ཡང་ དཔལ་ལྡན་འབྲུག་པའི་ བསྟན་པ་རིན་པོ་ཆེའི་རྨང་གཞི་ སྒྲིག་ལམ་ཀུན་སྤྱོད་དང་ ཆོས་སྤྱོད་ཕྱག་བཞེས་ཚུ་ ཉམས་པ་སོར་ཆུད་དང་ མི་ཉམས་གོང་དུ་འཕེལ་གྱི་དོན་ལས་ གཞུང་གྲྭ་ཚང་ལྟེ་བ་གིས་ བདུན་ཕྲག་ ༡ གི་རིང་ལུ་ ཁྲིམས་འདུལ་དང་འབྲེལ་བའི་ སྦྱོང་བརྡར་ཚུ་གནང་སྲོལ་ཡོདཔ་ཨིན་པས།</p>',
+                'desc' => '<p>On 1 December 2026 at Punakha Dzong (Pungthang Dewachenpo Phodrang), Zhung Dratshang Yonten Lopen Kunzang Thinley inaugurated a one-week Vinaya and monastic discipline training programme for Chhoekhrimpa disciplinarians across district Rabdey monastic bodies.</p><p>Designed to harmonize Driglam Chhoesum conduct and liturgical practice across the Pungthang and district dratshangs, the week-long workshop brings together Lopons and Umzes for intensive review until 7 December.</p>',
+                'reviewed' => true,
+            ],
+            [
+                'cat' => 'Business', 'loc' => 'Thimphu', 'date' => '2026-12-06', 'breaking' => 0, 'views' => 98400, 'rep' => 5,
+                'img' => 'public/uploads/images/bhutan/thimphu-dusk.webp',
+                'title' => 'ཐིམ་ཕུ་ལུ་ འཁོར་ལམ་ལེགས་སྒྱུར་དང་ འགུལ་བསྐྱོད་ཉེན་སྲུང་གི་ མདུན་བསྐྱོད་ལས་དོན།',
+                'dz' => 'ཐིམ་ཕུ་ལུ་ འཁོར་ལམ་ལེགས་སྒྱུར་དང་ འགུལ་བསྐྱོད་ཉེན་སྲུང་གི་ མདུན་བསྐྱོད་ལས་དོན།',
+                'summary' => 'དངུལ་ཀྲམ་ས་ཡ་ ༧༤༨.༦༥༥ གནས་མི་ ཀི་ལོ་མི་ཊར་ ༥.༣ འབད་མི་ ཐིམ་ཕུའི་འཁོར་ལམ་གཙོ་བོ་བཟོ་བསྐྲུན་གྱི་དོན་ལུ་ ས་བསླང་རྟེན་འབྲེལ་འགོ་འདྲེན་འཐབ་ནུག།',
+                'dz_sum' => 'དངུལ་ཀྲམ་ས་ཡ་ ༧༤༨.༦༥༥ གནས་མི་ ཀི་ལོ་མི་ཊར་ ༥.༣ འབད་མི་ ཐིམ་ཕུའི་འཁོར་ལམ་གཙོ་བོ་བཟོ་བསྐྲུན་གྱི་དོན་ལུ་ ས་བསླང་རྟེན་འབྲེལ་འགོ་འདྲེན་འཐབ་ནུག།',
+                'dz_desc' => '<p>སྤྱི་ཟླ་ ༡༢ པའི་ཚེས་ ༢ ལུ་ གཞི་རྟེན་མཁོ་ཆས་དང་ སྐྱེལ་འདྲེན་ལྷན་ཁག་གིས་ ཐིམ་ཕུ་ཁྲོམ་སྡེ་དང་ ཐིམ་ཕུ་རྫོང་ཁག་ འབྲུག་བཞུགས་རྒྱ་གར་གཞུང་ཚབ་ཀྱི་ ཡིག་ཚང་ཚུ་ མཉམ་འབྲེལ་ཐོག་ལས་ ཐིམ་ཕུའི་འཁོར་ལམ་གཙོ་བོ་ བར་པའི་ས་ལས་ བཟོ་གྲྭ་ཆུང་བའི་འཁོར་ལམ་ཁ་འབྱེལ་བར་ན་ བཟོ་བསྐྲུན་འབད་ནིའི་དོན་ལུ་ ས་བསླང་རྟེན་འབྲེལ་ཅིག་ འགོ་འདྲེན་འཐབ་ཡོདཔ་ཨིན་པས།</p><p>དེ་ཡང་ འཁོར་ལམ་ཀི་ལོ་མི་ཊར་ ༥.༣ དེ་ཅིག་གི་ནང་ འཁོར་ལམ་ལེགས་སྒྱུར་དང་ རྐང་ལམ་ གློག་མེ་བཀྲམ་སྤེལ་རིམ་ལུགས་ བཱཛ་བཀག་ས་ འཁོར་ལམ་བརྡ་རྟགས་ དེ་ལས་ འཐུང་ཆུ་བཀྲམ་སྤེལ་ཚུ་གི་ གཞི་རྟེན་མཁོ་ཆས་ལུ་ རྒྱབ་སྐྱོར་འབད་ནི་ཨིན་པས།</p><p>དངུལ་ཀྲམ་ས་ཡ་ ༧༤༨.༦༥༥ གནས་མི་ ལས་འགུལ་དེ་ རིག་གསར་བཟོ་བསྐྲུན་སྒེར་སྡེ་ཚད་འཛིན་ལུ་ ཁག་འབག་ཐོག་ལུ་ སྤྲོད་ཡོདཔ་ད་ ལས་འགུལ་དེ་ སྤྱི་ལོ་ ༢༠༢༨ སྤྱི་ཟླ་ ༤ པའི་ཚེས་ ༢༩ ལུ་ མཇུག་བསྡུ་དགོཔ་སྦེ་བཀོད་ནུག།</p>',
+                'desc' => '',
+                'reviewed' => false,
+            ],
+
             // NATIONAL (4)
             [
                 'cat' => 'National', 'loc' => 'Thimphu', 'date' => '2026-11-30', 'breaking' => 1, 'views' => 142800, 'rep' => 0,
                 'img' => 'public/uploads/images/bhutan/thimphu-dusk.webp',
                 'title' => 'Parliament begins winter session in Thimphu with focus on livelihoods',
-                'dz' => 'རྒྱལ་ཡོངས་ཚོགས་འདུ་དགུན་དུས་འཛོམས་ཚོགས་ཐིམ་ཕུག་ལུ་འགོ་བཙུགས།',
+                'dz' => 'རྒྱལ་ཡོངས་ཚོགས་འདུ་དགུན་དུས་ཚོགས་ཐེངས་ ཐིམ་ཕུ་ལུ་འགོ་བཙུགས་ཡོདཔ།',
                 'summary' => 'Lawmakers review rural broadband connectivity, hydropower revenue, and youth skills funds.',
-                'dz_sum' => 'གྲོས་ཚོགས་འཐུས་མི་ཚོས་གྲོང་གསེབ་དྲ་འབྲེལ་དང་ཆུ་ཤུགས་གློག་མེ་ཡོང་འབབ། ན་གཞོན་རིག་རྩལ་གསོག་དངུལ་ལ་གྲོས་བསྡུར་གནང་ཡོད།',
+                'dz_sum' => 'ཚོགས་ཁང་འཐུས་མི་ཚུ་གིས་ གྲོང་གསེབ་དྲ་འབྲེལ་དང་ ཆུ་ཤུགས་གློག་མེ་ཡོང་འབབ་ ན་གཞོན་རིག་རྩལ་གསོག་དངུལ་གུ་ གསུང་གྲོས་གནང་ཡོདཔ་ཨིན་པས།',
+                'dz_desc' => '<p>རྒྱལ་ས་ཐིམ་ཕུ་ལུ་ དགུན་དུས་སྤྱི་ཚོགས་ཀྱི་ཚོགས་ཐེངས་ འགོ་བཙུགས་པའི་སྐབས་ལུ་ ཚོགས་ཁང་གཉིས་ཀྱི་འཐུས་མི་ཚུ་གིས་ གྲོང་གསེབ་ཆི་འོག་ག་རའི་ནང་ འཕྲུལ་རིག་དྲ་འབྲེལ་དང་ ན་གཞོན་ཚོང་ལཱའི་རིག་རྩལ་གོང་འཕེལ་གྱི་སྐོར་ལས་ གྲོས་བསྡུར་གནང་ནུག།</p><p>དེ་ཡང་ བློན་པོ་ཚུ་གིས་ རྒྱལ་ཡོངས་ཀྱི་མ་དངུལ་གཏོང་གཞི་ཚུ་ དགའ་སྐྱིད་དཔལ་འཛོམས་ཀྱི་ཚད་གཞི་དང་ རྫོང་ཁག་རང་མགོ་རང་འདྲོང་གི་ དམིགས་ཡུལ་དང་བསྟུན་ཏེ་ ལག་ལེན་འཐབ་ནི་ཨིནམ་སྦེ་ གསལ་བཤད་གནང་ཡོདཔ་ཨིན་པས།</p>',
                 'desc' => '<p>As the winter sitting opened in Thimphu, members of both houses examined measures connecting every chiwog with resilient fibre corridors while expanding skills fellowships for rural youth enterprises.</p><p>Ministers underscored that public capital allocations remain anchored in Gross National Happiness well-being indicators and district self-reliance.</p>',
+                'reviewed' => true,
             ],
             [
                 'cat' => 'National', 'loc' => 'Thimphu', 'date' => '2026-11-30', 'breaking' => 1, 'views' => 128400, 'rep' => 0,
                 'img' => 'public/uploads/images/bhutan/hero-dzong.webp',
                 'title' => 'Thimphu wakes to a new chapter of calm, culture and change',
-                'dz' => 'ཐིམ་ཕུག་གྲོང་སྡེ་ཞི་བདེ་དང་ལམ་སྲོལ་གསར་པའི་ཞོགས་པ།',
+                'dz' => 'ཐིམ་ཕུ་ཁྲོམ་སྡེ་ ཞི་བདེ་དང་ལམ་སྲོལ་གསར་པའི་ཞོགས་པ།',
                 'summary' => 'The capital begins a new week with heritage at its centre and everyday life moving at its own thoughtful pace.',
-                'dz_sum' => 'རྒྱལ་ས་ཐིམ་ཕུག་ནང་སྔ་རབས་ཀྱི་ལམ་སྲོལ་དང་གྲོང་ཁྱེར་གྱི་གཞུང་ལམ་འགྱུར་བ་གཉིས་ཆ་མཉམ་པར་འགྲོ་དོ།',
+                'dz_sum' => 'རྒྱལ་ས་ཐིམ་ཕུ་ནང་ སྔ་རབས་ཀྱི་ལམ་སྲོལ་དང་ ཁྲོམ་སྡེའི་འཁོར་ལམ་འགྱུར་བ་གཉིས་ ཆ་མཉམ་སྦེ་གོང་འཕེལ་འགྱོ་དོ་ཡོདཔ་ཨིན་པས།',
+                'dz_desc' => '<p>ཞོགས་པ་བཀྲ་ཤིས་ཆོས་རྫོང་གི་ལྟག་ལུ་ སྨུག་པ་འཐིབས་ཏེ་ ཐིམ་ཕུ་ཁྲོམ་གཞུང་གི་ ཤིང་བཟོའི་རྐང་ལམ་དང་ མ་ཎི་འཁོར་ལོའི་ས་ཁོངས་ཚུ་ནང་ ཁྱིམ་ཚང་ཚུ་གིས་དགའ་སྤྲོའི་ངང་ལས་ འགྲོ་འགྲུལ་འབད་དོ་ཡོདཔ་ཨིན་པས།</p><p>ཁྲོམ་སྡེ་འཆར་གཞི་བཟོ་མི་ཚུ་གིས་ མི་སེར་གྱི་བསམ་འཆར་དང་བསྟུན་ཏེ་ རྐང་ལམ་ཉེན་སྲུང་དང་ལྡནམ་སྦེ་བཟོ་གནང་ཡོདཔ་སྦེ་བཤད་ནུག།</p>',
                 'desc' => '<p>Mist rises gently over Tashichho Dzong each morning while families gather along newly widened timber walkways, sunlit prayer-wheel pavilions and weekend book markets in central Thimphu.</p><p>City planners credited citizen feedback circles for turning traffic junctions into safe pedestrian courtyards.</p>',
+                'reviewed' => true,
             ],
             [
                 'cat' => 'National', 'loc' => 'Thimphu', 'date' => '2026-11-28', 'breaking' => 0, 'views' => 61200, 'rep' => 0,
                 'img' => 'public/uploads/images/bhutan/hero-dzong.webp',
                 'title' => 'Clean winter hydropower corridor strengthens eastern grid reliability',
-                'dz' => 'དགུན་དུས་ཆུ་ཤུགས་གློག་མེ་དྲ་རྒྱ་ཤར་ཕྱོགས་རྫོང་ཁག་ནང་སྒྲིང་བརྟན།',
+                'dz' => 'དགུན་དུས་ཆུ་ཤུགས་གློག་མེ་དྲ་རྒྱ་ ཤར་ཕྱོགས་རྫོང་ཁག་ནང་སྒྲིང་བརྟན།',
                 'summary' => 'Substations across Mongar and Trashigang receive automated voltage balancing before freezing nights arrive.',
-                'dz_sum' => 'མོང་སྒར་དང་བཀྲ་ཤིས་སྒང་གི་གློག་མེ་སྤེལ་ཁང་ཚོས་དགུན་དུས་འཁྱག་གྲང་སྔོན་གློག་ཤུགས་ལེགས་བཅོས་བྱས།',
+                'dz_sum' => 'མོང་སྒར་དང་བཀྲ་ཤིས་སྒང་གི་ གློག་མེ་སྤེལ་ཁང་ཚུ་གིས་ དགུན་དུས་གྲང་ངར་སྔོན་ལུ་ གློག་ཤུགས་རིམ་ལུགས་ལེགས་བཅོས་འབད་ཡོདཔ་ཨིན་པས།',
+                'dz_desc' => '<p>གློག་རིག་བཟོ་རིག་པ་ཚུ་གིས་ ཤར་ཕྱོགས་རྫོང་ཁག་ནང་གི་ གློག་མེ་མཐོ་ཤུགས་དྲ་རྒྱའི་བརྟག་དཔྱད་ཚུ་མཇུག་བསྡུ་སྟེ་ སློབ་གྲྭ་དང་སྨན་ཁང་ཚུ་ལུ་ གློག་མེ་དུས་རྒྱུན་ཐོབ་ཚུགསཔ་བཟོ་ནུག།</p>',
                 'desc' => '<p>Grid engineers completed winter readiness testing across eastern high-voltage transmission towers this week, ensuring steady heating power for schools, health clinics and cardamom dryers.</p>',
+                'reviewed' => true,
             ],
             [
                 'cat' => 'National', 'loc' => 'Trongsa', 'date' => '2026-11-26', 'breaking' => 0, 'views' => 44800, 'rep' => 3,
                 'img' => 'public/uploads/images/bhutan/rice-terraces.webp',
                 'title' => 'Youth civic fellowship pairs young graduates with twenty Gewog offices',
-                'dz' => 'ན་གཞོན་ཤེས་ཡོན་ཅན་རྒེད་འོག་ཉི་ཤུའི་གཞུང་གཡོག་མཉམ་འབྲེལ།',
+                'dz' => 'ན་གཞོན་མཐར་ཕྱིན་ཚུ་ རྒེད་འོག་ཉི་ཤུའི་ཡིག་ཚང་ནང་ མཉམ་འབྲེལ་ལཱ་གཡོག།',
                 'summary' => 'Engineering and public administration fellows spend six months digitising land and water records alongside gups.',
-                'dz_sum' => 'ན་གཞོན་མཐར་ཕྱིན་སློབ་ཕྲུག་ཚོས་ཟླ་བ་དྲུག་རིང་རྒེད་འོག་ནང་ས་ཆ་དང་ཆུ་འབྲེལ་ཡིག་ཚགས་འཕྲུལ་ལས་ཞུས་སོ།',
+                'dz_sum' => 'ན་གཞོན་མཐར་ཕྱིན་སློབ་ཕྲུག་ཚུ་གིས་ ཟླཝ་ ༦ གི་རིང་ རྒེད་འོག་ནང་ ས་ཆ་དང་ཆུ་འབྲེལ་ཡིག་ཚགས་ཚུ་ གློག་རིག་ཐོག་ལུ་བསྒྱུར་ཡོདཔ་ཨིན་པས།',
+                'dz_desc' => '<p>མཐོ་སློབ་མཐར་ཕྱིན་པའི་ན་གཞོན་ ༤༠ ལྷགཔ་ཅིག་གིས་ གྲོང་གསེབ་རྒེད་འོག་ཚུ་ནང་ རྒཔོ་ཚུ་དང་མཉམ་འབྲེལ་ཐོག་ལས་ མི་སེར་ཞབས་ཏོག་ཡར་དྲག་གཏང་ནི་གི་ལཱ་འབད་དོ་ཡོདཔ་ཨིན་པས།</p>',
                 'desc' => '<p>More than forty university graduates departed for rural blocks this fortnight to streamline community service counters and teach practical spreadsheet workshops for local cooperatives.</p>',
+                'reviewed' => true,
             ],
 
             // DZONGKHAG (4)
@@ -262,37 +338,45 @@ class BhutanNewsroomSeeder extends Seeder
                 'cat' => 'Dzongkhag', 'loc' => 'Punakha', 'date' => '2026-11-30', 'breaking' => 1, 'views' => 78400, 'rep' => 2,
                 'img' => 'public/uploads/images/bhutan/rice-terraces.webp',
                 'title' => 'Terraces, seasons and the work of the Punakha harvest',
-                'dz' => 'སྤུ་ན་ཁའི་ལྗོངས་སུ་འབྲས་དམར་ཞིང་ལས་ཀྱི་བསྡུ་ལེན།',
+                'dz' => 'སྤུ་ན་ཁའི་ལྗོངས་སུ་ འབྲས་དམར་ཞིང་ལས་ཀྱི་བསྡུ་ལེན།',
                 'summary' => 'Farmers read the weather, share reciprocal labour and celebrate abundant red-rice yields along Pho Chhu.',
-                'dz_sum' => 'སོ་ནམ་པ་ཚོས་གནམ་གཤིས་ལ་བལྟས་ཏེ་ངལ་རྩོལ་མཉམ་རུབ་ཀྱིས་ཕོ་ཆུ་འགྲམ་གྱི་འབྲས་དམར་ལེགས་པར་བསྡུས།',
+                'dz_sum' => 'སོ་ནམ་པ་ཚུ་གིས་ གནམ་གཤིས་དང་བསྟུན་ཏེ་ ངལ་རྩོལ་མཉམ་རུབ་ཐོག་ལས་ ཕོ་ཆུ་འགྲམ་གྱི་འབྲས་དམར་ལེགས་ཤོམ་སྦེ་བསྡུ་གནང་ནུག།',
+                'dz_desc' => '<p>སྤུ་ན་ཁ་རྫོང་གི་ཉེ་འདབས་ལུ་ ཞིང་ཁ་ཚུ་ནང་ སོ་ནམ་ཁྱིམ་ཚང་ཚུ་གིས་ སྟོན་ཐོག་བསྡུ་བའི་གླུ་གཞས་དང་བཅས་ འབྲས་དམར་གྱི་ས་བོན་དག་སེལ་འབད་བའི་བསྒང་ཡོདཔ་ཨིན་པས།</p>',
                 'desc' => '<p>Sunlit terraces descending toward Punakha Dzong echo with traditional harvest songs as farming households complete red-rice threshing and seed sorting for spring planting.</p>',
+                'reviewed' => true,
             ],
             [
                 'cat' => 'Dzongkhag', 'loc' => 'Bumthang', 'date' => '2026-11-29', 'breaking' => 0, 'views' => 52300, 'rep' => 3,
                 'img' => 'public/uploads/images/bhutan/rice-terraces.webp',
                 'title' => 'Harvest lessons and heirloom buckwheat travel from valley to valley',
-                'dz' => 'བུམ་ཐང་དང་ཀྲོང་གསར་ནས་ས་བོན་སྲུང་སྐྱོབ་ཀྱི་ཉམས་མྱོང་བརྗེ་ལེན།',
+                'dz' => 'བུམ་ཐང་དང་ཀྲོང་གསར་ལས་ ས་བོན་སྲུང་སྐྱོབ་ཀྱི་ཉམས་མྱོང་བརྗེ་སོར།',
                 'summary' => 'Agronomists and elder farmers share highland seed resilience strategies across four central districts.',
-                'dz_sum' => 'སོ་ནམ་མཁས་པ་དང་ཞིང་པ་རྒན་རབས་ཚོས་བྲ་བོ་ས་བོན་བཟང་པོ་རྫོང་ཁག་བཞིའི་ནང་བརྗེ་སོར་གནང་།',
+                'dz_sum' => 'སོ་ནམ་མཁས་པ་དང་ ཞིང་པ་རྒན་རབས་ཚུ་གིས་ བྲ་བོ་ས་བོན་བཟང་པོ་ རྫོང་ཁག་ ༤ གི་ནང་ བརྗེ་སོར་གནང་ནུག།',
+                'dz_desc' => '<p>བུམ་ཐང་ཆོས་འཁོར་དང་སྟང་རྒེད་འོག་ཚུ་ནང་ སོ་ནམ་ཞིབ་འཇུག་ལྟེ་བ་གིས་ རང་བྱུང་ལུད་དང་ གྲང་བཟོད་བྲ་བོ་ས་བོན་ཚུ་ འགྲེམས་སྟོན་འབད་ཡོདཔ་ཨིན་པས།</p>',
                 'desc' => '<p>District agricultural extension centres hosted open field days in Chhoekhor and Tang, comparing organic compost mulching with traditional cold-hardy buckwheat lines.</p>',
+                'reviewed' => true,
             ],
             [
                 'cat' => 'Dzongkhag', 'loc' => 'Trashigang', 'date' => '2026-11-27', 'breaking' => 0, 'views' => 39500, 'rep' => 4,
                 'img' => 'public/uploads/images/bhutan/thimphu-dusk.webp',
                 'title' => 'Trashigang & Samdrup Jongkhar cooperatives expand solar cold stores',
-                'dz' => 'བཀྲ་ཤིས་སྒང་དང་བསམ་གྲུབ་ལྗོངས་མཁར་ཚ་ལུ་མ་བསགས་མཛོད་ཁང་གསར་སྤེལ།',
+                'dz' => 'བཀྲ་ཤིས་སྒང་དང་བསམ་གྲུབ་ལྗོངས་མཁར་ ཚ་ལུ་མ་བསགས་མཛོད་ཁང་གསར་སྤེལ།',
                 'summary' => 'Solar-cooled grading warehouses cut post-harvest mandarin losses by half across eastern orchards.',
-                'dz_sum' => 'ཉི་འོད་བསིལ་མཛོད་ཁང་གིས་ཤར་ཕྱོགས་ཚ་ལུ་མ་ཐོན་སྐྱེད་འཕྲོ་བརླག་ཕྱེད་ཀ་ལྷག་ཉུང་འཕྲི་བཏང་སོ།',
+                'dz_sum' => 'ཉི་འོད་བསིལ་མཛོད་ཁང་གིས་ ཤར་ཕྱོགས་ཚ་ལུ་མ་ཐོན་སྐྱེད་འཕྲོ་བརླག་ ཕྱེད་ཀ་ལྷགཔ་ཉུང་ཕབ་འབད་ཡོདཔ་ཨིན་པས།',
+                'dz_desc' => '<p>བཀང་ལུང་དང་དགོམ་དར་གྱི་ ཚ་ལུ་མ་འཛུགས་སྐྱོང་འབད་མི་ཚུ་གིས་ ཉི་འོད་བསིལ་མཛོད་ཁང་བརྒྱུད་དེ་ ཕྱིར་ཚོང་གོང་ཚད་བརྟན་ཏོག་ཏོ་ཐོབ་ཚུགས་ནུག།</p>',
                 'desc' => '<p>Growers across Kanglung and Gomdar now sort and chill export-grade citrus locally, helping smallholder cooperatives negotiate steadier seasonal prices.</p>',
+                'reviewed' => true,
             ],
             [
                 'cat' => 'Dzongkhag', 'loc' => 'Haa', 'date' => '2026-11-25', 'breaking' => 0, 'views' => 34100, 'rep' => 1,
                 'img' => 'public/uploads/images/bhutan/hero-dzong.webp',
                 'title' => 'Highland yak herders in Haa trial solar insulated winter pastures',
-                'dz' => 'ཧཱ་ལུང་གཤོང་གི་གཡག་རྫི་དགུན་དུས་ཉི་འོད་སྒར་སའི་ལས་རིམ།',
+                'dz' => 'ཧཱ་ལུང་གཤོང་གི་གཡག་རྫི་ཚུ་ལུ་ དགུན་དུས་ཉི་འོད་སྒར་སའི་ལས་རིམ།',
                 'summary' => 'Portable solar lighting and insulated stone shelters support herding families before deep snow arrives.',
-                'dz_sum' => 'ཁ་བ་ཆེན་པོ་མ་བབས་གོང་གཡག་རྫི་ཁྱིམ་ཚང་ཚོར་ཉི་འོད་གློག་དང་དྲོད་ཁང་མཐུན་རྐྱེན་སྤྲད།',
+                'dz_sum' => 'ཁཝ་ཆེན་པོ་མ་བབས་པའི་ཧེ་མ་ གཡག་རྫི་ཁྱིམ་ཚང་ཚུ་ལུ་ ཉི་འོད་གློག་དང་ དྲོད་ཁང་མཐུན་རྐྱེན་བྱིན་ནུག།',
+                'dz_desc' => '<p>ལྕེ་ལེ་ལ་གི་ཉེ་འདབས་ལུ་ མི་སེར་སྒོ་ནོར་མཁས་པ་ཚུ་གིས་ ཉི་འོད་མར་བསྲུབས་འཕྲུལ་ཆས་དང་ བལ་གྱི་དྲོད་ཁང་ཚུ་ཚོད་ལྟ་འབད་ཡོདཔ་ཨིན་པས།</p>',
                 'desc' => '<p>Community pasture committees worked alongside livestock specialists to test solar-charged dairy churns and wool-insulated shelters across high trails near Chele La.</p>',
+                'reviewed' => true,
             ],
 
             // CULTURE (4)
@@ -302,35 +386,43 @@ class BhutanNewsroomSeeder extends Seeder
                 'title' => 'Mask dance keeps an old story alive across courtyard generations',
                 'dz' => 'སྤ་རོ་ཚེས་བཅུའི་འཆམ་གྱི་སྲོལ་རྒྱུན་སྲུང་སྐྱོབ།',
                 'summary' => 'Performers, monastic musicians and families gather for a sacred festival rooted in shared memory.',
-                'dz_sum' => 'འཆམ་པ་དང་རོལ་མོ་བ། མི་ཚང་མ་ལོ་རྒྱུས་ལྡན་པའི་དུས་ཆེན་ལ་མཉམ་དུ་འཛོམས་སོ།',
+                'dz_sum' => 'འཆམ་པ་དང་རོལ་མོ་བ་ མི་ཚང་མ་ལོ་རྒྱུས་ལྡན་པའི་དུས་ཆེན་ནང་ མཉམ་དུ་འཛོམས་ཡོདཔ་ཨིན་པས།',
+                'dz_desc' => '<p>སྤ་རོ་རྫོང་གི་འཆམ་ར་ནང་ རང་བྱུང་ཚོས་གཞི་ཅན་གྱི་འབག་ཚུ་བཞེས་ཏེ་ དགེ་སློང་ཚུ་གིས་དུང་ཆེན་དང་རོལ་མོའི་གདངས་དབྱངས་དང་བཅས་ གནའ་བོའི་གར་འཆམ་ཕུལ་གནང་ནུག།</p>',
                 'desc' => '<p>Carved wooden masks repainted in natural mineral pigments gleamed under clear morning skies in Paro as senior monks led ancient rhythmic Cham cycles accompanied by long copper horns.</p>',
+                'reviewed' => true,
             ],
             [
                 'cat' => 'Culture', 'loc' => 'Bumthang', 'date' => '2026-11-29', 'breaking' => 0, 'views' => 45600, 'rep' => 3,
                 'img' => 'public/uploads/images/bhutan/mask-dance.webp',
                 'title' => 'A festival calendar shaped by accessibility and community welcome',
-                'dz' => 'དམངས་ཚོགས་དུས་ཆེན་ལམ་སྟོན་སྐད་གཉིས་ལག་དེབ།',
+                'dz' => 'མི་མང་དུས་ཆེན་ལམ་སྟོན་ སྐད་གཉིས་ལག་དེབ།',
                 'summary' => 'Organisers focus on shaded elder seating, clean walkways and bilingual festival programme guides.',
-                'dz_sum' => 'དུས་ཆེན་ཚོགས་ཆུང་གིས་རྒན་འཁོགས་ཚོར་སྡོད་གནས་དང་སྐད་གཉིས་ལམ་སྟོན་ཤོག་བྱང་གྲ་སྒྲིག་ཞུས་སོ།',
+                'dz_sum' => 'དུས་ཆེན་ཚོགས་ཆུང་གིས་ རྒན་ཤོས་ཚུ་གི་དོན་ལུ་ སྡོད་གནས་དང་ སྐད་གཉིས་ལམ་སྟོན་ཤོག་བྱང་ གྲ་སྒྲིག་འབད་ནུག།',
+                'dz_desc' => '<p>བུམ་ཐང་དང་ཐིམ་ཕུ་ལུ་ དང་བླངས་པ་ཚུ་གིས་ རྫོང་ཁ་དང་ཨིང་ལིཤ་སྐད་གཉིས་ཐོག་ལས་ དུས་ཆེན་ལམ་སྟོན་ས་ཁྲ་ གསལ་ཏོག་ཏོ་བཟོ་སྟེ་བཀྲམ་ཡོདཔ་ཨིན་པས།</p>',
                 'desc' => '<p>Volunteers across Bumthang and Thimphu introduced clear Dzongkha-English hospitality maps so elders and first-time visitors alike follow every ritual comfortably.</p>',
+                'reviewed' => true,
             ],
             [
                 'cat' => 'Culture', 'loc' => 'Lhuntse', 'date' => '2026-11-27', 'breaking' => 0, 'views' => 41900, 'rep' => 4,
                 'img' => 'public/uploads/images/bhutan/mask-dance.webp',
                 'title' => 'Master weavers in Khoma pass Kishuthara geometry to young apprentices',
-                'dz' => 'ལྷུན་རྩེ་མཁོ་མ་གོས་ཆེན་ཐགས་རིགས་ན་གཞོན་སློབ་སྦྱོང་།',
+                'dz' => 'ལྷུན་རྩེ་མཁོ་མ་གོས་ཆེན་ཐགས་རིགས་ ན་གཞོན་སློབ་སྦྱོང་།',
                 'summary' => 'Natural indigo, lac and madder dyes anchor new seasonal textile exhibitions across Bhutan.',
-                'dz_sum' => 'རང་བྱུང་ཚོས་གཞི་དང་གནའ་བོའི་རི་མོའི་སྒྱུ་རྩལ་གསར་པ་ན་གཞོན་ཚོར་བརྒྱུད་སྤྲོད་བྱས།',
+                'dz_sum' => 'རང་བྱུང་ཚོས་གཞི་དང་ གནའ་བོའི་རི་མོའི་སྒྱུ་རྩལ་ཚུ་ ན་གཞོན་ཚུ་ལུ་བརྒྱུད་སྤྲོད་འབད་ཡོདཔ་ཨིན་པས།',
+                'dz_desc' => '<p>ལྷུན་རྩེ་མཁོ་མ་གི་ཐགས་འཐག་མཉམ་འབྲེལ་སྡེ་ཚན་གྱིས་ ན་གཞོན་ ༢༠ ལུ་ དགུན་དུས་སློབ་སྦྱོང་དང་ དཔེ་རིས་ལག་ཁྱེར་སྤྲོད་དེ་ ལག་རྩལ་རྒྱུན་སྐྱོང་འབད་ནུག།</p>',
                 'desc' => '<p>Weaving cooperatives in Khoma opened winter apprenticeship benches equipping twenty young artisans with pattern books and direct ethical craft certification.</p>',
+                'reviewed' => true,
             ],
             [
                 'cat' => 'Culture', 'loc' => 'Thimphu', 'date' => '2026-11-24', 'breaking' => 0, 'views' => 37800, 'rep' => 0,
                 'img' => 'public/uploads/images/bhutan/hero-dzong.webp',
                 'title' => 'National Library digitises three hundred rare woodblock pecha folios',
-                'dz' => 'རྒྱལ་ཡོངས་དཔེ་མཛོད་ཁང་གིས་དཔེ་ཆ་རྙིང་པ་གསོག་འཇོག་འཕྲུལ་ལས།',
+                'dz' => 'རྒྱལ་ཡོངས་དཔེ་མཛོད་ཁང་གིས་ དཔེ་ཆ་རྙིངམ་གསོག་འཇོག་འཕྲུལ་ལས།',
                 'summary' => 'High-resolution archival scans preserve herbal medicine, history and Dzongkha poetry manuscripts.',
-                'dz_sum' => 'གསོ་རིག་དང་ལོ་རྒྱུས། སྙན་ངག་དཔེ་རྙིང་བརྒྱ་ཕྲག་གསུམ་གློག་རིག་ནང་ཉར་ཚགས་བྱས་སོ།',
+                'dz_sum' => 'གསོ་རིག་དང་ལོ་རྒྱུས་ སྙན་ངག་དཔེ་རྙིང་ ༣༠༠ དེ་ཅིག་ གློག་རིག་ནང་ཉར་ཚགས་འབད་ཡོདཔ་ཨིན་པས།',
+                'dz_desc' => '<p>ཡིག་ཚགས་སྲུང་སྐྱོབ་པ་ཚུ་གིས་ དུས་རབས་མང་པོ་འགྱོ་མི་དཔེ་ཆའི་ཤོག་ལེབ་ཚུ་ དག་གཙང་བཟོ་སྟེ་ མཁས་པ་ཚུ་གི་དོན་ལུ་ གློག་རིག་མཛོད་ཁང་ནང་ཕུལ་ནུག།</p>',
                 'desc' => '<p>Conservators gently dusted centuries-old paper folios under climate-controlled hoods before publishing searchable open digital editions for scholars nationwide.</p>',
+                'reviewed' => true,
             ],
 
             // BUSINESS (4)
@@ -340,7 +432,7 @@ class BhutanNewsroomSeeder extends Seeder
                 'title' => 'Local evening markets along Norzin Lam find warm new energy at dusk',
                 'dz' => 'ཐིམ་ཕུག་ནོར་འཛིན་ལམ་གྱི་དགོང་མོའི་ཚོང་འདུས་གསར་པ།',
                 'summary' => 'Small shops, cheesemakers and craft stalls bring neighbours together with instant QR settlements.',
-                'dz_sum' => 'ཚོང་ཁང་ཆུང་བ་དང་སོ་ནམ་ཟས་རིགས་འཚོང་མཁན་ཚོས་QRའཕྲུལ་ཆས་ཐོག་དགོང་མོའི་ཚོང་འདུས་ལེགས་བཏང་སོ།',
+                'dz_sum' => 'ཚོང་ཁང་ཆུང་བ་དང་ སོ་ནམ་ཟས་རིགས་འཚོང་མི་ཚུ་གིས་ QR འཕྲུལ་ཆས་ཐོག་ལས་ དགོང་མོའི་ཚོང་འདུས་ལེགས་བཏང་འབད་ནུག།',
                 'desc' => '<p>From baked buckwheat galettes to organic wildflower honey, Centenary Farmers Market vendors reported brisk evening footfall thanks to late transit buses and plastic-free packaging.</p>',
             ],
             [
@@ -356,9 +448,9 @@ class BhutanNewsroomSeeder extends Seeder
                 'cat' => 'Business', 'loc' => 'Paro', 'date' => '2026-11-26', 'breaking' => 0, 'views' => 35900, 'rep' => 1,
                 'img' => 'public/uploads/images/bhutan/rice-terraces.webp',
                 'title' => 'Boutique farmstays adopt zero-plastic spring water refilling across western trails',
-                'dz' => 'མགྲོན་ཁང་ཆུང་བ་ཚོས་འགྱིག་ཤོག་སྤངས་པའི་གཙང་ཆུའི་ལམ་ལུགས།',
+                'dz' => 'མགྲོན་ཁང་ཆུང་བ་ཚུ་གིས་ འགྱིག་ཤོག་སྤངས་པའི་གཙང་ཆུའི་ལམ་ལུགས།',
                 'summary' => 'Guest houses partner with glass bottling co-ops to eliminate single-use trail waste.',
-                'dz_sum' => 'ཡུལ་སྐོར་མགྲོན་ཁང་ཚོས་ཤེལ་དམ་བརྒྱུད་རིའི་གཙང་ཆུ་གསོག་འཇོག་གིས་ཁོར་ཡུག་སྲུང་སྐྱོབ་ཞུས།',
+                'dz_sum' => 'ཡུལ་སྐོར་མགྲོན་ཁང་ཚུ་གིས་ ཤེལ་དམ་བརྒྱུད་དེ་ རིའི་གཙང་ཆུ་གསོག་འཇོག་གིས་ ཁོར་ཡུག་སྲུང་སྐྱོབ་འབད་ནུག།',
                 'desc' => '<p>Over thirty certified lodges in Paro, Thimphu and Punakha now provide sterilised glass carafes stocked from tested community spring filtration stations.</p>',
             ],
             [
@@ -367,7 +459,7 @@ class BhutanNewsroomSeeder extends Seeder
                 'title' => 'Highland honey & lemongrass distilleries enter regional green export fairs',
                 'dz' => 'སྦྲང་རྩི་དང་ཙན་དན་སྣུམ་རིགས་ཕྱིར་ཚོང་འགྲེམས་སྟོན།',
                 'summary' => 'Wildflower apiaries in Samtse and Mongar win organic certification for gift-packed jars.',
-                'dz_sum' => 'བསམ་རྩེ་དང་མོང་སྒར་གྱི་སྦྲང་རྩི་ཐོན་སྐྱེད་ལ་རང་བྱུང་གཙང་མའི་ལག་ཁྱེར་ཐོབ་སོ།',
+                'dz_sum' => 'བསམ་རྩེ་དང་མོང་སྒར་གྱི་སྦྲང་རྩི་ཐོན་སྐྱེད་ལུ་ རང་བྱུང་གཙང་མའི་ལག་ཁྱེར་ཐོབ་ནུག།',
                 'desc' => '<p>Co-op women’s enterprises showcased essential oils, roasted barley cereal and mountain flower honey at the annual national craft pavilion.</p>',
             ],
 
@@ -378,7 +470,7 @@ class BhutanNewsroomSeeder extends Seeder
                 'title' => 'Traditional bamboo archery tournament draws teams from twenty dzongkhags',
                 'dz' => 'རྫོང་ཁག་ཉི་ཤུའི་སྲོལ་རྒྱུན་སྦ་མདའ་རྩེད་འགྲན།',
                 'summary' => 'Precision shots across 145 metres and joyful team songs fill Changlimithang archery range.',
-                'dz_sum' => 'ལྕང་གླིང་མི་ཐང་དུ་རྫོང་ཁག་ཉི་ཤུའི་མདའ་པ་ཚོས་དབྱངས་རྟ་དང་བཅས་མདའ་རྩེད་འགྲན་བསྡུར་གནང་།',
+                'dz_sum' => 'ལྕང་གླིང་མི་ཐང་ལུ་ རྫོང་ཁག་ཉི་ཤུའི་མདའ་པ་ཚུ་གིས་ དབྱངས་རྟ་དང་བཅས་མདའ་རྩེད་འགྲན་བསྡུར་གནང་ནུག།',
                 'desc' => '<p>Spectators cheered every bulls-eye karey as players wielded hand-split Bhutanese bamboo bows, uniting traditional choreography with friendly inter-district rivalry.</p>',
             ],
             [
@@ -387,7 +479,7 @@ class BhutanNewsroomSeeder extends Seeder
                 'title' => 'Khuru and Degor community leagues pack weekend grounds in capital suburbs',
                 'dz' => 'ལྕང་གླིང་མི་ཐང་དུ་ཁུ་རུ་དང་དེ་གོར་མང་ཚོགས་རྩེད་འགྲན།',
                 'summary' => 'Neighbourhood youth clubs revive traditional dart and flat-stone pitching tournaments.',
-                'dz_sum' => 'གཞོན་ནུའི་མཐུན་ཚོགས་ཀྱིས་ཁུ་རུ་དང་དེ་གོར་སྲོལ་རྒྱུན་རྩེད་རིགས་ཡར་རྒྱས་བཏང་སོ།',
+                'dz_sum' => 'གཞོན་ནུའི་མཐུན་ཚོགས་ཀྱིས་ ཁུ་རུ་དང་དེ་གོར་ སྲོལ་རྒྱུན་རྩེད་རིགས་ ཡར་རྒྱས་བཏང་ནུག།',
                 'desc' => '<p>Saturday leagues across Babesa and Motithang attracted family picnic crowds celebrating affordable, all-ages traditional sports.</p>',
             ],
             [
@@ -396,7 +488,7 @@ class BhutanNewsroomSeeder extends Seeder
                 'title' => 'National women’s football squad opens high-altitude training camp in Paro',
                 'dz' => 'འབྲུག་རྒྱལ་ཡོངས་ཨམ་སྲུའི་རྐང་རྩེད་སྦྱོང་བརྡར།',
                 'summary' => 'Youth academy midfielders join senior captains for fitness and tactical scrimmages.',
-                'dz_sum' => 'གཞོན་ནུའི་རྐང་རྩེད་པ་ཚོ་སྤ་རོ་རུ་རྒྱལ་ཡོངས་རུ་ཁག་མཉམ་སྦྱོང་བརྡར་གནང་བཞིན་པ།',
+                'dz_sum' => 'གཞོན་ནུའི་རྐང་རྩེད་པ་ཚུ་ སྤ་རོ་ལུ་ རྒྱལ་ཡོངས་རུ་ཁག་མཉམ་ སྦྱོང་བརྡར་གནང་བའི་བསྒང་ཡོདཔ་ཨིན་པས།',
                 'desc' => '<p>Coaches praised disciplined pressing drills held at Woochu sports arena ahead of next month’s South Asian regional friendly fixtures.</p>',
             ],
             [
@@ -405,7 +497,7 @@ class BhutanNewsroomSeeder extends Seeder
                 'title' => 'Eastern school athletics finals celebrate sprinters from mountain trails',
                 'dz' => 'ཤར་ཕྱོགས་སློབ་གྲྭའི་བང་རྩལ་འགྲན་བསྡུར།',
                 'summary' => 'Track scholarships reward top cross-country runners from Trashiyantse and Lhuntse.',
-                'dz_sum' => 'བཀྲ་ཤིས་གཡང་རྩེ་དང་ལྷུན་རྩེའི་བང་རྩལ་སློབ་ཕྲུག་བཟང་ཤོས་ཚོར་སློབ་གསོའི་དངུལ་ཕོགས་ཕུལ་སོ།',
+                'dz_sum' => 'བཀྲ་ཤིས་གཡང་རྩེ་དང་ལྷུན་རྩེའི་ བང་རྩལ་སློབ་ཕྲུག་དྲག་ཤོས་ཚུ་ལུ་ སློབ་གསོའི་རོགས་རམ་ཕུལ་ནུག།',
                 'desc' => '<p>Dozens of student athletes recorded personal bests in 1500m and 5000m finals held under crisp autumn eastern skies.</p>',
             ],
 
@@ -434,16 +526,16 @@ class BhutanNewsroomSeeder extends Seeder
                 'title' => 'Designing school calendars around the valley and harvest seasons',
                 'dz' => 'ལུང་གཤོང་གི་དུས་ཚིགས་དང་བསྟུན་པའི་སློབ་སྦྱོང་ལམ་ལུགས།',
                 'summary' => 'Practical eco-literacy begins when botany lessons happen directly beside the rice terrace.',
-                'dz_sum' => 'སློབ་ཕྲུག་ཚོས་ཞིང་ཁའི་ཉེ་འཁྲིས་སུ་སྐྱེ་དངོས་དང་ཁོར་ཡུག་རིག་པ་དངོས་སུ་སློབ་སྦྱོང་བྱེད་པ་གལ་ཆེ།',
+                'dz_sum' => 'སློབ་ཕྲུག་ཚུ་གིས་ ཞིང་ཁའི་ཉེ་འདབས་ལུ་ སྐྱེ་དངོས་དང་ཁོར་ཡུག་རིག་པ་ དངོས་སུ་སློབ་སྦྱོང་འབད་ནི་གལ་ཆེཝ་ཨིན་པས།',
                 'desc' => '<p>Linking classroom projects with seasonal agricultural cycles teaches stewardship, nutrition and pride in rural heritage.</p>',
             ],
             [
                 'cat' => 'Opinion', 'loc' => 'Thimphu', 'date' => '2026-11-22', 'breaking' => 0, 'views' => 24500, 'rep' => 0,
                 'img' => 'public/uploads/images/bhutan/thimphu-dusk.webp',
                 'title' => 'Why living bilingual Dzongkha signs & digital newspapers matter today',
-                'dz' => 'ན་གཞོན་ཚོའི་ཆེད་དུ་སྐད་གཉིས་ལམ་སྟོན་ཡི་གེའི་དགོས་མཁོ།',
+                'dz' => 'ན་གཞོན་ཚུ་གི་དོན་ལུ་ སྐད་གཉིས་གསར་ཤོག་གི་དགོས་མཁོ།',
                 'summary' => 'When youth read everyday news effortlessly in both languages, mother-tongue fluency thrives.',
-                'dz_sum' => 'ན་གཞོན་ཚོས་རྫོང་ཁ་དང་ཨིང་ལིཤ་སྐད་གཉིས་ནང་གསར་འགྱུར་བལྟ་བས་ཕ་སྐད་སྲུང་སྐྱོབ་ལ་ཕན་ཐོགས།',
+                'dz_sum' => 'ན་གཞོན་ཚུ་གིས་ རྫོང་ཁ་དང་ཨིང་ལིཤ་སྐད་གཉིས་ནང་ གསར་འགྱུར་ལྷགཔ་ད་ ཕ་སྐད་སྲུང་སྐྱོབ་ལུ་ཕན་ཐོགས་ཡོདཔ་ཨིན་པས།',
                 'desc' => '<p>Keeping Dzongkha vibrant online alongside English ensures cultural idioms, administrative terms and poetry remain living habits for digital natives.</p>',
             ],
 
@@ -463,7 +555,7 @@ class BhutanNewsroomSeeder extends Seeder
                 'title' => 'Open Dzongkha spellcheck & digital calligraphy toolkit launches for schools',
                 'dz' => 'སློབ་གྲྭ་ཚོའི་དོན་ལུ་རྫོང་ཁའི་གློག་རིག་ཡིག་གཟུགས་གསར་ཐོན།',
                 'summary' => 'Browser and word-processor font packs make bilingual essays seamless for students.',
-                'dz_sum' => 'སློབ་ཕྲུག་ཚོས་གློག་ཀླད་ནང་རྫོང་ཁ་དག་ཆ་འབྲི་ཀློག་སྟབས་བདེ་ཡོང་བའི་འཕྲུལ་ཆས་ཐོན།',
+                'dz_sum' => 'སློབ་ཕྲུག་ཚུ་གིས་ གློག་ཀླད་ནང་ རྫོང་ཁ་དག་ཆ་འབྲི་ཀློག་ སྟབས་བདེ་ཏོག་ཏོ་ཡོང་ནིའི་ འཕྲུལ་ཆས་ཐོན་ནུག།',
                 'desc' => '<p>Linguists and software volunteers released free Uchen font keyboards and school essay templates across forty-two secondary computer labs.</p>',
             ],
             [
@@ -472,7 +564,7 @@ class BhutanNewsroomSeeder extends Seeder
                 'title' => 'Student robotics & glacier-monitoring clubs exhibit clean sensor kits',
                 'dz' => 'སློབ་གྲྭའི་འཕྲུལ་རིག་དང་ཆུ་རིག་ཚོགས་པའི་འགྲེམས་སྟོན།',
                 'summary' => 'High school makers build low-cost river level alarms and solar greenhouse controllers.',
-                'dz_sum' => 'སློབ་ཕྲུག་ཚོས་གློག་རིག་ཆུ་ཚད་སྔོན་བརྡ་དང་ཉི་འོད་སྔོ་ཚལ་ཁང་འཕྲུལ་ཆས་བཟོས་སོ།',
+                'dz_sum' => 'སློབ་ཕྲུག་ཚུ་གིས་ གློག་རིག་ཆུ་ཚད་སྔོན་བརྡ་དང་ ཉི་འོད་སྔོ་ཚལ་ཁང་འཕྲུལ་ཆས་བཟོ་ནུག།',
                 'desc' => '<p>Teams from five schools demonstrated battery-backed alpine stream sensors at the Thimphu Innovation Showcase.</p>',
             ],
             [
@@ -481,7 +573,7 @@ class BhutanNewsroomSeeder extends Seeder
                 'title' => 'Zorig Chusum arts graduates link stipends with dzong restoration craft',
                 'dz' => 'བཟོ་རིག་བཅུ་གསུམ་སློབ་ཐོན་ན་གཞོན་ལག་རྩལ་རོགས་རམ།',
                 'summary' => 'Traditional woodcarvers, thangka painters and clay sculptors join regional conservation teams.',
-                'dz_sum' => 'ལྷ་བྲིས་དང་ཤིང་བཟོ་བ་གསར་ཐོན་ན་གཞོན་ཚོ་རྫོང་གཞི་གསར་གསོའི་ལས་དོན་ལ་ཞུགས་སོ།',
+                'dz_sum' => 'ལྷ་བྲིས་དང་ ཤིང་བཟོ་བ་གསར་ཐོན་ན་གཞོན་ཚུ་ རྫོང་གཞི་གསར་བཞེངས་ཀྱི་ལཱ་ནང་འཛུལ་ཞུགས་འབད་ནུག།',
                 'desc' => '<p>Paid master-apprentice fellowships preserve sacred mural geometry and rammed-earth masonry techniques across heritage conservation sites.</p>',
             ],
 
@@ -566,7 +658,7 @@ class BhutanNewsroomSeeder extends Seeder
                 'title' => 'Drametse Ngacham drummers record archival choreography for highland Youth clubs',
                 'dz' => 'དགྲ་མེད་རྩེ་རྔ་འཆམ་གྱི་གར་སྟབས་སློབ་གྲྭའི་མཐུན་ཚོགས་ཆེད་པར་འདེབས་ཞུས།',
                 'summary' => 'UNESCO-listed sacred drum footsteps documented frame by frame with elders’ oral commentary.',
-                'dz_sum' => 'དགྲ་མེད་རྩེ་རྔ་འཆམ་གྱི་རོལ་མོ་དང་འཆམ་སྟབས་ན་གཞོན་ཚོའི་སློབ་སྦྱོང་ཆེད་བརྙན་དུ་བསྡུས་སོ།',
+                'dz_sum' => 'དགྲ་མེད་རྩེ་རྔ་འཆམ་གྱི་ རོལ་མོ་དང་འཆམ་སྟབས་ ན་གཞོན་ཚུ་གི་སློབ་སྦྱོང་དོན་ལུ་ བརྙན་དུ་བསྡུས་ཡོདཔ་ཨིན་པས།',
                 'desc' => '<p>Senior ritual percussionists annotated tempo shifts and ceremonial masks so rural school clubs can practise respectfully year-round.</p>',
             ],
             [
@@ -575,7 +667,7 @@ class BhutanNewsroomSeeder extends Seeder
                 'title' => 'Phobjikha winter homestays host storytelling evenings under clear starlit skies',
                 'dz' => 'ཕོབ་སྦྱིས་ཁའི་དགུན་དུས་ཁྱིམ་ཚང་མགྲོན་ཁང་ནང་གནའ་གཏམ་བཤད་པའི་མཚན་མོ།',
                 'summary' => 'Village elders share black-necked crane folklore beside cast-iron bukhari stoves.',
-                'dz_sum' => 'ལུང་གཤོང་གི་རྒན་འཁོགས་ཚོས་ཁྲུང་ཁྲུང་སྐེ་ནག་གི་གནའ་གཏམ་དང་གླུ་དབྱངས་མཚན་མོ་བསྒྲོན།',
+                'dz_sum' => 'ལུང་གཤོང་གི་རྒན་ཤོས་ཚུ་གིས་ ཁྲུང་ཁྲུང་སྐེ་ནག་གི་གནའ་གཏམ་དང་ གླུ་དབྱངས་ཕུལ་གནང་ནུག།',
                 'desc' => '<p>Community ecotourism hosts welcomed conservation visitors with buckwheat pancakes, pine-needle tea and traditional flute recitals.</p>',
             ],
             [
@@ -584,7 +676,7 @@ class BhutanNewsroomSeeder extends Seeder
                 'title' => 'GNH-certified digital startups surpass three hundred remote valley jobs',
                 'dz' => 'དགའ་སྐྱིད་དཔལ་འཛོམས་གློག་རིག་ཚོང་ལས་གསར་པས་ན་གཞོན་སུམ་བརྒྱ་ལྷག་ལ་ལས་གཡོག་སྤྲད།',
                 'summary' => 'Software design, Dzongkha typography studios and agritech analytics hubs hire across five dzongkhags.',
-                'dz_sum' => 'གསར་གཏོད་གློག་རིག་བཟོ་ཚོགས་ཁག་གིས་རྫོང་ཁག་ལྔའི་ན་གཞོན་ཚོར་དྲ་ཐོག་ལས་གཡོག་སྤྲད་སོ།',
+                'dz_sum' => 'གསར་གཏོད་གློག་རིག་བཟོ་ཚོགས་ཁག་གིས་ རྫོང་ཁག་ ༥ གི་ན་གཞོན་ཚུ་ལུ་ དྲ་ཐོག་ལཱ་གཡོག་བྱིན་ནུག།',
                 'desc' => '<p>Tech Park incubators reported double the rural engineer hiring rate this quarter as fibre connectivity stabilised across district capitals.</p>',
             ],
             [
@@ -602,7 +694,7 @@ class BhutanNewsroomSeeder extends Seeder
                 'title' => 'Pho Chhu whitewater kayak clubs train river rescue youth squads',
                 'dz' => 'ཕོ་ཆུ་གྲུ་རྩེད་མཐུན་ཚོགས་ཀྱིས་ན་གཞོན་ཆུ་སྐྱོབ་སྦྱོང་བརྡར་གནང་།',
                 'summary' => 'Winter slalom practices blend adventure sport with community monsoon preparedness.',
-                'dz_sum' => 'སྤུ་ན་ཁ་ཕོ་ཆུའི་ནང་གཞོན་ནུའི་གྲུ་རྩེད་དང་ཉེན་སྐྱོབ་སྦྱོང་བརྡར་མཉམ་དུ་གཉེར་སོ།',
+                'dz_sum' => 'སྤུ་ན་ཁ་ཕོ་ཆུའི་ནང་ ན་གཞོན་གྲུ་རྩེད་དང་ ཉེན་སྐྱོབ་སྦྱོང་བརྡར་ མཉམ་དུ་གཉེར་ནུག།',
                 'desc' => '<p>Sixteen young paddlers completed swiftwater throw-bag drills along cold turquoise glacier rapids outside Punakha Dzong.</p>',
             ],
             [
@@ -611,7 +703,7 @@ class BhutanNewsroomSeeder extends Seeder
                 'title' => 'Highland trail runners gather at Jakar Dzong for frost-morning half marathon',
                 'dz' => 'བྱ་དཀར་རྫོང་ནས་མཐོ་སྒང་རྒྱང་རྒྱུག་འགྲན་བསྡུར་འགོ་འཛུགས།',
                 'summary' => 'Over two hundred student, monastic and community runners traverse pine-lined valley trails.',
-                'dz_sum' => 'སློབ་ཕྲུག་དང་དགེ་འདུན་པ། མི་ཚང་མ་ཉིས་བརྒྱ་ལྷག་གིས་བུམ་ཐང་ཐང་ཆེན་ནང་རྒྱང་རྒྱུག་བྱས་སོ།',
+                'dz_sum' => 'སློབ་ཕྲུག་དང་དགེ་འདུན་པ་ མི་གྲངས་ ༢༠༠ ལྷགཔ་ཅིག་གིས་ བུམ་ཐང་ལུ་རྒྱང་རྒྱུག་འགྲན་བསྡུར་འབད་ནུག།',
                 'desc' => '<p>Warm red-rice porridge greeted finishers at the valley square as local youth committees cheered every age bracket across the tape.</p>',
             ],
             [
@@ -620,7 +712,7 @@ class BhutanNewsroomSeeder extends Seeder
                 'title' => 'Listening to oral histories before wooden bridges fade into memory',
                 'dz' => 'གནའ་བོའི་ཤིང་ཟམ་དང་རྒན་རབས་ཀྱི་ལོ་རྒྱུས་ཉར་ཚགས།',
                 'summary' => 'Every student notebook in rural gewogs holds irreplaceable songs of past seasons.',
-                'dz_sum' => 'གྲོང་གསེབ་ཁག་གི་རྒན་རབས་ཚོའི་ངག་རྒྱུན་དང་གླུ་གཞས་སློབ་ཕྲུག་ཚོས་འབྲི་ཉར་བྱེད་དགོས།',
+                'dz_sum' => 'གྲོང་གསེབ་ཁག་གི་ རྒན་རབས་ཚུ་གི་ངག་རྒྱུན་དང་གླུ་གཞས་ སློབ་ཕྲུག་ཚུ་གིས་ འབྲི་ཉར་འབད་དགོཔ་ཨིན་པས།',
                 'desc' => '<p>Archiving grandmother-told agricultural proverbs and bridge-building chants preserves practical wisdom that textbooks rarely print.</p>',
             ],
             [
@@ -636,9 +728,9 @@ class BhutanNewsroomSeeder extends Seeder
                 'cat' => 'Education', 'loc' => 'Haa', 'date' => '2026-11-27', 'breaking' => 0, 'views' => 27900, 'rep' => 1,
                 'img' => 'public/uploads/images/bhutan/hero-dzong.webp',
                 'title' => 'Winter astronomy nights turn Haa Valley schoolyards into open stargazing labs',
-                'dz' => 'ཧཱ་ལུང་གཤོང་གི་སློབ་ཕྲུག་ཚོས་དགུན་དུས་སྐར་དཔྱད་རིག་པའི་སློབ་སྦྱོང་།',
+                'dz' => 'ཧཱ་ལུང་གཤོང་གི་སློབ་ཕྲུག་ཚུ་གིས་ དགུན་དུས་སྐར་དཔྱད་རིག་པའི་སློབ་སྦྱོང་།',
                 'summary' => 'Zero light pollution lets eighth-graders chart Saturn’s rings alongside Bhutanese calendar stars.',
-                'dz_sum' => 'གནམ་གཤིས་གསལ་བའི་མཚན་མོར་ཧཱ་སློབ་གྲྭའི་སློབ་ཕྲུག་ཚོས་རྒྱང་ཤེལ་བརྒྱུད་སྐར་མའི་དཔྱད་ཞིབ་གནང་།',
+                'dz_sum' => 'གནམ་གཤིས་དྭངས་པའི་ནུབ་མོར་ ཧཱ་སློབ་གྲྭའི་སློབ་ཕྲུག་ཚུ་གིས་ རྒྱང་ཤེལ་བརྒྱུད་ སྐར་མའི་དཔྱད་ཞིབ་འབད་ནུག།',
                 'desc' => '<p>Physics teachers paired amateur Newtonian telescopes with traditional lunar almanac storytelling on cloudless chilly evenings.</p>',
             ],
             [
@@ -654,9 +746,9 @@ class BhutanNewsroomSeeder extends Seeder
                 'cat' => 'World', 'loc' => 'Thimphu', 'date' => '2026-11-28', 'breaking' => 0, 'views' => 41500, 'rep' => 0,
                 'img' => 'public/uploads/images/bhutan/hero-dzong.webp',
                 'title' => 'Mountain youth delegation shares carbon-negative water governance lessons abroad',
-                'dz' => 'འབྲུག་གི་གཞོན་ནུའི་སྐུ་ཚབ་ཚོས་རྒྱལ་སྤྱིའི་གནམ་གཤིས་འདུ་ཚོགས་ནང་ཉམས་མྱོང་བརྗེ་ལེན།',
+                'dz' => 'འབྲུག་གི་ན་གཞོན་སྐུ་ཚབ་ཚུ་གིས་ རྒྱལ་སྤྱིའི་གནམ་གཤིས་འདུ་ཚོགས་ནང་ ཉམས་མྱོང་བརྗེ་སོར།',
                 'summary' => 'Community watershed trusts showcase glacier buffer zoning alongside Nordic mountain engineers.',
-                'dz_sum' => 'འབྲུག་པའི་གཞོན་ནུ་སྐུ་ཚབ་ཀྱིས་ཆུ་འབྱུང་སྲུང་སྐྱོབ་དང་གངས་རིའི་ཁོར་ཡུག་ཉམས་མྱོང་སྤེལ་སོ།',
+                'dz_sum' => 'འབྲུག་པའི་ན་གཞོན་སྐུ་ཚབ་ཀྱིས་ ཆུ་འབྱུང་སྲུང་སྐྱོབ་དང་ གངས་རིའི་ཁོར་ཡུག་ཉམས་མྱོང་སྤེལ་ནུག།',
                 'desc' => '<p>Delegates highlighted how traditional village forest firelines reduce black carbon soot on high Himalayan snowpacks.</p>',
             ],
             [
@@ -673,24 +765,31 @@ class BhutanNewsroomSeeder extends Seeder
         $firstInsertedNewsId = null;
         foreach ($stories as $s) {
             $enrichedDesc = $s['desc'];
-            if (substr_count(strip_tags($enrichedDesc), ' ') < 110) {
+            $hasEn = trim(strip_tags((string) $enrichedDesc)) !== '';
+            if ($hasEn && substr_count(strip_tags($enrichedDesc), ' ') < 110) {
                 $enrichedDesc .= '<h3>On-the-Ground Context in ' . e($s['loc']) . '</h3>'
                     . '<p>Correspondents from Druk Gi Khabar’s ' . e($s['loc']) . ' desk spoke with local families, gewog coordinators and subject specialists tracking how this initiative unfolds across daily routines and seasonal priorities in ' . e($s['cat']) . '.</p>'
                     . '<blockquote>“Lasting progress works best when every household can read, question and shape decisions in both Dzongkha and English.” — Regional Desk Briefing, ' . e($s['loc']) . '</blockquote>'
                     . '<ul>'
                     . '<li><strong>Focus Desk:</strong> ' . e($s['cat']) . ' coverage led by ' . e($s['loc']) . ' correspondent teams.</li>'
-                    . '<li><strong>Bilingual Access:</strong> Published with full Dzongkha headline &amp; summary for nationwide circulation.</li>'
+                    . '<li><strong>Bilingual Access:</strong> Published primarily in authentic Dzongkha with reviewed English edition.</li>'
                     . '<li><strong>Community Follow-Up:</strong> Readers can submit verified local updates directly via the Thimphu &amp; regional tip desk.</li>'
                     . '</ul>';
             }
+
+            $dzDesc = ! empty($s['dz_desc'])
+                ? $s['dz_desc']
+                : '<p>' . e($s['dz_sum']) . '</p><p>འབྲུག་གི་གནས་ཚུལ་གསར་ཁང་གི་ ས་གནས་གསར་འགོད་པ་ཚུ་གིས་ ས་གནས་མི་སེར་དང་ འབྲེལ་ཡོད་འགོ་དཔོན་ཚུ་དང་གཅིག་ཁར་ གནས་ཚུལ་དེའི་སྐོར་ལས་ ཞིབ་འཇུག་འབད་དེ་ སྤེལ་ཡོདཔ་ཨིན་པས།</p>';
 
             $payload = [
                 'subcategory_id' => $subIds[$s['cat']],
                 'title' => $s['title'],
                 'dzongkha_title' => $s['dz'],
                 'dzongkha_summary' => $s['dz_sum'],
+                'dzongkha_description' => $dzDesc,
+                'translation_reviewed' => ! empty($s['reviewed']) ? 1 : ($hasEn ? 1 : 0),
                 'summary' => $s['summary'],
-                'description' => $enrichedDesc,
+                'description' => $hasEn ? $enrichedDesc : $dzDesc,
                 'status' => 1,
                 'breaking_news' => $s['breaking'],
                 'date' => $s['date'],
@@ -701,11 +800,11 @@ class BhutanNewsroomSeeder extends Seeder
                 'user_id' => 1,
                 'image' => json_encode([$s['img']]),
                 'viewers' => $s['views'],
-                'meta_keyword' => 'Druk Gi Khabar, Bhutan, ' . $s['cat'] . ', ' . $s['loc'],
-                'meta_description' => $s['summary'],
+                'meta_keyword' => 'Druk Gi Khabar, Gyalchi Sarshog, Bhutan, ' . $s['cat'] . ', ' . $s['loc'],
+                'meta_description' => $s['summary'] ?: $s['dz_sum'],
             ];
 
-            $existing = News::where('title', $s['title'])->first();
+            $existing = News::where('title', $s['title'])->orWhere('dzongkha_title', $s['dz'])->first();
             if ($existing) {
                 $existing->update($payload);
                 if (! $firstInsertedNewsId) {
@@ -719,34 +818,44 @@ class BhutanNewsroomSeeder extends Seeder
             }
         }
 
-        // 6. Eight Bhutanese Blogs / Essays
+        // 6. Eight Bhutanese Blogs / Essays (Proofread Dzongkha Primary + Reviewed English)
         $blogCat = Blogcategory::first() ?? Blogcategory::create(['name' => 'Essays', 'user_id' => 1]);
         $blogSub = Blogsubcategory::first() ?? Blogsubcategory::create(['category_id' => $blogCat->id, 'name' => 'Reflections', 'user_id' => 1]);
 
         $blogsData = [
-            ['Learning to listen: notes from a festival morning', 'Reflections from the stone courtyard at Tashichho Dzong before dawn drums.', 'public/uploads/images/bhutan/mask-dance.webp', '2026-11-30', 1],
-            ['What the terraces teach us about patience', 'Seasonal observations across Punakha’s golden red-rice valleys.', 'public/uploads/images/bhutan/rice-terraces.webp', '2026-11-29', 2],
-            ['A walk through Thimphu after dark', 'Lanterns, bakery windows and quiet conversations along Norzin Lam.', 'public/uploads/images/bhutan/thimphu-dusk.webp', '2026-11-28', 0],
-            ['Letters from a winter teahouse in Bumthang', 'Buckets of hot butter tea, woven wool blankets and travellers’ stories.', 'public/uploads/images/bhutan/hero-dzong.webp', '2026-11-26', 3],
-            ['Keeping woodblock typography alive in classrooms', 'How young artists sketch Uchen letterforms alongside elders.', 'public/uploads/images/bhutan/mask-dance.webp', '2026-11-24', 1],
-            ['River songs from Wang Chhu to Pho Chhu', 'Tracing wooden footbridges linking farming villages.', 'public/uploads/images/bhutan/rice-terraces.webp', '2026-11-22', 4],
-            ['Morning incense across Norzin Lam timber roofs', 'Notes on craftsmanship, quiet bells and civic hospitality at sunrise.', 'public/uploads/images/bhutan/hero-dzong.webp', '2026-11-21', 0],
-            ['Inside a family salt-tea kettle in Haa valley', 'Winter recipes passed across three generations of highland herders.', 'public/uploads/images/bhutan/thimphu-dusk.webp', '2026-11-20', 5],
+            ['Learning to listen: notes from a festival morning', 'ཚེས་བཅུའི་ཞོགས་པའི་གསུང་གླེང་དང་ མནོ་བསམ་གྱི་ཉམས་མྱོང་།', 'Reflections from the stone courtyard at Tashichho Dzong before dawn drums.', 'བཀྲ་ཤིས་ཆོས་རྫོང་གི་རྡོ་གཅལ་ཐོག་ རྔ་བརྡུང་མ་ཚུགས་གོང་གི་ ཞོགས་པའི་ཚོར་སྣང་།', 'public/uploads/images/bhutan/mask-dance.webp', '2026-11-30', 1],
+            ['What the terraces teach us about patience', 'ཞིང་ཁའི་རིམ་པ་ལས་ཐོབ་པའི་ བཟོད་སྲན་གྱི་སློབ་སྦྱོང་།', 'Seasonal observations across Punakha’s golden red-rice valleys.', 'སྤུ་ན་ཁའི་འབྲས་དམར་ཞིང་ཁ་ཚུ་ནང་ དུས་ཚིགས་དང་བསྟུན་པའི་མཐོང་སྣང་།', 'public/uploads/images/bhutan/rice-terraces.webp', '2026-11-29', 2],
+            ['A walk through Thimphu after dark', 'ཕྱི་རུ་སྲོད་ཀྱི་ཐིམ་ཕུ་ཁྲོམ་གཞུང་གི་འགྲོ་འགྲུལ།', 'Lanterns, bakery windows and quiet conversations along Norzin Lam.', 'ནོར་འཛིན་ལམ་གྱི་སྒྲོན་མེ་དང་ ཞི་བདེའི་གསུང་གླེང་།', 'public/uploads/images/bhutan/thimphu-dusk.webp', '2026-11-28', 0],
+            ['Letters from a winter teahouse in Bumthang', 'བུམ་ཐང་གི་དགུན་དུས་ཇ་ཁང་ལས་བཏང་བའི་ཡི་གེ།', 'Buckets of hot butter tea, woven wool blankets and travellers’ stories.', 'དྲོད་ཁོལ་ཅན་གྱི་སུ་ཇ་དང་ སྣམ་བུ་བཏགས་མི་ འགྲུལ་པའི་ལོ་རྒྱུས།', 'public/uploads/images/bhutan/hero-dzong.webp', '2026-11-26', 3],
+            ['Keeping woodblock typography alive in classrooms', 'སློབ་ཁང་ནང་ དབུ་ཅན་ཤིང་པར་ཡིག་གཟུགས་སྲུང་སྐྱོབ།', 'How young artists sketch Uchen letterforms alongside elders.', 'ན་གཞོན་སྒྱུ་རྩལ་བ་ཚུ་གིས་ རྒན་རབས་ཚུ་དང་མཉམ་དུ་ དབུ་ཅན་ཡིག་གཟུགས་འབྲི་སྦྱོང་།', 'public/uploads/images/bhutan/mask-dance.webp', '2026-11-24', 1],
+            ['River songs from Wang Chhu to Pho Chhu', 'ཝང་ཆུ་ལས་ཕོ་ཆུ་ཚུན་གྱི་ གཙང་ཆུའི་གླུ་དབྱངས།', 'Tracing wooden footbridges linking farming villages.', 'སོ་ནམ་གཡུས་ཚན་ཚུ་མཐུད་མི་ ཤིང་ཟམ་ཚུ་གི་ལོ་རྒྱུས།', 'public/uploads/images/bhutan/rice-terraces.webp', '2026-11-22', 4],
+            ['Morning incense across Norzin Lam timber roofs', 'ནོར་འཛིན་ལམ་གྱི་ཤིང་ཁྱིམ་ཐོག་ལས་ ཞོགས་པའི་བསང་དུད།', 'Notes on craftsmanship, quiet bells and civic hospitality at sunrise.', 'ཉིན་མོ་ཐོག་མར་ཤར་བའི་སྐབས་ བཟོ་རིག་དང་མགྲོན་སྐྱོང་གི་གནས་སྟངས།', 'public/uploads/images/bhutan/hero-dzong.webp', '2026-11-21', 0],
+            ['Inside a family salt-tea kettle in Haa valley', 'ཧཱ་ལུང་གཤོང་ནང་ ཁྱིམ་ཚང་གཅིག་གི་སུ་ཇ་སྣོད་ཀྱི་གཏམ་རྒྱུད།', 'Winter recipes passed across three generations of highland herders.', 'དགུན་དུས་ཀྱི་ཟས་བཅའ་ཚུ་ གཡུས་མཐའི་གཡག་རྫི་ མི་རབས་གསུམ་གྱི་བར་ན་ བརྒྱུད་འཛིན་འབད་ཡོདཔ་ཨིན།', 'public/uploads/images/bhutan/thimphu-dusk.webp', '2026-11-20', 5],
         ];
-        foreach ($blogsData as [$bTitle, $bSum, $bImg, $bDate, $repIdx]) {
+        foreach ($blogsData as [$bTitle, $bDzTitle, $bSum, $bDzSum, $bImg, $bDate, $repIdx]) {
+            $bDzDesc = '<p>' . $bDzSum . '</p><p>འབྲུག་གི་ལུང་གཤོང་ག་རའི་ནང་ རྒན་ཤོས་དང་སློབ་དཔོན་ སོ་ནམ་པ་ དེ་ལས་ན་གཞོན་གསར་བཏོད་པ་ཚུ་གི་ ཉམས་མྱོང་དང་སྐད་ཆ་ཚུ་ དྲང་བདེན་ཐོག་ལས་ཉན་ཏེ་བཀོདཔ་ད་ མི་སྡེའི་ལོ་རྒྱུས་དེ་ དུས་རྟག་ཏུ་གནས་ཚུགསཔ་ཨིན་པས།</p>';
+            $bEnDesc = '<p>' . $bSum . '</p><p>Across every valley in Bhutan, community storytelling endures when we slow down long enough to hear elders, teachers, farmers and young creators speak in their own rhythm.</p>';
+            $isUnreviewedEssay = ($bTitle === 'Inside a family salt-tea kettle in Haa valley');
             $bExisting = Blog::where('title', $bTitle)->first();
-            if (! $bExisting) {
-                Blog::create([
-                    'blogsubcategory_id' => $blogSub->id,
-                    'title' => $bTitle,
-                    'summary' => $bSum,
-                    'description' => '<p>' . $bSum . '</p><p>Across every valley in Bhutan, community storytelling endures when we slow down long enough to hear elders, teachers, farmers and young creators speak in their own rhythm.</p>',
-                    'status' => 1,
-                    'date' => $bDate,
-                    'tags' => 'Bhutan,Blog,Culture',
-                    'image' => json_encode([$bImg]),
-                    'user_id' => $reporterIds[$repIdx] ?? 1,
-                ]);
+            $bPayload = [
+                'blogsubcategory_id' => $blogSub->id,
+                'title' => $bTitle,
+                'dzongkha_title' => $bDzTitle,
+                'summary' => $bSum,
+                'dzongkha_summary' => $bDzSum,
+                'dzongkha_description' => $bDzDesc,
+                'translation_reviewed' => $isUnreviewedEssay ? 0 : 1,
+                'description' => $isUnreviewedEssay ? $bDzDesc : $bEnDesc,
+                'status' => 1,
+                'date' => $bDate,
+                'tags' => 'Bhutan,Blog,Culture',
+                'image' => json_encode([$bImg]),
+                'user_id' => $reporterIds[$repIdx] ?? 1,
+            ];
+            if ($bExisting) {
+                $bExisting->update($bPayload);
+            } else {
+                Blog::create($bPayload);
             }
         }
 
@@ -826,12 +935,13 @@ class BhutanNewsroomSeeder extends Seeder
             }
         }
 
-        // 9. Active Reader Poll
-        if (Poll::count() === 0) {
+        // 9. Active Reader Poll (Proper Dzongkha Question)
+        $existingPoll = Poll::first();
+        if (! $existingPoll) {
             $poll = Poll::create([
                 'kicker' => 'READER POLL',
                 'question' => 'What should our weekend guide explore next?',
-                'dzongkha_question' => 'འདྲི་བ། གཟའ་མཇུག་ལམ་སྟོན་ནང་གང་བྲིས་དགོས།',
+                'dzongkha_question' => 'གཟའ་མཇུག་ལམ་སྟོན་ནང་ ག་ཅི་འབྲི་དགོཔ་སྨོ།',
                 'is_active' => true,
             ]);
             PollOption::insert([
@@ -839,13 +949,16 @@ class BhutanNewsroomSeeder extends Seeder
                 ['poll_id' => $poll->id, 'label' => 'Local food & family kitchens', 'votes_count' => 142, 'sort_order' => 2, 'created_at' => now(), 'updated_at' => now()],
                 ['poll_id' => $poll->id, 'label' => 'Arts, books & young makers', 'votes_count' => 96, 'sort_order' => 3, 'created_at' => now(), 'updated_at' => now()],
             ]);
+        } else {
+            $existingPoll->update(['dzongkha_question' => 'གཟའ་མཇུག་ལམ་སྟོན་ནང་ ག་ཅི་འབྲི་དགོཔ་སྨོ།']);
         }
 
-        // 10. Four Real Valid Downloadable PDF e-Paper Editions
+        // 10. Five Real Valid Downloadable PDF e-Paper Editions (Including Gyalchi Sarshog Issue 47)
         $epaperDir = base_path('public/uploads/epapers');
         File::ensureDirectoryExists($epaperDir);
 
         $epaperSeed = [
+            ['6 December 2026 — Gyalchi Sarshog Issue 47', '2026-12-06', 'TODAY', 8, 'His Majesty presides over Gelephu Royal Bhutan Club groundbreaking, Seventh Pay Commission Pay Revision Bill 2026, National Council Jabmi Amendment Bill, and Kuenselphodrang Gonpo Stongtshog.', 'public/uploads/images/bhutan/hero-dzong.webp', 648, 'gyalchi-sarshog-2026-12-06.pdf'],
             ['30 November 2026 Edition', '2026-11-30', 'TODAY', 16, 'Parliament winter sitting preview, Thimphu Tshechu guide, and district agricultural supplement.', 'public/uploads/images/bhutan/hero-dzong.webp', 412, 'druk-gi-khabar-2026-11-30.pdf'],
             ['29 November 2026 Edition', '2026-11-29', 'ARCHIVE', 12, 'Punakha harvest photo essay, weekend heritage walks, and evening market spotlight.', 'public/uploads/images/bhutan/rice-terraces.webp', 289, 'druk-gi-khabar-2026-11-29.pdf'],
             ['28 November 2026 Edition', '2026-11-28', 'ARCHIVE', 12, 'Sacred Cham festival traditions, Phobjikha crane census, and bilingual education report.', 'public/uploads/images/bhutan/mask-dance.webp', 231, 'druk-gi-khabar-2026-11-28.pdf'],

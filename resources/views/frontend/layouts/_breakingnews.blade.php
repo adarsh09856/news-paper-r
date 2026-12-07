@@ -3,14 +3,14 @@
     if ($tickerStories->isEmpty()) {
         $tickerStories = popularsnews();
     }
-    $lang = session('druk_locale', 'en');
+    $lang = session('druk_locale', 'dz');
 @endphp
 @if($tickerStories->isNotEmpty())
 <section class="druk-ticker-bar" aria-label="Breaking news ticker">
     <div class="druk-container druk-ticker-inner">
         <div class="druk-ticker-badge">
             <span class="druk-ticker-dot live-dot" aria-hidden="true"></span>
-            <span data-en="BREAKING" data-dz="གསར་འགྱུར་གལ་ཆེན།">BREAKING</span>
+            <span data-en="BREAKING" data-dz="གསར་འགྱུར་གལ་ཆེན།">{{ $lang === 'dz' ? 'གསར་འགྱུར་གལ་ཆེན།' : 'BREAKING' }}</span>
             <span class="font-dz hidden-sm">གནས་ཚུལ།</span>
         </div>
 

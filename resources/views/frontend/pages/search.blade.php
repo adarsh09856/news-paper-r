@@ -4,7 +4,7 @@
 
 @section('main_content')
 @php
-    $lang = session('druk_locale', 'en');
+    $lang = session('druk_locale', 'dz');
     $articleUrl = function ($item) {
         $slug = !empty($item->news_categoryslug) ? strtolower($item->news_categoryslug) : 'national-news';
         return Route::has($slug . '.details')
@@ -79,12 +79,12 @@
                                 <p class="druk-card-dz">{{ $item->dzongkha_title }}</p>
                             @endif
                             <p class="druk-card-excerpt" data-en="{{ \Illuminate\Support\Str::limit($item->summary, 115) }}" data-dz="{{ \Illuminate\Support\Str::limit($item->dzongkha_summary ?: $item->summary, 115) }}">{{ \Illuminate\Support\Str::limit($lang === 'dz' && !empty($item->dzongkha_summary) ? $item->dzongkha_summary : $item->summary, 115) }}</p>
-                            <a href="{{ $itemHref }}" class="druk-card-link" data-en="READ STORY →" data-dz="ལོ་རྒྱུས་ཀློག་པ། →">READ STORY →</a>
+                            <a href="{{ $itemHref }}" class="druk-card-link" data-en="READ STORY →" data-dz="གསར་འགྱུར་ལྷག →">{{ $lang === 'dz' ? 'གསར་འགྱུར་ལྷག →' : 'READ STORY →' }}</a>
                         </div>
                     </article>
                 @empty
                     <div class="druk-panel-white" style="grid-column:1/-1;text-align:center;padding:2.5rem;">
-                        <p style="margin:0;color:var(--muted);" data-en="No articles matched your query. Try another Bhutanese district, festival, or topic." data-dz="ཁྱེད་ཀྱིས་འཚོལ་ཞིབ་བྱས་པའི་གནས་ཚུལ་མིན་འདུག">No articles matched your query. Try another Bhutanese district, festival, or topic.</p>
+                        <p style="margin:0;color:var(--muted);" data-en="No articles matched your query. Try another Bhutanese district, festival, or topic." data-dz="ཁྱེད་ཀྱིས་འཚོལ་ཞིབ་འབད་མི་ གནས་ཚུལ་མིན་འདུག">No articles matched your query. Try another Bhutanese district, festival, or topic.</p>
                     </div>
                 @endforelse
             </div>

@@ -40,12 +40,34 @@ class NewsController extends Controller
         return view('admin.pages.news.news.create',compact('newscategories','newsspecialities','newsreporters','fromTip'));
     }
 
+    public function translateDzToEnPreview(Request $request)
+    {
+        $request->validate([
+            'dzongkha_title' => 'nullable|string|max:500',
+            'dzongkha_summary' => 'nullable|string|max:2000',
+            'dzongkha_description' => 'nullable|string|max:25000',
+        ]);
+
+        $dzTitle = trim((string) $request->input('dzongkha_title', ''));
+        $dzSummary = trim((string) $request->input('dzongkha_summary', ''));
+        $dzBody = trim((string) $request->input('dzongkha_description', ''));
+
+        $pairResults = drukTranslateDzToEnBatch([$dzTitle, $dzSummary]);
+
+        return response()->json([
+            'ok' => true,
+            'title' => $pairResults[0] ?? '',
+            'summary' => $pairResults[1] ?? '',
+            'description' => $dzBody !== '' ? drukTranslateHtmlDzToEn($dzBody) : '',
+        ]);
+    }
+
     public function maanNewsStore(Request $request)
     {
         $request->validate([
-            'title'=>'required',
-            'summary'=>'required',
-            'description'=>'required',
+            'title'=>'required_without:dzongkha_title',
+            'summary'=>'required_without:dzongkha_summary',
+            'description'=>'required_without:dzongkha_description',
             'category_id'=>'required',
             'subcategory_id'=>'required',
         ]);
@@ -73,28 +95,40 @@ class NewsController extends Controller
 
         $dzTitle = trim((string) $request->input('dzongkha_title', ''));
         $dzSummary = trim((string) $request->input('dzongkha_summary', ''));
+        $dzDescription = trim((string) $request->input('dzongkha_description', ''));
+
+        $enTitle = trim((string) $request->input('title', ''));
+        $enSummary = trim((string) $request->input('summary', ''));
+        $enDescription = trim((string) $request->input('description', ''));
+
+        // Corrected translation direction: Dzongkha -> English only (never overwrite Dzongkha with MT)
         if (newsroomFeature('enable_auto_translate', true)) {
-            if ($dzTitle === '' && trim((string) $request->title) !== '') {
-                $dzTitle = drukAutoTranslate((string) $request->title, 'dz');
+            if ($enTitle === '' && $dzTitle !== '') {
+                $enTitle = drukTranslateDzToEn($dzTitle);
             }
-            if ($dzSummary === '' && trim((string) $request->summary) !== '') {
-                $dzSummary = drukAutoTranslate((string) $request->summary, 'dz');
+            if ($enSummary === '' && $dzSummary !== '') {
+                $enSummary = drukTranslateDzToEn($dzSummary);
+            }
+            if ($enDescription === '' && $dzDescription !== '') {
+                $enDescription = drukTranslateHtmlDzToEn($dzDescription);
             }
         }
 
-        $data['title']            = $request->title;
-        $data['dzongkha_title']   = $dzTitle ?: null;
-        $data['dzongkha_summary'] = $dzSummary ?: null;
-        $data['location']         = $request->input('location') ?: 'Thimphu';
-        $data['summary']          = trim($request->summary);
-        $data['description']      = trim($request->description);
-        $data['subcategory_id']   = $request->subcategory_id;
-        $data['date']             = $request->filled('date') ? date('Y-m-d', strtotime($request->date)) : date('Y-m-d');
-        $data['tags']             = $request->input('tags') ?: 'Bhutan,News,' . $data['location'];
-        $data['speciality_id']    = $request->input('speciality_id') ?: (optional(Newsspeciality::first())->id ?? 1);
-        $data['reporter_id']      = $request->input('reporter_id') ?: Auth::user()->id;
-        $data['meta_keyword']     = $request->input('meta_keyword') ?: $data['title'];
-        $data['meta_description'] = $request->input('meta_description') ?: $data['summary'];
+        $data['title']                = $enTitle ?: $dzTitle;
+        $data['dzongkha_title']       = $dzTitle ?: null;
+        $data['dzongkha_summary']     = $dzSummary ?: null;
+        $data['dzongkha_description'] = $dzDescription ?: null;
+        $data['translation_reviewed'] = $request->boolean('translation_reviewed') ? 1 : 0;
+        $data['location']             = $request->input('location') ?: 'Thimphu';
+        $data['summary']              = $enSummary ?: $dzSummary;
+        $data['description']          = $enDescription ?: $dzDescription;
+        $data['subcategory_id']       = $request->subcategory_id;
+        $data['date']                 = $request->filled('date') ? date('Y-m-d', strtotime($request->date)) : date('Y-m-d');
+        $data['tags']                 = $request->input('tags') ?: 'Bhutan,Dzongkha,News,' . $data['location'];
+        $data['speciality_id']        = $request->input('speciality_id') ?: (optional(Newsspeciality::first())->id ?? 1);
+        $data['reporter_id']          = $request->input('reporter_id') ?: Auth::user()->id;
+        $data['meta_keyword']         = $request->input('meta_keyword') ?: $data['title'];
+        $data['meta_description']     = $request->input('meta_description') ?: $data['summary'];
         $data['status']           = $request->boolean('status') ? 1 : 0;
         $data['breaking_news']    = $request->boolean('breaking_news') ? 1 : 0;
         $data['image']            = json_encode($news_image_urls);
@@ -138,9 +172,9 @@ class NewsController extends Controller
     public function maanNewsUpdate(Request $request, News $news)
     {
      $request->validate([
-         'title'=>'required',
-         'summary'=>'required',
-         'description'=>'required',
+         'title'=>'required_without:dzongkha_title',
+         'summary'=>'required_without:dzongkha_summary',
+         'description'=>'required_without:dzongkha_description',
          'category_id'=>'required',
          'subcategory_id'=>'required',
          'date'=>'required',
@@ -180,21 +214,32 @@ class NewsController extends Controller
      }
         $dzTitle = trim((string) $request->input('dzongkha_title', $news->dzongkha_title ?? ''));
         $dzSummary = trim((string) $request->input('dzongkha_summary', $news->dzongkha_summary ?? ''));
+        $dzDescription = trim((string) $request->input('dzongkha_description', $news->dzongkha_description ?? ''));
+
+        $enTitle = trim((string) $request->input('title', ''));
+        $enSummary = trim((string) $request->input('summary', ''));
+        $enDescription = trim((string) $request->input('description', ''));
+
         if (newsroomFeature('enable_auto_translate', true)) {
-            if ($dzTitle === '' && trim((string) $request->title) !== '') {
-                $dzTitle = drukAutoTranslate((string) $request->title, 'dz');
+            if ($enTitle === '' && $dzTitle !== '') {
+                $enTitle = drukTranslateDzToEn($dzTitle);
             }
-            if ($dzSummary === '' && trim((string) $request->summary) !== '') {
-                $dzSummary = drukAutoTranslate((string) $request->summary, 'dz');
+            if ($enSummary === '' && $dzSummary !== '') {
+                $enSummary = drukTranslateDzToEn($dzSummary);
+            }
+            if ($enDescription === '' && $dzDescription !== '') {
+                $enDescription = drukTranslateHtmlDzToEn($dzDescription);
             }
         }
 
-        $data['title']              = $request->title;
-        $data['dzongkha_title']     = $dzTitle ?: null;
-        $data['dzongkha_summary']   = $dzSummary ?: null;
-        $data['location']           = $request->input('location', $news->location ?? 'Thimphu');
-        $data['summary']            = trim($request->summary);
-        $data['description']        = trim($request->description);
+        $data['title']                = $enTitle ?: $dzTitle;
+        $data['dzongkha_title']       = $dzTitle ?: null;
+        $data['dzongkha_summary']     = $dzSummary ?: null;
+        $data['dzongkha_description'] = $dzDescription ?: null;
+        $data['translation_reviewed'] = $request->boolean('translation_reviewed') ? 1 : 0;
+        $data['location']             = $request->input('location', $news->location ?? 'Thimphu');
+        $data['summary']              = $enSummary ?: $dzSummary;
+        $data['description']          = $enDescription ?: $dzDescription;
         $data['subcategory_id']     = $request->subcategory_id;
         $data['date']               = date('Y-m-d', strtotime($request->date));
         $data['tags']               = $request->tags;

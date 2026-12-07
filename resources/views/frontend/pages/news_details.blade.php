@@ -15,7 +15,7 @@
 
 @section('main_content')
 @php
-    $lang = session('druk_locale', 'en');
+    $lang = session('druk_locale', 'dz');
     $catSlug = strtolower($getnews->news_categoryslug ?: 'national-news');
     $catUrl = Route::has($catSlug) ? route($catSlug, [$getnews->news_category]) : route('home');
     $leadImg = asset(primaryArticleImage($getnews->image, 'public/uploads/images/bhutan/hero-dzong.webp'));
@@ -45,26 +45,23 @@
     <div class="druk-article-layout">
         <article class="druk-panel-white" style="padding:clamp(1.15rem,2.6vw,1.85rem);">
             <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;margin-bottom:0.75rem;">
-                <span class="druk-badge-gold" data-en="{{ strtoupper($getnews->news_category) }}" data-dz="{{ $getnews->news_category_dz ?: strtoupper($getnews->news_category) }}">{{ strtoupper($getnews->news_category) }}</span>
+                <span class="druk-badge-gold" data-en="{{ strtoupper($getnews->news_category) }}" data-dz="{{ $getnews->news_category_dz ?: strtoupper($getnews->news_category) }}">{{ $lang === 'dz' ? ($getnews->news_category_dz ?: $getnews->news_category) : strtoupper($getnews->news_category) }}</span>
                 @if(!empty($getnews->news_subcategory))
                     <span style="font-size:0.74rem;font-weight:700;color:var(--muted);">• {{ $getnews->news_subcategory }}</span>
                 @endif
                 @if(!empty($getnews->location))
                     <span style="font-size:0.75rem;font-weight:800;color:var(--maroon);">📍 {{ $getnews->location }}</span>
                 @endif
+                @if(!empty($getnews->translation_reviewed))
+                    <span style="font-size:0.68rem;font-weight:800;background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;border-radius:9999px;padding:0.15rem 0.55rem;" data-en="✓ Editorial English Verified" data-dz="✓ རྩོམ་སྒྲིག་དག་བཅོས་ཟིན།">{{ $lang === 'dz' ? '✓ རྩོམ་སྒྲིག་དག་བཅོས་ཟིན།' : '✓ Editorial English Verified' }}</span>
+                @endif
             </div>
 
-            <h2 class="font-display" style="font-size:clamp(1.65rem,3.6vw,2.65rem);line-height:1.08;margin:0;"
+            <h2 class="font-display" style="font-size:clamp(1.65rem,3.6vw,2.65rem);line-height:1.15;margin:0;color:var(--maroon-deep);"
                 data-en="{{ $getnews->title }}"
                 data-dz="{{ $getnews->dzongkha_title ?: $getnews->title }}">
                 {{ $lang === 'dz' && !empty($getnews->dzongkha_title) ? $getnews->dzongkha_title : $getnews->title }}
             </h2>
-
-            @if(!empty($getnews->dzongkha_title))
-                <p class="font-dz" style="color:var(--gold-ink);font-size:1.18rem;margin:0.5rem 0 0;">
-                    {{ $getnews->dzongkha_title }}
-                </p>
-            @endif
 
             <div style="display:flex;flex-wrap:wrap;gap:0.85rem 1.15rem;font-size:0.82rem;color:var(--muted);padding-block:0.85rem;margin-block:0.85rem;border-top:1px solid var(--line);border-bottom:1px solid var(--line);">
                 <span>✍ <span data-en="By" data-dz="གསར་འགོད་པ།">By</span> <strong>{{ $getnews->reporter_name }}</strong></span>
@@ -93,27 +90,42 @@
             </figure>
 
             {{-- Bilingual Key Takeaways Card --}}
-            @if(newsroomFeature('enable_article_reading_tools', true) && !empty($getnews->summary))
+            @if(newsroomFeature('enable_article_reading_tools', true) && (!empty($getnews->summary) || !empty($getnews->dzongkha_summary)))
                 <aside class="druk-takeaways-box" aria-label="Article key takeaways">
-                    <div style="font-size:0.72rem;font-weight:900;letter-spacing:0.14em;color:var(--maroon);text-transform:uppercase;">
-                        {{ newsroomSetting('article_takeaways_label', 'Key Takeaways • གནད་དོན་གཙོ་བོ།') }}
+                    <div style="font-size:0.72rem;font-weight:900;letter-spacing:0.14em;color:var(--maroon);text-transform:uppercase;"
+                         data-en="Key Takeaways"
+                         data-dz="གནད་དོན་གཙོ་བོ།">
+                        {{ $lang === 'dz' ? 'གནད་དོན་གཙོ་བོ།' : 'Key Takeaways' }}
                     </div>
-                    <p style="margin:0.4rem 0 0;font-size:0.98rem;font-weight:600;color:var(--ink);line-height:1.55;"
-                       data-en="{{ $getnews->summary }}"
+                    <p style="margin:0.45rem 0 0;font-size:1rem;font-weight:600;color:var(--ink);line-height:1.75;"
+                       data-en="{{ $getnews->summary ?: $getnews->dzongkha_summary }}"
                        data-dz="{{ $getnews->dzongkha_summary ?: $getnews->summary }}">
-                        {{ $lang === 'dz' && !empty($getnews->dzongkha_summary) ? $getnews->dzongkha_summary : $getnews->summary }}
+                        {{ $lang === 'dz' && !empty($getnews->dzongkha_summary) ? $getnews->dzongkha_summary : ($getnews->summary ?: $getnews->dzongkha_summary) }}
                     </p>
-                    @if(!empty($getnews->dzongkha_summary))
-                        <p class="font-dz" style="margin:0.45rem 0 0;font-size:0.9rem;color:var(--muted);">
-                            {{ $getnews->dzongkha_summary }}
-                        </p>
-                    @endif
                 </aside>
             @endif
 
-            {{-- Full Dynamic Article Prose --}}
+            {{-- Full Dynamic Article Prose (Authentic Dzongkha First, Reviewed English or Dz->En Translation) --}}
+            @php
+                $hasSeparateReviewedEnglish = !empty($getnews->dzongkha_description)
+                    && !empty($getnews->description)
+                    && (!empty($getnews->translation_reviewed) || trim(strip_tags((string) $getnews->description)) !== trim(strip_tags((string) $getnews->dzongkha_description)));
+            @endphp
             <div id="druk-article-body" class="druk-prose-rich" data-reading-scale="md">
-                {!! $getnews->description !!}
+                @if($hasSeparateReviewedEnglish)
+                    <div data-article-lang="dz" class="font-dz" {{ $lang === 'en' ? 'hidden' : '' }}>
+                        {!! $getnews->dzongkha_description !!}
+                    </div>
+                    <div data-article-lang="en" {{ $lang !== 'en' ? 'hidden' : '' }}>
+                        {!! $getnews->description !!}
+                    </div>
+                @elseif(!empty($getnews->dzongkha_description))
+                    <div data-article-lang="dz" class="font-dz">
+                        {!! $getnews->dzongkha_description !!}
+                    </div>
+                @else
+                    {!! $getnews->description !!}
+                @endif
             </div>
 
             {{-- Dynamic Story Topic Tags --}}

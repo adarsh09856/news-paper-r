@@ -10,18 +10,18 @@
     return meta ? meta.getAttribute('content') : '';
   };
 
-  /* 1. Complete Full-Page Language Switcher & Smart Automatic DOM Translator */
+  /* 1. Complete Full-Page Language Switcher (Dzongkha Default + Dzongkha -> English Translator) */
   var trackedNodes = [];
-  var nodeOriginalText = new WeakMap();
+  var nodeOriginalDz = new WeakMap();
   var trackedSet = new WeakSet();
   var trMemCache = Object.create(null);
-  var activeLang = 'en';
+  var activeLang = 'dz';
   var langGen = 0;
   var trAbort = null;
   var trStatusEl = document.getElementById('druk-translate-status');
 
   try {
-    var cachedRaw = localStorage.getItem('druk_tr_cache_v1');
+    var cachedRaw = localStorage.getItem('druk_tr_cache_v2');
     if (cachedRaw) {
       var parsed = JSON.parse(cachedRaw);
       if (parsed && typeof parsed === 'object') trMemCache = parsed;
@@ -34,7 +34,7 @@
       if (keys.length > 260) {
         keys.slice(0, keys.length - 260).forEach(function (k) { delete trMemCache[k]; });
       }
-      localStorage.setItem('druk_tr_cache_v1', JSON.stringify(trMemCache));
+      localStorage.setItem('druk_tr_cache_v2', JSON.stringify(trMemCache));
     } catch (_) {}
   }
 
@@ -55,13 +55,14 @@
     if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'SVG' || tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'OPTION' || tag === 'CODE' || tag === 'PRE') {
       return true;
     }
-    if (el.closest('[data-en][data-dz], .font-dz, [data-no-translate], [translate="no"], [aria-hidden="true"], .druk-lang-btn, #druk-translate-status, .druk-rate-row strong, .druk-avatar-monogram, .druk-cal-tile, .druk-masthead-en, .druk-masthead-est')) {
+    if (el.closest('[data-en][data-dz], [data-article-lang][hidden], [data-no-translate], [translate="no"], [aria-hidden="true"], .druk-lang-btn, #druk-translate-status, .druk-masthead-dz, .druk-rate-row strong, .druk-avatar-monogram, .druk-cal-tile, .druk-masthead-en, .druk-masthead-est')) {
       return true;
     }
     return false;
   }
 
-  function collectAutoTranslatableNodes() {
+  // Collect only authentic Dzongkha/Tibetan script nodes to translate Dzongkha -> English
+  function collectAutoTranslatableDzNodes() {
     var roots = document.querySelectorAll('nav.druk-breadcrumb, main.druk-container');
     var nodes = [];
     roots.forEach(function (root) {
@@ -71,10 +72,9 @@
           if (!parent || shouldSkipTranslateElement(parent)) return NodeFilter.FILTER_REJECT;
           var val = node.nodeValue || '';
           var core = val.trim();
-          if (core.length < 3) return NodeFilter.FILTER_SKIP;
-          if (!/[A-Za-z]{2,}/.test(core)) return NodeFilter.FILTER_SKIP;
-          if (/^(WhatsApp|Facebook|X \/ Twitter|READ|RSS|LIVE|PDF|TODAY|ARCHIVE|Druk Gi Khabar|Bhutan)$/i.test(core)) return NodeFilter.FILTER_SKIP;
-          if (/^[\d\s.,+\-:%•◆►▶‹›←→↑↓|()/°]+$/u.test(core) || core.indexOf('@') !== -1 || /^https?:\/\//i.test(core)) {
+          if (core.length < 2) return NodeFilter.FILTER_SKIP;
+          if (!/[\u0F00-\u0FFF]/.test(core)) return NodeFilter.FILTER_SKIP;
+          if (/^[\u0F20-\u0F29\d\s.,+\-:%•◆►▶‹›←→↑↓|()/°།༎]+$/u.test(core)) {
             return NodeFilter.FILTER_SKIP;
           }
           return NodeFilter.FILTER_ACCEPT;
@@ -84,7 +84,7 @@
       while ((cur = walker.nextNode())) {
         if (!trackedSet.has(cur)) {
           trackedSet.add(cur);
-          nodeOriginalText.set(cur, cur.nodeValue);
+          nodeOriginalDz.set(cur, cur.nodeValue);
           trackedNodes.push(cur);
         }
         nodes.push(cur);
@@ -93,39 +93,56 @@
     return nodes;
   }
 
-  function applyDzNodeValue(node, translatedCore) {
-    var orig = nodeOriginalText.get(node);
+  function applyEnNodeValue(node, translatedCore) {
+    var orig = nodeOriginalDz.get(node);
     if (typeof orig !== 'string' || !translatedCore) return;
     var match = orig.match(/^(\s*)(.*?)(\s*)$/);
     var lead = match ? match[1] : '';
     var trail = match ? match[3] : '';
     node.nodeValue = lead + translatedCore.trim() + trail;
-    if (node.parentElement) node.parentElement.classList.add('font-dz');
+    if (node.parentElement) node.parentElement.classList.remove('font-dz');
   }
 
-  function restoreEnglishNodes() {
+  function restorePrimaryDzongkhaNodes() {
     trackedNodes.forEach(function (node) {
-      var orig = nodeOriginalText.get(node);
+      var orig = nodeOriginalDz.get(node);
       if (typeof orig === 'string') {
         node.nodeValue = orig;
       }
-      if (node.parentElement) node.parentElement.classList.remove('font-dz');
+      if (node.parentElement) node.parentElement.classList.add('font-dz');
     });
   }
 
-  function runAutoTranslateToDz(myGen) {
+  function syncDualArticleBlocks(safeLang) {
+    var dzBlock = document.querySelector('#druk-article-body [data-article-lang="dz"]');
+    var enBlock = document.querySelector('#druk-article-body [data-article-lang="en"]');
+    if (dzBlock && enBlock) {
+      if (safeLang === 'en') {
+        dzBlock.setAttribute('hidden', '');
+        enBlock.removeAttribute('hidden');
+      } else {
+        enBlock.setAttribute('hidden', '');
+        dzBlock.removeAttribute('hidden');
+      }
+    }
+  }
+
+  function runAutoTranslateDzToEn(myGen) {
     if (!cfg.autoTranslate || !cfg.translateUrl) return;
-    var nodes = collectAutoTranslatableNodes();
-    if (!nodes.length) return;
+    var nodes = collectAutoTranslatableDzNodes();
+    if (!nodes.length) {
+      setTranslateStatus('');
+      return;
+    }
 
     var uncachedMap = Object.create(null);
     var uncachedList = [];
 
     nodes.forEach(function (node) {
-      var origCore = (nodeOriginalText.get(node) || '').trim();
-      var cacheKey = 'dz:' + origCore;
+      var origCore = (nodeOriginalDz.get(node) || '').trim();
+      var cacheKey = 'en:' + origCore;
       if (typeof trMemCache[cacheKey] === 'string' && trMemCache[cacheKey]) {
-        applyDzNodeValue(node, trMemCache[cacheKey]);
+        applyEnNodeValue(node, trMemCache[cacheKey]);
       } else {
         if (!uncachedMap[origCore]) {
           uncachedMap[origCore] = [];
@@ -142,7 +159,7 @@
 
     if (trAbort) { try { trAbort.abort(); } catch (_) {} }
     trAbort = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    setTranslateStatus('Translating to Dzongkha…');
+    setTranslateStatus('Translating Dzongkha → English…');
 
     var batches = [];
     for (var i = 0; i < uncachedList.length; i += 10) {
@@ -153,7 +170,7 @@
     var workers = Math.min(3, batches.length);
 
     function nextWorker() {
-      if (myGen !== langGen || activeLang !== 'dz' || cursor >= batches.length) {
+      if (myGen !== langGen || activeLang !== 'en' || cursor >= batches.length) {
         return Promise.resolve();
       }
       var batch = batches[cursor++];
@@ -165,18 +182,18 @@
           'X-CSRF-TOKEN': csrfToken(),
           'Accept': 'application/json'
         },
-        body: JSON.stringify({ target: 'dz', texts: batch })
+        body: JSON.stringify({ target: 'en', texts: batch })
       })
         .then(function (r) { return r.json(); })
         .then(function (data) {
-          if (myGen !== langGen || activeLang !== 'dz') return;
+          if (myGen !== langGen || activeLang !== 'en') return;
           if (data && Array.isArray(data.translations)) {
             batch.forEach(function (srcText, idx) {
               var tr = data.translations[idx];
               if (typeof tr === 'string' && tr.trim() && tr.trim() !== srcText) {
-                trMemCache['dz:' + srcText] = tr.trim();
+                trMemCache['en:' + srcText] = tr.trim();
                 (uncachedMap[srcText] || []).forEach(function (n) {
-                  applyDzNodeValue(n, tr.trim());
+                  applyEnNodeValue(n, tr.trim());
                 });
               }
             });
@@ -190,8 +207,8 @@
     var chain = [];
     for (var w = 0; w < workers; w++) chain.push(nextWorker());
     Promise.all(chain).then(function () {
-      if (myGen !== langGen || activeLang !== 'dz') return;
-      setTranslateStatus('✓ Dzongkha Active');
+      if (myGen !== langGen || activeLang !== 'en') return;
+      setTranslateStatus('✓ English Edition');
       setTimeout(function () {
         if (myGen === langGen) setTranslateStatus('');
       }, 2200);
@@ -199,7 +216,7 @@
   }
 
   function applyLang(lang) {
-    var safeLang = lang === 'dz' ? 'dz' : 'en';
+    var safeLang = lang === 'en' ? 'en' : 'dz';
     activeLang = safeLang;
     langGen++;
     var myGen = langGen;
@@ -229,18 +246,20 @@
       );
     });
 
-    if (safeLang === 'dz') {
-      runAutoTranslateToDz(myGen);
+    syncDualArticleBlocks(safeLang);
+
+    if (safeLang === 'en') {
+      runAutoTranslateDzToEn(myGen);
     } else {
-      restoreEnglishNodes();
+      restorePrimaryDzongkhaNodes();
       setTranslateStatus('');
     }
   }
 
-  // Hydrate active locale cleanly on load
-  var initialLang = document.documentElement.getAttribute('data-druk-lang') || 'en';
+  // Hydrate active locale cleanly on load (Dzongkha primary edition by default)
+  var initialLang = document.documentElement.getAttribute('data-druk-lang') || 'dz';
   try {
-    var stored = localStorage.getItem('druk_lang');
+    var stored = localStorage.getItem('druk_lang_v2');
     if (stored === 'dz' || stored === 'en') {
       initialLang = stored;
     }
@@ -252,7 +271,7 @@
     if (langBtn) {
       var lang = langBtn.getAttribute('data-lang-btn');
       applyLang(lang);
-      try { localStorage.setItem('druk_lang', lang); } catch (_) {}
+      try { localStorage.setItem('druk_lang_v2', lang); } catch (_) {}
       if (cfg.localeUrl) {
         fetch(cfg.localeUrl, {
           method: 'POST',

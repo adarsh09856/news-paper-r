@@ -67,7 +67,7 @@
                                 @php
                                     $featureList = [
                                         'enable_breaking_ticker' => 'Breaking News Wire Ticker',
-                                        'enable_auto_translate' => 'Automatic Full-Site Dzongkha / English Translation',
+                                        'enable_auto_translate' => 'Automatic Dzongkha → English Newspaper Translation',
                                         'enable_visual_stories' => 'Homepage Visual Stories Carousel',
                                         'enable_glance_strip' => 'Homepage Bhutan At A Glance Strip',
                                         'enable_reader_polls' => 'Reader Poll Widgets (Home & Sidebar)',

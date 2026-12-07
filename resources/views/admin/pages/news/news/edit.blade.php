@@ -1,5 +1,13 @@
 @extends('admin.master')
 
+@section('css_content')
+    <link href="https://fonts.googleapis.com/css2?family=Jomolhari&family=Noto+Serif+Tibetan:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .editimage{ width: 50px; }
+        .druk-dz-input { font-family: 'Jomolhari', 'Noto Serif Tibetan', serif; font-size: 1.08rem; line-height: 1.85; }
+    </style>
+@endsection
+
 @section('main_content')
 <style>
     .editimage{
@@ -56,31 +64,45 @@
                                     <div class="modal-body">
 
                                         <div class="card-body">
+                                            <div class="p-3 mb-4 rounded" style="background:#FFFDF6;border:1px solid #E4D8BE;border-left:4px solid #7A1C1C;">
+                                                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+                                                    <h5 class="mb-1 font-weight-bold" style="color:#7A1C1C;">Primary Dzongkha Desk (རྫོང་ཁ། གཙོ་བོ།)</h5>
+                                                    <button type="button" id="btn-translate-dz-en" class="btn btn-sm btn-warning font-weight-bold">
+                                                        <i class="fas fa-language mr-1"></i> Translate Dzongkha → English (Review Draft)
+                                                    </button>
+                                                </div>
+                                                <small class="text-muted d-block mb-3" id="dz-translate-feedback">Edit authentic Dzongkha copy here, then click <strong>Translate Dzongkha → English</strong> to refresh the English review draft below.</small>
+                                                <div class="row">
+                                                    <div class="col-md-8 form-group">
+                                                        <label for="dzongkha_title">{{ __('Dzongkha Headline (རྫོང་ཁའི་མགོ་བརྗོད།)') }}</label>
+                                                        <input type="text" class="form-control druk-dz-input" name="dzongkha_title" id="dzongkha_title" placeholder="རྫོང་ཁའི་མགོ་བརྗོད..." value="{{$news->dzongkha_title}}">
+                                                    </div>
+                                                    <div class="col-md-4 form-group">
+                                                        <label for="location">{{ __('Dzongkhag / Bureau Location') }}</label>
+                                                        <input type="text" class="form-control" name="location" id="location" placeholder="Thimphu" value="{{$news->location ?: 'Thimphu'}}">
+                                                    </div>
+                                                </div>
+                                                <div class="form-group">
+                                                    <label for="dzongkha_summary">{{ __('Dzongkha Summary (མདོར་བསྡུས།)') }}</label>
+                                                    <textarea class="form-control druk-dz-input" rows="2" name="dzongkha_summary" id="dzongkha_summary" placeholder="རྫོང་ཁའི་ནང་མདོར་བསྡུས...">{{$news->dzongkha_summary}}</textarea>
+                                                </div>
+                                                <div class="form-group mb-0">
+                                                    <label for="dzongkha_description">{{ __('Dzongkha Full Story Body (གནས་ཚུལ་ཆ་ཚང་།)') }}</label>
+                                                    <textarea class="form-control druk-dz-input" rows="5" name="dzongkha_description" id="dzongkha_description" placeholder="རྫོང་ཁའི་ནང་གནས་ཚུལ་ཆ་ཚང་འབྲི་གནང་།...">{{$news->dzongkha_description}}</textarea>
+                                                </div>
+                                            </div>
+
                                             <div class="form-group">
-                                                <label for="exampleInputTitle">{{ __('Title') }}</label>
-                                                <input type="text" class="form-control" name="title" id="title" placeholder="Enter title" value="{{$news->title}}" required>
+                                                <label for="title">{{ __('English Publication Headline (Dzongkha → English Review)') }}</label>
+                                                <input type="text" class="form-control" name="title" id="title" placeholder="Enter title" value="{{$news->title}}">
                                                 @error('title')
                                                 <span class="text-danger">
                             {{$message}}
                         </span>
                                                 @enderror
                                             </div>
-                                            <div class="row">
-                                                <div class="col-md-7 form-group">
-                                                    <label for="dzongkha_title">{{ __('Dzongkha Headline (optional)') }}</label>
-                                                    <input type="text" class="form-control" name="dzongkha_title" id="dzongkha_title" placeholder="e.g. ཐིམ་ཕུག་གི་ཞོགས་པ།" value="{{$news->dzongkha_title}}">
-                                                </div>
-                                                <div class="col-md-5 form-group">
-                                                    <label for="location">{{ __('Dzongkhag / Bureau Location') }}</label>
-                                                    <input type="text" class="form-control" name="location" id="location" placeholder="Thimphu" value="{{$news->location ?: 'Thimphu'}}">
-                                                </div>
-                                            </div>
                                             <div class="form-group">
-                                                <label for="dzongkha_summary">{{ __('Dzongkha Summary (optional)') }}</label>
-                                                <input type="text" class="form-control" name="dzongkha_summary" id="dzongkha_summary" placeholder="Short summary in Dzongkha..." value="{{$news->dzongkha_summary}}">
-                                            </div>
-                                            <div class="form-group">
-                                                <label for="exampleInputSummary">{{ __('Summary') }}</label>
+                                                <label for="summary">{{ __('English Publication Summary') }}</label>
                                                 <textarea class="form-control" name="summary" id="summary">{{$news->summary}}</textarea>
                                                 @error('summary')
                                                 <span class="text-danger">
@@ -89,13 +111,21 @@
                                                 @enderror
                                             </div>
                                             <div class="form-group">
-                                                <label for="exampleInputDescription">{{ __('Description') }}</label>
+                                                <label for="summernote">{{ __('English Full Story Body') }}</label>
 
                                                 <textarea class="form-group" name="description" id="summernote">
                                             {{$news->description}}
                                           </textarea>
 
 
+                                            </div>
+                                            <div class="form-group p-3 rounded" style="background:#ECFDF5;border:1px solid #A7F3D0;">
+                                                <div class="custom-control custom-checkbox">
+                                                    <input type="checkbox" class="custom-control-input" id="translation_reviewed" name="translation_reviewed" value="1" {{ !empty($news->translation_reviewed) ? 'checked' : '' }}>
+                                                    <label class="custom-control-label font-weight-bold text-success" for="translation_reviewed">
+                                                        Review Before Publication: English translation verified for grammar, accuracy &amp; official Bhutanese names/titles.
+                                                    </label>
+                                                </div>
                                             </div>
                                             <div class="form-group">
                                                 <label for="exampleInputDescription">{{ __('News Category') }}</label>
@@ -246,6 +276,42 @@
                 newscategory: "{{ route('admin.news.create') }}"
             }
         };
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var btn = document.getElementById('btn-translate-dz-en');
+            var feedback = document.getElementById('dz-translate-feedback');
+            if (!btn) return;
+            btn.addEventListener('click', function () {
+                btn.disabled = true;
+                if (feedback) feedback.innerHTML = '<strong>Translating Dzongkha → English…</strong>';
+                fetch("{{ route('admin.news.translate_preview') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        dzongkha_title: (document.getElementById('dzongkha_title') || {}).value || '',
+                        dzongkha_summary: (document.getElementById('dzongkha_summary') || {}).value || '',
+                        dzongkha_description: (document.getElementById('dzongkha_description') || {}).value || ''
+                    })
+                }).then(function (r) { return r.json(); }).then(function (data) {
+                    if (data && data.ok) {
+                        if (data.title && document.getElementById('title')) document.getElementById('title').value = data.title;
+                        if (data.summary && document.getElementById('summary')) document.getElementById('summary').value = data.summary;
+                        if (data.description) {
+                            if (window.jQuery && jQuery('#summernote').summernote) {
+                                jQuery('#summernote').summernote('code', data.description);
+                            } else if (document.getElementById('summernote')) {
+                                document.getElementById('summernote').value = data.description;
+                            }
+                        }
+                        if (feedback) feedback.innerHTML = '<strong class="text-success">✓ English draft updated from Dzongkha. Please review before saving.</strong>';
+                    }
+                }).finally(function () { btn.disabled = false; });
+            });
+        });
 
     </script>
 @endsection

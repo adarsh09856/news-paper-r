@@ -91,9 +91,9 @@ class NewsController extends Controller
     {
         $getnews = $this->joinedNewsQuery()
             ->select(
-                'news.id', 'news.reporter_id', 'news.title', 'news.dzongkha_title', 'news.dzongkha_summary',
+                'news.id', 'news.reporter_id', 'news.title', 'news.dzongkha_title', 'news.dzongkha_summary', 'news.dzongkha_description',
                 'news.location', 'news.tags', 'news.summary', 'news.description', 'news.meta_keyword',
-                'news.meta_description', 'news.image', 'news.date', 'news.viewers',
+                'news.meta_description', 'news.image', 'news.date', 'news.viewers', 'news.translation_reviewed',
                 'newssubcategories.name as news_subcategory', 'newscategories.name as news_category',
                 'newscategories.dzongkha_name as news_category_dz', 'newscategories.slug as news_categoryslug',
                 DB::raw("CONCAT(users.first_name,' ',users.last_name) AS reporter_name"),

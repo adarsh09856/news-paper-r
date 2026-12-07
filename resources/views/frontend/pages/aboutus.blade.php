@@ -3,12 +3,13 @@
 @section('title', 'About Druk Gi Khabar — Bhutan Bilingual Newspaper')
 
 @section('main_content')
+@php $lang = session('druk_locale', 'dz'); @endphp
 <nav aria-label="Breadcrumb" class="druk-breadcrumb">
     <div class="druk-container">
         <ol>
-            <li><a href="{{ route('home') }}" style="color:var(--maroon);font-weight:700;" data-en="Home" data-dz="མདུན་ཤོག">Home</a></li>
+            <li><a href="{{ route('home') }}" style="color:var(--maroon);font-weight:700;" data-en="Home" data-dz="མདུན་ཤོག">{{ $lang === 'dz' ? 'མདུན་ཤོག' : 'Home' }}</a></li>
             <li aria-hidden="true">/</li>
-            <li aria-current="page" data-en="About Us" data-dz="ང་ཚོའི་སྐོར།">About Us</li>
+            <li aria-current="page" data-en="About Us" data-dz="ང་བཅས་ཀྱི་སྐོར།">{{ $lang === 'dz' ? 'ང་བཅས་ཀྱི་སྐོར།' : 'About Us' }}</li>
         </ol>
     </div>
 </nav>
@@ -16,7 +17,7 @@
 <main class="druk-container" style="padding-block:2rem 3rem;">
     <div class="druk-article-layout">
         <article class="druk-panel-white" style="padding:clamp(1.25rem,3vw,2rem);">
-            <div class="druk-kicker" data-en="ABOUT OUR NEWSPAPER" data-dz="ང་ཚོའི་ཚགས་པར་སྐོར།">ABOUT OUR NEWSPAPER</div>
+            <div class="druk-kicker" data-en="ABOUT OUR NEWSPAPER" data-dz="ང་བཅས་ཀྱི་ཚགས་པར་སྐོར།">{{ $lang === 'dz' ? 'ང་བཅས་ཀྱི་ཚགས་པར་སྐོར།' : 'ABOUT OUR NEWSPAPER' }}</div>
             <h2 class="druk-sec-title">{{ newsroomSetting('about_headline', 'Druk Gi Khabar • འབྲུག་གི་གནས་ཚུལ།') }}</h2>
             <div class="druk-sec-dz">{{ newsroomSetting('tagline_dz', 'བདེན་པ། ལམ་སྲོལ། དགའ་སྐྱིད།') }}</div>
 

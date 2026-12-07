@@ -18,7 +18,7 @@ class NewsroomController extends Controller
 {
     public function setLocale(Request $request)
     {
-        $lang = $request->input('lang') === 'dz' ? 'dz' : 'en';
+        $lang = $request->input('lang') === 'en' ? 'en' : 'dz';
         Session::put('druk_locale', $lang);
 
         if ($request->expectsJson() || $request->ajax()) {
@@ -38,17 +38,17 @@ class NewsroomController extends Controller
         }
 
         $validated = $request->validate([
-            'target' => 'required|in:dz,en',
+            'target' => 'nullable|in:en',
             'texts' => 'required|array|min:1|max:30',
             'texts.*' => 'nullable|string|max:2000',
         ]);
 
-        $target = $validated['target'];
-        $results = drukAutoTranslateBatch($validated['texts'], $target);
+        // Direction is strictly Dzongkha -> English
+        $results = drukTranslateDzToEnBatch($validated['texts']);
 
         return response()->json([
             'ok' => true,
-            'target' => $target,
+            'target' => 'en',
             'translations' => $results,
         ]);
     }
@@ -257,7 +257,7 @@ class NewsroomController extends Controller
             ->join('newscategories', 'newssubcategories.category_id', '=', 'newscategories.id')
             ->select(
                 'news.id', 'news.title', 'news.dzongkha_title', 'news.location', 'news.date',
-                'newscategories.name as news_category', 'newscategories.slug as news_categoryslug'
+                'newscategories.name as news_category', 'newscategories.dzongkha_name as news_category_dz', 'newscategories.slug as news_categoryslug'
             )
             ->where('news.status', 1)
             ->orderByDesc('news.date')
@@ -265,7 +265,8 @@ class NewsroomController extends Controller
             ->limit(5)
             ->get();
 
-        $readMinutes = max(1, (int) ceil(str_word_count(strip_tags((string) $blog->description)) / 180));
+        $wordBody = trim(strip_tags((string) ($blog->description ?: $blog->dzongkha_description)));
+        $readMinutes = max(2, (int) ceil(max(str_word_count($wordBody), mb_strlen($wordBody) / 6) / 180));
         $activePoll = activePoll();
         $bhutanEpapersList = bhutanEpapers();
         $adSlot = advertisement();

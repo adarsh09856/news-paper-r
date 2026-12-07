@@ -2,7 +2,7 @@
     $navCategories = newscategories();
     $latestEpaper = bhutanEpapers()->first();
     $isHome = request()->routeIs('home') || request()->routeIs('home-one') || request()->routeIs('home-two');
-    $lang = session('druk_locale', 'en');
+    $lang = session('druk_locale', 'dz');
 @endphp
 <nav class="druk-nav" aria-label="Main navigation">
     <div class="druk-container druk-nav-inner">

@@ -26,8 +26,8 @@ class HomeController extends Controller
             ->join('newscategories', 'newssubcategories.category_id', '=', 'newscategories.id')
             ->join('users', 'news.reporter_id', '=', 'users.id')
             ->select(
-                'news.id', 'news.title', 'news.dzongkha_title', 'news.dzongkha_summary', 'news.summary',
-                'news.image', 'news.date', 'news.location', 'news.created_at', 'news.viewers',
+                'news.id', 'news.title', 'news.dzongkha_title', 'news.dzongkha_summary', 'news.dzongkha_description', 'news.summary',
+                'news.image', 'news.date', 'news.location', 'news.created_at', 'news.viewers', 'news.translation_reviewed',
                 'newssubcategories.name as news_subcategory',
                 'newscategories.name as news_category',
                 'newscategories.dzongkha_name as news_category_dz',
@@ -110,6 +110,7 @@ class HomeController extends Controller
             ->select(
                 'newscomments.*',
                 'news.title as news_title',
+                'news.dzongkha_title as news_dzongkha_title',
                 'newscategories.slug as news_categoryslug'
             )
             ->where('newscomments.status', 1)
@@ -121,8 +122,8 @@ class HomeController extends Controller
             ->join('blogcategories', 'blogsubcategories.category_id', '=', 'blogcategories.id')
             ->join('users', 'blogs.user_id', '=', 'users.id')
             ->select(
-                'blogs.id', 'blogs.title', 'blogs.summary', 'blogs.date', 'blogs.image',
-                'blogcategories.name as category_name',
+                'blogs.id', 'blogs.title', 'blogs.dzongkha_title', 'blogs.summary', 'blogs.dzongkha_summary',
+                'blogs.date', 'blogs.image', 'blogcategories.name as category_name',
                 DB::raw("CONCAT(users.first_name,' ',users.last_name) AS author_name")
             )
             ->where('blogs.status', 1)
@@ -190,8 +191,8 @@ class HomeController extends Controller
             ->join('newscategories', 'newssubcategories.category_id', '=', 'newscategories.id')
             ->join('users', 'news.reporter_id', '=', 'users.id')
             ->select(
-                'news.id', 'news.title', 'news.dzongkha_title', 'news.dzongkha_summary', 'news.summary', 'news.description',
-                'news.image', 'news.date', 'news.location', 'news.created_at', 'news.viewers',
+                'news.id', 'news.title', 'news.dzongkha_title', 'news.dzongkha_summary', 'news.dzongkha_description', 'news.summary', 'news.description',
+                'news.image', 'news.date', 'news.location', 'news.created_at', 'news.viewers', 'news.translation_reviewed',
                 'newscategories.name as news_category',
                 'newscategories.dzongkha_name as news_category_dz',
                 'newscategories.slug as news_categoryslug',

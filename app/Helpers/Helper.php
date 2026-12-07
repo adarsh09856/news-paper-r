@@ -304,11 +304,140 @@ function recordNewsroomAudit(string $action, ?string $targetType = null, $target
     }
 }
 
-function drukAutoTranslateBatch(array $texts, string $target = 'dz'): array
+function drukNormalizeDzongkhaDigits(string $text): string
 {
-    $safeTarget = $target === 'dz' ? 'dz' : 'en';
-    $pair = $safeTarget === 'dz' ? 'en|dz' : 'dz|en';
+    $dzDigits = ['༠', '༡', '༢', '༣', '༤', '༥', '༦', '༧', '༨', '༩'];
+    $enDigits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
+    return str_replace($dzDigits, $enDigits, $text);
+}
+
+function drukOfficialDzToEnDictionary(): array
+{
+    return [
+        'རྒྱལ་སྤྱི་གསར་ཤོག' => 'Gyalchi Sarshog',
+        'འབྲུག་གི་གནས་ཚུལ' => 'Druk Gi Khabar',
+        'ཤེས་བྱ་ཀུན་ཁྱབ་རིག་གཏེར' => 'Treasury of Universal Knowledge',
+        'བདུན་ཕྲག་གནས་ཚུལ' => 'Weekly Newspaper',
+        'རྒྱལ་ཡོངས' => 'National',
+        'འཛམ་གླིང' => 'World',
+        'རྫོང་ཁག' => 'Dzongkhag',
+        'ཚོང་འབྲེལ' => 'Business',
+        'རྩེད་རིགས' => 'Sports',
+        'ལམ་སྲོལ' => 'Culture',
+        'ཤེས་རིག' => 'Education',
+        'བསམ་འཆར' => 'Opinion',
+        'ཐིམ་ཕུ' => 'Thimphu',
+        'ཐིམ་ཕུག' => 'Thimphu',
+        'སྤ་རོ' => 'Paro',
+        'སྤུ་ན་ཁ' => 'Punakha',
+        'དགེ་ལེགས་ཕུག' => 'Gelephu',
+        'དགེ་ལེགས་ཕུག་དྲན་ཤེས་ཁྲོམ་ཚོགས' => 'Gelephu Mindfulness City',
+        'ཕུན་ཚོགས་གླིང' => 'Phuentsholing',
+        'བུམ་ཐང' => 'Bumthang',
+        'བཀྲ་ཤིས་སྒང' => 'Trashigang',
+        'བསམ་གྲུབ་ལྗོངས་མཁར' => 'Samdrup Jongkhar',
+        'ཀྲོང་གསར' => 'Trongsa',
+        'ལྷུན་རྩེ' => 'Lhuntse',
+        'ཧཱ' => 'Haa',
+        'གསར་འགྱུར་གལ་ཆེན' => 'Breaking News',
+        'གསར་ཤོས་གནས་ཚུལ' => 'Latest News',
+        'མདུན་ཤོག' => 'Front Page',
+        'ང་བཅས་ཀྱི་སྐོར' => 'About Us',
+        'ཀློག་པ་པོའི་བསམ་འཆར' => 'Reader Voices',
+        'གནད་དོན་གཙོ་བོ' => 'Key Takeaways',
+        'མི་དབང་མངའ་ཞབས་མཆོག་གིས་ དགེ་ལེགས་ཕུག་ལུ་ འབྲུག་རྒྱལ་འཛིན་རྒྱལ་ཁབ་ཀྱི་ ཚོགས་ཕྲན་དོན་ལས་ ས་བསླང་རྟེན་འབྲེལ་ནང་ དབུ་བཞུགས་མཛད་གནང་ཡོདཔ' => 'His Majesty The King presides over groundbreaking ceremony for Royal Bhutan Club at Gelephu',
+        'ཀུན་གསལ་ཕོ་བྲང་ལུ་ སྐྱབས་རྗེ་རྗེ་མཁན་རིན་པོ་ཆེ་མཆོག་ དབུ་བཞུགས་ཐོག་ལས་ མགོན་པོའི་སྟོང་ཚོགས་གནང་ཡོདཔ' => 'His Holiness the Je Khenpo presides over Gonpo Stongtshog ceremony at Kuenselphodrang',
+        'འབྲུག་གི་དངུལ་ཕོགས་བསྐྱར་བཟོའི་ དཔྱད་ཡིག་ ༢༠༢༦ ཅན་མ་ རྒྱལ་ཡོངས་ཚོགས་འདུ་ཆེན་མོའི་ནང་ཕུལ་ཡོདཔ' => 'Pay Revision Bill of Bhutan 2026 tabled in the National Assembly',
+        'རྒྱལ་ཡོངས་ཚོགས་སྡེའི་ནང་ལས་ འབྲུག་གི་རྒྱབ་མི་ (འཕྲི་སྣོན་) དཔྱད་ཡིག་ ༢༠༢༦ ཅན་མ་ ཆ་འཇོག་གནང་ཡོདཔ' => 'National Council adopts Jabmi (Amendment) Bill of Bhutan 2026',
+    ];
+}
+
+function drukPostEditDzToEn(string $english, string $dzSource): string
+{
+    $out = trim($english);
+    if ($out === '') {
+        return $out;
+    }
+
+    $asciiDz = drukNormalizeDzongkhaDigits($dzSource);
+
+    // Protect authentic Bhutanese proper nouns, places, honorifics & parliamentary terms
+    $conditionalFixes = [
+        'དགེ་ལེགས་ཕུག' => [
+            '/\b(Dechencholing|Geylegphug|Gelephu Town|Druk Gelephu)\b/i' => 'Gelephu',
+            '/\b(Drenshis|Mindful City|Mindfulness Settlement)\b/i' => 'Mindfulness City',
+        ],
+        'ཀུན་གསལ་ཕོ་བྲང' => [
+            '/\b(at the )?(Palace of Great Enlightenment|Great Enlightenment Palace|Kuensel Phodrang Palace)\b/i' => 'Kuenselphodrang',
+        ],
+        'སྤུ་ན་ཁ' => [
+            '/\b(Pungthang|Palace of Great Bliss)\b/i' => 'Punakha',
+        ],
+        'སྤུངས་ཐང་བདེ་བ་ཆེན་པོའི་ཕོ་བྲང' => [
+            '/\b(Palace of Great Bliss|Pungthang Palace)\b/i' => 'Punakha Dzong (Pungthang Dewachenpo Phodrang)',
+        ],
+        'རྒྱལ་ཡོངས་ཚོགས་སྡེ' => [
+            '/\bNational Assembly\b/i' => str_contains($asciiDz, 'རྒྱལ་ཡོངས་ཚོགས་འདུ') ? 'National Assembly' : 'National Council',
+            '/\bNational Senate\b/i' => 'National Council',
+        ],
+        'དངུལ་ཕོགས་བསྐྱར་བཟོ' => [
+            '/\b(monetary reform|currency reform|salary restructuring|salary revision report)\b/i' => 'Pay Revision',
+            '/\bPay Revision Report\b/i' => 'Pay Revision Bill',
+        ],
+        'དངུལ་ཕོགས་ལྷན་ཚོགས' => [
+            '/\b(Monetary Commission|Salary Committee|Wage Council)\b/i' => 'Pay Commission',
+        ],
+        'རྒྱབ་མི' => [
+            '/\b(Support|Backer|Advocate)\s*\(Supplementary\)\s*(Budget|Report)\b/i' => 'Jabmi (Amendment) Bill',
+            '/\b(Supporter|Attorney General) Amendment Bill\b/i' => 'Jabmi (Amendment) Bill',
+        ],
+        'དཔྱད་ཡིག' => [
+            '/\b(document|audit document|inquiry report|draft paper)\b/i' => 'Bill',
+        ],
+        'གཞུང་གྲྭ་ཚང' => [
+            '/\b(Government Monastic|State Sangha|State Monastery)\b/i' => 'Zhung Dratshang (Central Monastic Body)',
+        ],
+        'མི་དབང་མངའ་' => [
+            '/\b(His Royal Highness|King Sovereign|Lord Sovereign)\b/i' => 'His Majesty The King',
+        ],
+        'སྐྱབས་རྗེ་རྗེ་མཁན་རིན་པོ་ཆེ' => [
+            '/\b(Venerable Abbot|Chief Abbot|Precious Master)\b/i' => 'His Holiness the Je Khenpo',
+        ],
+        'དངུལ་ཀྲམ' => [
+            '/\b(silver currency|coin|rupees|dollars)\b/i' => 'Ngultrum (Nu.)',
+        ],
+        'རྒྱལ་སྤྱི་གསར་ཤོག' => [
+            '/\b(International Newspaper|Global Newspaper|World News Paper)\b/i' => 'Gyalchi Sarshog',
+        ],
+        'འབྲུག་གི་གནས་ཚུལ' => [
+            '/\bNews of Bhutan\b/i' => 'Druk Gi Khabar',
+        ],
+    ];
+
+    foreach ($conditionalFixes as $dzMarker => $patterns) {
+        if (str_contains($asciiDz, $dzMarker)) {
+            foreach ($patterns as $regex => $replacement) {
+                $out = (string) preg_replace($regex, $replacement, $out);
+            }
+        }
+    }
+
+    // Editorial grammar and punctuation cleanup for print readiness
+    $out = drukNormalizeDzongkhaDigits($out);
+    $out = (string) preg_replace('/\s+([,;:\.\!\?])/u', '$1', $out);
+    $out = (string) preg_replace('/([,;:\.\!\?])([A-Za-z])/u', '$1 $2', $out);
+    $out = (string) preg_replace('/\s{2,}/u', ' ', $out);
+    $out = preg_replace_callback('/(?:^|[\.\!\?]\s+)([a-z])/u', function ($m) {
+        return strtoupper($m[0]);
+    }, $out) ?: $out;
+
+    return trim($out);
+}
+
+function drukTranslateDzToEnBatch(array $texts): array
+{
+    $dictionary = drukOfficialDzToEnDictionary();
     $parsed = [];
     $resolved = [];
     $missingChunks = [];
@@ -332,19 +461,30 @@ function drukAutoTranslateBatch(array $texts, string $target = 'dz'): array
             continue;
         }
 
+        // Strict direction guard: only translate strings containing Dzongkha/Tibetan script -> English
         $hasTibetan = (bool) preg_match('/[\x{0F00}-\x{0FFF}]/u', $core);
-        $hasLatin = (bool) preg_match('/[A-Za-z]{2,}/', $core);
-        if (($safeTarget === 'dz' && ! $hasLatin) || ($safeTarget === 'en' && ! $hasTibetan)) {
-            $parsed[$idx] = ['passthrough' => $text];
+        if (! $hasTibetan) {
+            $parsed[$idx] = ['passthrough' => drukNormalizeDzongkhaDigits($text)];
             continue;
         }
 
-        // Split text safely into <=380 char chunks on sentence boundaries to stay inside API bounds
-        $segments = preg_split('/(?<=[\.\!\?\;\:\n\x{0F0D}\x{0F0E}])\s+/u', $core) ?: [$core];
+        $lookupKey = rtrim($core, "།༎ \t\n\r");
+        if (isset($dictionary[$lookupKey])) {
+            $parsed[$idx] = ['exact' => $lead . $dictionary[$lookupKey] . $trail];
+            continue;
+        }
+
+        // Convert Dzongkha numerals before MT & chunk along Tibetan shad/sentence marks
+        $normalizedCore = drukNormalizeDzongkhaDigits($core);
+        $segments = preg_split('/(?<=[\.\!\?\;\:\n\x{0F0D}\x{0F0E}])\s+/u', $normalizedCore) ?: [$normalizedCore];
         $chunks = [];
         $buf = '';
         foreach ($segments as $seg) {
-            if (mb_strlen($buf . ' ' . $seg) > 380 && $buf !== '') {
+            $seg = trim($seg);
+            if ($seg === '') {
+                continue;
+            }
+            if (mb_strlen($buf . ' ' . $seg) > 360 && $buf !== '') {
                 $chunks[] = trim($buf);
                 $buf = $seg;
             } else {
@@ -357,12 +497,15 @@ function drukAutoTranslateBatch(array $texts, string $target = 'dz'): array
 
         $chunkKeys = [];
         foreach ($chunks as $chunk) {
-            if (mb_strlen($chunk) > 420) {
-                $chunk = mb_substr($chunk, 0, 420);
+            if (mb_strlen($chunk) > 400) {
+                $chunk = mb_substr($chunk, 0, 400);
             }
-            $cacheKey = 'druk_tr_v1_' . str_replace('|', '_', $pair) . '_' . md5($chunk);
+            $cLookup = rtrim($chunk, "།༎ \t\n\r");
+            $cacheKey = 'druk_dz2en_v2_' . md5($chunk);
             $chunkKeys[] = ['key' => $cacheKey, 'src' => $chunk];
-            if (! array_key_exists($cacheKey, $resolved)) {
+            if (isset($dictionary[$cLookup])) {
+                $resolved[$cacheKey] = $dictionary[$cLookup];
+            } elseif (! array_key_exists($cacheKey, $resolved)) {
                 $cached = \Illuminate\Support\Facades\Cache::get($cacheKey);
                 if (is_string($cached) && $cached !== '') {
                     $resolved[$cacheKey] = $cached;
@@ -375,20 +518,21 @@ function drukAutoTranslateBatch(array $texts, string $target = 'dz'): array
         $parsed[$idx] = [
             'lead' => $lead,
             'trail' => $trail,
+            'source' => $normalizedCore,
             'chunks' => $chunkKeys,
         ];
     }
 
-    // Fetch uncached chunks concurrently in waves of 8 via Http::pool
+    // Concurrent HTTP pool waves of 8 requests translating strictly Dzongkha -> English (dz|en)
     foreach (array_chunk($missingChunks, 8, true) as $wave) {
         try {
-            $responses = \Illuminate\Support\Facades\Http::pool(function (\Illuminate\Http\Client\Pool $pool) use ($wave, $pair) {
+            $responses = \Illuminate\Support\Facades\Http::pool(function (\Illuminate\Http\Client\Pool $pool) use ($wave) {
                 foreach ($wave as $cacheKey => $chunkText) {
                     $pool->as($cacheKey)
-                        ->timeout(5)
+                        ->timeout(6)
                         ->get('https://api.mymemory.translated.net/get', [
                             'q' => $chunkText,
-                            'langpair' => $pair,
+                            'langpair' => 'dz|en',
                             'de' => 'newsroom@drukgikhabar.bt',
                         ]);
                 }
@@ -401,13 +545,14 @@ function drukAutoTranslateBatch(array $texts, string $target = 'dz'): array
                     $translated = trim((string) ($json['responseData']['translatedText'] ?? ''));
                     $status = (int) ($json['responseStatus'] ?? 0);
                     if ($status === 200 && $translated !== '' && ! str_contains(strtoupper($translated), 'MYMEMORY WARNING')) {
-                        \Illuminate\Support\Facades\Cache::put($cacheKey, $translated, now()->addDays(30));
-                        $resolved[$cacheKey] = $translated;
+                        $polished = drukPostEditDzToEn($translated, $chunkText);
+                        \Illuminate\Support\Facades\Cache::put($cacheKey, $polished, now()->addDays(30));
+                        $resolved[$cacheKey] = $polished;
                     }
                 }
             }
         } catch (Throwable) {
-            // Fall back cleanly to original text chunk if translation service is momentarily unreachable
+            // Gracefully preserve original string chunk if external API is momentarily unavailable
         }
     }
 
@@ -417,19 +562,57 @@ function drukAutoTranslateBatch(array $texts, string $target = 'dz'): array
             $results[] = $item['passthrough'];
             continue;
         }
+        if (array_key_exists('exact', $item)) {
+            $results[] = $item['exact'];
+            continue;
+        }
         $out = [];
         foreach ($item['chunks'] as $c) {
             $out[] = $resolved[$c['key']] ?? $c['src'];
         }
-        $results[] = $item['lead'] . implode(' ', $out) . $item['trail'];
+        $combined = drukPostEditDzToEn(implode(' ', $out), $item['source']);
+        $results[] = $item['lead'] . $combined . $item['trail'];
     }
 
     return $results;
 }
 
-function drukAutoTranslate(string $text, string $target = 'dz'): string
+function drukTranslateDzToEn(string $text): string
 {
-    return drukAutoTranslateBatch([$text], $target)[0] ?? $text;
+    return drukTranslateDzToEnBatch([$text])[0] ?? $text;
+}
+
+function drukTranslateHtmlDzToEn(string $html): string
+{
+    $clean = trim($html);
+    if ($clean === '') {
+        return '';
+    }
+
+    $textBlocks = preg_split('/\R{2,}|(?<=<\/p>|<\/h3>|<\/blockquote>|<\/li>)/ui', str_replace(["\r\n", "\r"], "\n", strip_tags(str_replace(['</p>', '</h3>', '</blockquote>', '</li>', '<br>', '<br/>', '<br />'], ["</p>\n\n", "</h3>\n\n", "</blockquote>\n\n", "</li>\n\n", "\n", "\n", "\n"], $clean)))) ?: [];
+    $blocks = array_values(array_filter(array_map('trim', $textBlocks), fn ($b) => $b !== ''));
+    if (empty($blocks)) {
+        return '';
+    }
+
+    $translatedBlocks = drukTranslateDzToEnBatch($blocks);
+    $htmlOut = [];
+    foreach ($translatedBlocks as $para) {
+        $htmlOut[] = '<p>' . e($para) . '</p>';
+    }
+
+    return implode("\n", $htmlOut);
+}
+
+function drukAutoTranslateBatch(array $texts, string $target = 'en'): array
+{
+    // Enforce corrected direction: Dzongkha -> English only
+    return drukTranslateDzToEnBatch($texts);
+}
+
+function drukAutoTranslate(string $text, string $target = 'en'): string
+{
+    return drukTranslateDzToEn($text);
 }
 
 

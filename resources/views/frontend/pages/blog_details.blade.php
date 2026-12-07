@@ -1,20 +1,24 @@
 @extends('frontend.master')
 
-@section('title', $blog->title . ' — Druk Gi Khabar Essays')
+@section('title', ($blog->dzongkha_title ?: $blog->title) . ' — Druk Gi Khabar')
 
 @section('main_content')
 @php
+    $lang = session('druk_locale', 'dz');
     $blogImg = asset(primaryArticleImage($blog->image, 'public/uploads/images/bhutan/mask-dance.webp'));
     $postHref = url()->current();
+    $hasReviewedBlogEn = !empty($blog->dzongkha_description)
+        && !empty($blog->description)
+        && (!empty($blog->translation_reviewed) || trim(strip_tags((string) $blog->description)) !== trim(strip_tags((string) $blog->dzongkha_description)));
 @endphp
 <nav aria-label="Breadcrumb" class="druk-breadcrumb">
     <div class="druk-container">
         <ol>
-            <li><a href="{{ route('home') }}" style="color:var(--maroon);font-weight:700;" data-en="Home" data-dz="མདུན་ཤོག">Home</a></li>
+            <li><a href="{{ route('home') }}" style="color:var(--maroon);font-weight:700;" data-en="Home" data-dz="མདུན་ཤོག">{{ $lang === 'dz' ? 'མདུན་ཤོག' : 'Home' }}</a></li>
             <li aria-hidden="true">/</li>
-            <li><span data-en="Essays &amp; Voices" data-dz="རྩོམ་རིག་དང་བསམ་ཚུལ།">Essays &amp; Voices</span></li>
+            <li><span data-en="Essays &amp; Voices" data-dz="རྩོམ་རིག་དང་བསམ་འཆར།">{{ $lang === 'dz' ? 'རྩོམ་རིག་དང་བསམ་འཆར།' : 'Essays & Voices' }}</span></li>
             <li aria-hidden="true">/</li>
-            <li aria-current="page">{{ \Illuminate\Support\Str::limit($blog->title, 50) }}</li>
+            <li aria-current="page" data-en="{{ \Illuminate\Support\Str::limit($blog->title, 50) }}" data-dz="{{ \Illuminate\Support\Str::limit($blog->dzongkha_title ?: $blog->title, 50) }}">{{ \Illuminate\Support\Str::limit($lang === 'dz' && !empty($blog->dzongkha_title) ? $blog->dzongkha_title : $blog->title, 50) }}</li>
         </ol>
     </div>
 </nav>
@@ -22,9 +26,11 @@
 <main class="druk-container">
     <div class="druk-article-layout">
         <article class="druk-panel-white" style="padding:clamp(1.15rem,2.6vw,1.85rem);">
-            <span class="druk-badge-gold">{{ strtoupper($blog->category_name ?: 'ESSAY') }} • རྩོམ།</span>
-            <h2 class="font-display" style="font-size:clamp(1.65rem,3.6vw,2.6rem);line-height:1.08;margin:0.65rem 0 0;">
-                {{ $blog->title }}
+            <span class="druk-badge-gold" data-en="{{ strtoupper($blog->category_name ?: 'ESSAY') }}" data-dz="རྩོམ་རིག་དང་བསམ་འཆར།">{{ $lang === 'dz' ? 'རྩོམ་རིག་དང་བསམ་འཆར།' : strtoupper($blog->category_name ?: 'ESSAY') }}</span>
+            <h2 class="font-display" style="font-size:clamp(1.65rem,3.6vw,2.6rem);line-height:1.15;margin:0.65rem 0 0;color:var(--maroon-deep);"
+                data-en="{{ $blog->title }}"
+                data-dz="{{ $blog->dzongkha_title ?: $blog->title }}">
+                {{ $lang === 'dz' && !empty($blog->dzongkha_title) ? $blog->dzongkha_title : $blog->title }}
             </h2>
             <div style="display:flex;flex-wrap:wrap;gap:1rem;font-size:0.82rem;color:var(--muted);padding-block:0.85rem;margin-block:0.85rem;border-top:1px solid var(--line);border-bottom:1px solid var(--line);">
                 <span>✍ {{ $blog->author_name ?: 'Druk Editorial' }} ({{ $blog->author_location ?: 'Thimphu' }})</span>
@@ -46,17 +52,32 @@
                 <img src="{{ $blogImg }}" alt="{{ $blog->title }}" fetchpriority="high" loading="eager" style="width:100%;height:100%;object-fit:cover;">
             </figure>
 
-            @if(newsroomFeature('enable_article_reading_tools', true) && !empty($blog->summary))
+            @if(newsroomFeature('enable_article_reading_tools', true) && (!empty($blog->summary) || !empty($blog->dzongkha_summary)))
                 <aside class="druk-takeaways-box" aria-label="Essay synopsis">
-                    <div style="font-size:0.72rem;font-weight:900;letter-spacing:0.14em;color:var(--maroon);text-transform:uppercase;">
-                        {{ newsroomSetting('article_takeaways_label', 'Key Takeaways • གནད་དོན་གཙོ་བོ།') }}
+                    <div style="font-size:0.72rem;font-weight:900;letter-spacing:0.14em;color:var(--maroon);text-transform:uppercase;" data-en="Key Takeaways" data-dz="གནད་དོན་གཙོ་བོ།">
+                        {{ $lang === 'dz' ? 'གནད་དོན་གཙོ་བོ།' : 'Key Takeaways' }}
                     </div>
-                    <p style="margin:0.4rem 0 0;font-size:0.96rem;font-weight:600;color:var(--ink);">{{ $blog->summary }}</p>
+                    <p style="margin:0.45rem 0 0;font-size:0.98rem;font-weight:600;color:var(--ink);line-height:1.7;"
+                       data-en="{{ $blog->summary ?: $blog->dzongkha_summary }}"
+                       data-dz="{{ $blog->dzongkha_summary ?: $blog->summary }}">{{ $lang === 'dz' && !empty($blog->dzongkha_summary) ? $blog->dzongkha_summary : ($blog->summary ?: $blog->dzongkha_summary) }}</p>
                 </aside>
             @endif
 
             <div id="druk-article-body" class="druk-prose-rich" data-reading-scale="md">
-                {!! $blog->description !!}
+                @if($hasReviewedBlogEn)
+                    <div data-article-lang="dz" class="font-dz" {{ $lang === 'en' ? 'hidden' : '' }}>
+                        {!! $blog->dzongkha_description !!}
+                    </div>
+                    <div data-article-lang="en" {{ $lang !== 'en' ? 'hidden' : '' }}>
+                        {!! $blog->description !!}
+                    </div>
+                @elseif(!empty($blog->dzongkha_description))
+                    <div data-article-lang="dz" class="font-dz">
+                        {!! $blog->dzongkha_description !!}
+                    </div>
+                @else
+                    {!! $blog->description !!}
+                @endif
             </div>
 
             @if(newsroomFeature('enable_article_share', true))
@@ -97,7 +118,7 @@
                                 </div>
                                 <div class="druk-card-body" style="padding:0.85rem;">
                                     <div style="font-size:0.7rem;color:var(--maroon);font-weight:800;">{{ $relBlog->author_name ?: 'Editorial' }}</div>
-                                    <strong class="font-display" style="font-size:0.95rem;line-height:1.25;margin-top:0.2rem;display:block;">{{ $relBlog->title }}</strong>
+                                    <strong class="font-display" style="font-size:0.95rem;line-height:1.25;margin-top:0.2rem;display:block;" data-en="{{ $relBlog->title }}" data-dz="{{ $relBlog->dzongkha_title ?: $relBlog->title }}">{{ $lang === 'dz' && !empty($relBlog->dzongkha_title) ? $relBlog->dzongkha_title : $relBlog->title }}</strong>
                                 </div>
                             </a>
                         @endforeach

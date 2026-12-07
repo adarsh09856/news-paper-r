@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ session('druk_locale', 'en') }}" data-druk-lang="{{ session('druk_locale', 'en') }}">
+<html lang="{{ session('druk_locale', 'dz') }}" data-druk-lang="{{ session('druk_locale', 'dz') }}">
 <head>
     @php
         $siteSettings = settings();
@@ -22,7 +22,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600..900;1,9..144,600&family=Inter:wght@400;500;600;700;800&family=Noto+Serif+Tibetan:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600..900;1,9..144,600&family=Inter:wght@400;500;600;700;800&family=Jomolhari&family=Noto+Serif+Tibetan:wght@400;600;700&display=swap" rel="stylesheet">
 
     @php
         $cssFile = base_path('public/frontend/css/druk-bhutan.css');

@@ -4,7 +4,7 @@
 
 @section('main_content')
 @php
-    $lang = session('druk_locale', 'en');
+    $lang = session('druk_locale', 'dz');
     $articleUrl = function ($item, $fallbackSlug = null) {
         $slug = !empty($item->news_categoryslug) ? strtolower($item->news_categoryslug) : ($fallbackSlug ? strtolower($fallbackSlug) : 'national-news');
         if (Route::has($slug . '.details')) {
@@ -73,7 +73,9 @@
                                 <p class="druk-card-dz">{{ $news->dzongkha_title }}</p>
                             @endif
                             <p class="druk-card-excerpt" data-en="{{ \Illuminate\Support\Str::limit($news->summary, 125) }}" data-dz="{{ \Illuminate\Support\Str::limit($news->dzongkha_summary ?: $news->summary, 125) }}">{{ \Illuminate\Support\Str::limit($lang === 'dz' && !empty($news->dzongkha_summary) ? $news->dzongkha_summary : $news->summary, 125) }}</p>
-                            <a href="{{ $storyHref }}" class="druk-card-link" data-en="READ STORY →" data-dz="ལོ་རྒྱུས་ཀློག་པ། →">READ STORY →</a>
+            <div style="margin-top:0.5rem;">
+                <a href="{{ $storyHref }}" class="druk-card-link" data-en="READ STORY →" data-dz="གསར་འགྱུར་ལྷག →">{{ $lang === 'dz' ? 'གསར་འགྱུར་ལྷག →' : 'READ STORY →' }}</a>
+            </div>
                         </div>
                     </article>
                 @empty
