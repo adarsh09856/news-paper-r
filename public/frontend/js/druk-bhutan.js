@@ -55,8 +55,16 @@
     if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'SVG' || tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'OPTION' || tag === 'CODE' || tag === 'PRE') {
       return true;
     }
-    if (el.closest('[data-en][data-dz], [data-article-lang][hidden], [data-no-translate], [translate="no"], [aria-hidden="true"], .druk-lang-btn, #druk-translate-status, .druk-masthead-dz, .druk-rate-row strong, .druk-avatar-monogram, .druk-cal-tile, .druk-masthead-en, .druk-masthead-est')) {
+    if (el.closest('[data-article-lang][hidden], [data-no-translate], [translate="no"], [aria-hidden="true"], .druk-lang-btn, #druk-translate-status, .druk-masthead-dz, .druk-rate-row strong, .druk-avatar-monogram, .druk-cal-tile, .druk-masthead-en, .druk-masthead-est')) {
       return true;
+    }
+    var bilingualHost = el.closest('[data-en][data-dz]');
+    if (bilingualHost) {
+      if (activeLang !== 'en') return true;
+      var attrEn = bilingualHost.getAttribute('data-en') || '';
+      if (!/[\u0F00-\u0FFF]/.test(attrEn)) {
+        return true;
+      }
     }
     return false;
   }

@@ -413,6 +413,9 @@ function drukPostEditDzToEn(string $english, string $dzSource): string
         'འབྲུག་གི་གནས་ཚུལ' => [
             '/\bNews of Bhutan\b/i' => 'Druk Gi Khabar',
         ],
+        'རིག་གསར་བཟོ་བསྐྲུན' => [
+            '/\b(Technology Development|New Knowledge Construction|Intellectual Development)\b/i' => 'Rigsar Construction',
+        ],
     ];
 
     foreach ($conditionalFixes as $dzMarker => $patterns) {
@@ -428,6 +431,7 @@ function drukPostEditDzToEn(string $english, string $dzSource): string
     $out = (string) preg_replace('/\s+([,;:\.\!\?])/u', '$1', $out);
     $out = (string) preg_replace('/([,;:\.\!\?])([A-Za-z])/u', '$1 $2', $out);
     $out = (string) preg_replace('/\s{2,}/u', ' ', $out);
+    $out = (string) preg_replace('/,\s+A\s+(?=[a-z])/u', ', a ', $out);
     $out = preg_replace_callback('/(?:^|[\.\!\?]\s+)([a-z])/u', function ($m) {
         return strtoupper($m[0]);
     }, $out) ?: $out;

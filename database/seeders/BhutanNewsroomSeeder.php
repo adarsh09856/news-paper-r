@@ -163,6 +163,7 @@ class BhutanNewsroomSeeder extends Seeder
                     'user_id' => 1,
                 ]);
             } else {
+                $cat->name = $catName;
                 $cat->dzongkha_name = $dzName;
                 $cat->menu_publish = 1;
                 $cat->save();
