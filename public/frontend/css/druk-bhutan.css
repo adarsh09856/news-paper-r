@@ -527,8 +527,8 @@ textarea:focus-visible {
 }
 
 .druk-nav-link {
-  padding: 0.9rem 0.62rem;
-  font-size: 0.78rem;
+  padding: 0.9rem 0.54rem;
+  font-size: 0.76rem;
   font-weight: 600;
   white-space: nowrap;
   flex-shrink: 0;

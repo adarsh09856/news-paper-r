@@ -32,11 +32,53 @@ body.druk-admin-body {
   box-shadow: 0 6px 24px -10px rgba(77, 15, 15, 0.14);
 }
 
-/* Deep Frosted Maroon Sidebar */
+/* Deep Frosted Maroon Sidebar — Fixed viewport + full smooth vertical scrolling */
 .druk-admin-body .main-sidebar {
   background: linear-gradient(180deg, #3D0E0E 0%, #270707 58%, #1C0505 100%) !important;
   border-right: 1px solid rgba(201, 154, 43, 0.22);
   box-shadow: 8px 0 32px -12px rgba(24, 5, 5, 0.45);
+  height: 100vh !important;
+  max-height: 100vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+.druk-admin-body .main-sidebar > .brand-link {
+  flex-shrink: 0 !important;
+  position: relative !important;
+  width: 100% !important;
+}
+
+.druk-admin-body .main-sidebar > .sidebar {
+  flex: 1 1 auto !important;
+  height: calc(100vh - 64px) !important;
+  max-height: calc(100vh - 64px) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding-bottom: 5rem !important;
+  margin-top: 0 !important;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(242, 217, 139, 0.5) transparent;
+}
+
+.druk-admin-body .main-sidebar .sidebar .os-viewport {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+
+.druk-admin-body .main-sidebar .sidebar .os-scrollbar-horizontal {
+  display: none !important;
+}
+
+.druk-admin-body .nav-sidebar .nav-link {
+  white-space: normal !important;
+}
+
+.druk-admin-body .nav-sidebar .nav-link p {
+  white-space: normal !important;
+  line-height: 1.25;
 }
 
 .druk-admin-body .brand-link {

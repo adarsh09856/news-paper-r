@@ -43,6 +43,9 @@ class NewsController extends Controller
         if (in_array($needle, ['atrs-news', 'photo-gallery', 'photo gallery'], true)) {
             return redirect()->route('photogallery');
         }
+        if (in_array($needle, ['advertising', 'advertisement'], true)) {
+            $needle = 'announcement';
+        }
         $newscategorysingle = Newscategory::where('type', 'news')
             ->where(function ($q) use ($needle, $newscategory) {
                 $q->whereRaw('LOWER(slug) = ?', [$needle])

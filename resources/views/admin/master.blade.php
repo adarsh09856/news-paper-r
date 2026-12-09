@@ -38,7 +38,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700;900&family=Inter:wght@400;500;600;700;800&family=Noto+Serif+Tibetan:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('public/admin/css/druk-admin-glass.css') }}?v=20261205">
+    <link rel="stylesheet" href="{{ asset('public/admin/css/druk-admin-glass.css') }}?v=20261209b">
 </head>
 <body class="hold-transition sidebar-mini layout-fixed druk-admin-body">
 <div class="wrapper">
@@ -136,6 +136,17 @@
 <script src="{{ asset('public/admin/plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js') }}"></script>
 <!-- AdminLTE App -->
 <script src="{{ asset('public/admin/dist/js/adminlte.js') }}"></script>
+<script>
+    $(function () {
+        var $sb = $('.main-sidebar .sidebar');
+        if ($sb.length && typeof $sb.overlayScrollbars === 'function') {
+            var inst = $sb.overlayScrollbars();
+            if (inst && typeof inst.destroy === 'function') {
+                inst.destroy();
+            }
+        }
+    });
+</script>
 <!-- Druk Gi Khabar Executive Console Charts use bundled Chart.min.js -->
 @if(\Route::current()->getName() != 'admin.dashboard')
     <audio id="myAudio">

@@ -148,12 +148,13 @@ class BhutanNewsroomSeeder extends Seeder
             'World News'      => ['world-news', 'འཛམ་གླིང་གནས་ཚུལ།', 3, 1, ['World', 'world news', 'འཛམ་གླིང་།', 'འཛམ་གླིང་གནས་ཚུལ།']],
             'News in English' => ['english-news', 'News in English', 4, 1, ['english -news', 'english-news', 'ཨིང་སྐད་གནས་ཚུལ།']],
             'Entertainment'   => ['entertainment', 'སྤྲོ་བ།', 5, 1, ['entertainment', 'སྤྲོ་བ།']],
-            'Dzongkhag'       => ['dzongkhag-news', 'རྫོང་ཁག།', 6, 0, ['dzongkhag', 'རྫོང་ཁག།']],
-            'Culture'         => ['culture-news', 'ལམ་སྲོལ།', 7, 0, ['culture', 'ལམ་སྲོལ།']],
-            'Business'        => ['business-news', 'ཚོང་འབྲེལ།', 8, 0, ['business', 'ཚོང་འབྲེལ།']],
-            'Sports'          => ['sports-news', 'རྩེད་རིགས།', 9, 0, ['sport news', 'sports', 'རྩེད་རིགས།']],
-            'Education'       => ['education-news', 'ཤེས་རིག།', 10, 0, ['education -news', 'education', 'ཤེས་ཡོན།', 'ཤེས་རིག།']],
-            'Opinion'         => ['opinion-news', 'བསམ་འཆར།', 11, 0, ['opinion', 'བསམ་འཆར།']],
+            'Advertising'     => ['announcement', 'གསལ་བསྒྲགས།', 6, 1, ['Advertisement', 'Advertising', 'announcement', 'advertising', 'གསལ་བསྒྲགས།']],
+            'Dzongkhag'       => ['dzongkhag-news', 'རྫོང་ཁག།', 7, 0, ['dzongkhag', 'རྫོང་ཁག།']],
+            'Culture'         => ['culture-news', 'ལམ་སྲོལ།', 8, 0, ['culture', 'ལམ་སྲོལ།']],
+            'Business'        => ['business-news', 'ཚོང་འབྲེལ།', 9, 0, ['business', 'ཚོང་འབྲེལ།']],
+            'Sports'          => ['sports-news', 'རྩེད་རིགས།', 10, 0, ['sport news', 'sports', 'རྩེད་རིགས།']],
+            'Education'       => ['education-news', 'ཤེས་རིག།', 11, 0, ['education -news', 'education', 'ཤེས་ཡོན།', 'ཤེས་རིག།']],
+            'Opinion'         => ['opinion-news', 'བསམ་འཆར།', 12, 0, ['opinion', 'བསམ་འཆར།']],
         ];
 
         $subIds = [];
@@ -223,13 +224,13 @@ class BhutanNewsroomSeeder extends Seeder
             $subIds[$catName] = $sub->id;
         }
 
-        // Remove broken 0-post legacy starter stub categories (Advertisement, འཆར་སྣང་།, Photo Gallery duplicate, ཁ་བྱང་།)
-        $legacyStubSlugs = ['announcement', 'atrs-news', 'འཆར་སྣང་།', 'ཁ་བྱང་།'];
+        // Remove broken 0-post legacy starter stub categories (འཆར་སྣང་།, Photo Gallery duplicate, ཁ་བྱང་།)
+        $legacyStubSlugs = ['atrs-news', 'འཆར་སྣང་།', 'ཁ་བྱང་།'];
         $legacyStubs = Newscategory::where('type', 'news')
             ->whereNotIn('id', $canonicalIds)
             ->where(function ($q) use ($legacyStubSlugs) {
                 $q->whereIn('slug', $legacyStubSlugs)
-                    ->orWhereIn('name', ['Advertisement', 'Photo Gallery', 'འཆར་སྣང་།', 'ཁ་བྱང་།']);
+                    ->orWhereIn('name', ['Photo Gallery', 'འཆར་སྣང་།', 'ཁ་བྱང་།']);
             })->get();
         $fallbackCatId = Newscategory::where('slug', 'national-news')->value('id');
         foreach ($legacyStubs as $stub) {
@@ -924,6 +925,48 @@ class BhutanNewsroomSeeder extends Seeder
                 'summary' => 'Travelling actors blend shadow puppetry with humour to bring classic Himalayan proverbs alive.',
                 'dz_sum' => 'སྒྲིབ་གཟུགས་འཁྲབ་སྟོན་ཐོག་ལས་ བུམ་ཐང་གི་སློབ་ཕྲུག་ཚུ་ལུ་ དམངས་ཁྲོད་གཏམ་རྒྱུད་སྟོན་གནང་ནུག།',
                 'desc' => '<p>Students packed school courtyards as an eight-member travelling theatre ensemble staged lively bilingual performances rooted in Bhutanese folk tales.</p>',
+                'reviewed' => true,
+            ],
+
+            // ADVERTISING & PUBLIC NOTICES (4 published dispatches)
+            [
+                'cat' => 'Advertising', 'loc' => 'Paro', 'date' => '2026-12-05', 'breaking' => 0, 'views' => 39400, 'rep' => 1,
+                'img' => 'public/uploads/images/bhutan/hero-dzong.webp',
+                'title' => 'Drukair announces expanded winter regional schedule and resident concession fares',
+                'dz' => 'འབྲུག་མཁའ་འགྲུལ་ལས་འཛིན་གྱིས་ དགུན་དུས་གནམ་གྲུ་འགྲུལ་སྐྱོད་དང་ གླ་ཆ་ཕབ་ཆག་གསལ་བསྒྲགས།',
+                'summary' => 'Early booking notice for Paro, Gelephu, Yonphula and regional winter routes effective December 2026.',
+                'dz_sum' => 'སྤྱི་ལོ་ ༢༠༢༦ སྤྱི་ཟླ་ ༡༢ པ་ལས་ སྤ་རོ་དང་དགེ་ལེགས་ཕུག་ ཡོན་ཕུ་ལ་ཚུ་ནང་ དགུན་དུས་གནམ་གྲུ་འགྲུལ་སྐྱོད་གསལ་བསྒྲགས།',
+                'desc' => '<p>Drukair Royal Bhutan Airlines published its winter travel advisory and domestic flight timetable connecting Paro, Gelephu, Bumthang and Yonphula airports with special early booking options.</p>',
+                'reviewed' => true,
+            ],
+            [
+                'cat' => 'Advertising', 'loc' => 'Thimphu', 'date' => '2026-12-04', 'breaking' => 0, 'views' => 34800, 'rep' => 0,
+                'img' => 'public/uploads/images/bhutan/thimphu-dusk.webp',
+                'title' => 'Bank of Bhutan opens youth enterprise & highland farming credit window across twenty districts',
+                'dz' => 'འབྲུག་གི་དངུལ་ཁང་གིས་ རྫོང་ཁག་ཉི་ཤུ་ནང་ ན་གཞོན་ཚོང་ལཱ་དང་སོ་ནམ་བུ་ལོན་གསལ་བསྒྲགས།',
+                'summary' => 'Concession financing applications now open at all district branches for solar cold stores and village artisans.',
+                'dz_sum' => 'རྫོང་ཁག་ག་རའི་དངུལ་ཁང་ཡན་ལག་ཚུ་ནང་ ན་གཞོན་ཚོང་ལཱ་དང་སོ་ནམ་མཉམ་འབྲེལ་བུ་ལོན་གྱི་ ཞུ་ཡིག་ཕུལ་ཚུགས།',
+                'desc' => '<p>National financial institutions launched simplified seasonal loan counters enabling gewog agricultural cooperatives and rural makers to apply directly inside district branches.</p>',
+                'reviewed' => true,
+            ],
+            [
+                'cat' => 'Advertising', 'loc' => 'Thimphu', 'date' => '2026-12-02', 'breaking' => 0, 'views' => 29600, 'rep' => 0,
+                'img' => 'public/uploads/images/bhutan/rice-terraces.webp',
+                'title' => 'Department of Trade invites organic valley cooperatives to Winter Farmers Craft Expo in Thimphu',
+                'dz' => 'ཚོང་འབྲེལ་ལས་ཁུངས་ཀྱིས་ ཐིམ་ཕུ་དགུན་དུས་སོ་ནམ་དང་ལག་བཟོའི་འགྲེམས་སྟོན་གསལ་བསྒྲགས།',
+                'summary' => 'Stall registrations open free of charge for certified gewog producers, weavers and honey cooperatives.',
+                'dz_sum' => 'རྒེད་འོག་སོ་ནམ་ཚོགས་པ་དང་ཐགས་རིགས་བཟོ་མི་ཚུ་གི་དོན་ལས་ ཐིམ་ཕུ་འགྲེམས་སྟོན་ཚོང་ཁང་ཐོ་བཀོད་འགོ་བཙུགས།',
+                'desc' => '<p>Producers from eastern and central districts can reserve exhibition stalls ahead of next month’s Centenary Farmers Plaza winter harvest showcase.</p>',
+                'reviewed' => true,
+            ],
+            [
+                'cat' => 'Advertising', 'loc' => 'Thimphu', 'date' => '2026-11-30', 'breaking' => 0, 'views' => 25100, 'rep' => 5,
+                'img' => 'public/uploads/images/bhutan/mask-dance.webp',
+                'title' => 'Advertise in Druk Gi Khabar print, landscape digital banners & bilingual e-Paper supplements',
+                'dz' => 'འབྲུག་གི་གནས་ཚུལ་ པར་སྐྲུན་དང་གློག་རིག་ཚགས་པར་ནང་ ཚོང་བསྒྲགས་འཇོག་ནིའི་གསལ་བསྒྲགས།',
+                'summary' => 'Reach readers across all twenty dzongkhags and abroad with verified bilingual print & digital sponsorship packages.',
+                'dz_sum' => 'འབྲུག་རྒྱལ་ཁབ་དང་ཕྱི་རྒྱལ་ཀློག་པ་པོ་ཚུ་ལུ་ སྐད་གཉིས་གསར་ཤོག་དང་གློག་རིག་ཐོག་ལས་ ཚོང་བསྒྲགས་ཞབས་ཏོག།',
+                'desc' => '<p>Businesses, ministries and community events can publish bilingual public notices, tenders and featured landscape banners directly via Druk Gi Khabar’s Thimphu desk.</p>',
                 'reviewed' => true,
             ],
         ];
