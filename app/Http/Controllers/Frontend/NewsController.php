@@ -40,6 +40,9 @@ class NewsController extends Controller
     public function maanNews($newscategory)
     {
         $needle = trim(strtolower(urldecode((string) $newscategory)));
+        if (in_array($needle, ['atrs-news', 'photo-gallery', 'photo gallery'], true)) {
+            return redirect()->route('photogallery');
+        }
         $newscategorysingle = Newscategory::where('type', 'news')
             ->where(function ($q) use ($needle, $newscategory) {
                 $q->whereRaw('LOWER(slug) = ?', [$needle])

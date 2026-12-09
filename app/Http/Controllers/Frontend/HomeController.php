@@ -35,8 +35,8 @@ class HomeController extends Controller
                 DB::raw("CONCAT(users.first_name,' ',users.last_name) AS reporter_name")
             )
             ->where('news.status', 1)
-            ->orderByRaw("CASE WHEN newscategories.slug = 'english-news' THEN 1 ELSE 0 END ASC")
             ->orderByDesc('news.date')
+            ->orderByRaw("CASE WHEN newscategories.slug = 'special-news' THEN 0 WHEN newscategories.slug = 'national-news' THEN 1 WHEN newscategories.slug = 'world-news' THEN 2 WHEN newscategories.slug = 'english-news' THEN 4 ELSE 3 END ASC")
             ->orderByDesc('news.id')
             ->take(36)
             ->get();

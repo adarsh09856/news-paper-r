@@ -44,9 +44,14 @@
     $heroSubTiles = $latestnews->slice(1, 4);
     $wireStories = $latestnews->slice(5, 8);
     $todayStories = $latestnews->take(12);
-    $menuCats = newscategories()->where('menu_publish', 1)->values();
-    if ($menuCats->isEmpty()) {
-        $menuCats = $newscategories->take(6);
+    $todayFilterSlugs = ['special-news', 'national-news', 'world-news', 'english-news'];
+    $todayFilterCats = $newscategories->filter(function ($c) use ($todayFilterSlugs) {
+        return in_array(strtolower(trim($c->slug)), $todayFilterSlugs, true);
+    })->sortBy(function ($c) use ($todayFilterSlugs) {
+        return array_search(strtolower(trim($c->slug)), $todayFilterSlugs, true);
+    })->values();
+    if ($todayFilterCats->isEmpty()) {
+        $todayFilterCats = newscategories()->filter(fn($c) => stripos($c->name, 'opinion') === false)->take(4)->values();
     }
     $activePollOptions = optional($activePoll)->options ?? collect();
     $totalPollVotes = max(1, (int) $activePollOptions->sum('votes_count'));
@@ -139,20 +144,6 @@
 @endphp
 
 <main class="druk-container">
-    {{-- QUICK-JUMP DIRECTORY --}}
-    <nav class="druk-jump-rail" aria-label="Quick section directory">
-        <a href="#top-stories" class="druk-jump-pill" data-en="Top Stories" data-dz="གནས་ཚུལ་གཙོ་བོ།">{{ $lang === 'dz' ? 'གནས་ཚུལ་གཙོ་བོ།' : 'Top Stories' }}</a>
-        <a href="#advertisers-carousel" class="druk-jump-pill" data-en="Advertisers" data-dz="ཚོང་བསྒྲགས།">{{ $lang === 'dz' ? 'ཚོང་བསྒྲགས།' : 'Advertisers' }}</a>
-        <a href="#today-news" class="druk-jump-pill" data-en="Today’s News" data-dz="དེ་རིང་གི་གནས་ཚུལ།">{{ $lang === 'dz' ? 'དེ་རིང་གི་གནས་ཚུལ།' : 'Today’s News' }}</a>
-        <a href="#desk-1" class="druk-jump-pill" data-en="{{ $d1Meta['name'] }}" data-dz="{{ $d1Meta['dz'] }}">{{ $lang === 'dz' ? $d1Meta['dz'] : $d1Meta['name'] }}</a>
-        <a href="#desk-2" class="druk-jump-pill" data-en="{{ $d2Meta['name'] }}" data-dz="{{ $d2Meta['dz'] }}">{{ $lang === 'dz' ? $d2Meta['dz'] : $d2Meta['name'] }}</a>
-        <a href="#desk-3" class="druk-jump-pill" data-en="{{ $d3Meta['name'] }}" data-dz="{{ $d3Meta['dz'] }}">{{ $lang === 'dz' ? $d3Meta['dz'] : $d3Meta['name'] }}</a>
-        <a href="#desk-4" class="druk-jump-pill" data-en="{{ $d4Meta['name'] }}" data-dz="News in English">News in English</a>
-        <a href="#opinion-poll-section" class="druk-jump-pill" data-en="Opinion &amp; Poll" data-dz="བསམ་འཆར་དང་འདེམས་ཤོག">{{ $lang === 'dz' ? 'བསམ་འཆར་དང་འདེམས་ཤོག' : 'Opinion & Poll' }}</a>
-        <a href="#cinema-gallery" class="druk-jump-pill" data-en="4 Videos" data-dz="བརྙན་འཕྲིན།">{{ $lang === 'dz' ? 'བརྙན་འཕྲིན།' : '4 Videos' }}</a>
-        <a href="#epaper" class="druk-jump-pill" data-en="e-Paper" data-dz="གློག་རིག་ཚགས་པར།">{{ $lang === 'dz' ? 'གློག་རིག་ཚགས་པར།' : 'e-Paper' }}</a>
-    </nav>
-
     {{-- 1. HERO LEAD (COMPACT TITLE INSIDE IMAGE BOTTOM + 1-TO-1 CLICKABLE PHOTO & LINKS) --}}
     <section id="top-stories" class="druk-command-grid" aria-label="Top national stories and live wire">
         <div>
@@ -357,7 +348,7 @@
 
         <div class="druk-pills-row" role="group" aria-label="Filter stories by category">
             <button type="button" class="druk-pill is-active" data-filter-cat="All" aria-pressed="true" data-en="All Editions" data-dz="ཚང་མ།">{{ $lang === 'dz' ? 'ཚང་མ།' : 'All Editions' }}</button>
-            @foreach($menuCats as $tCat)
+            @foreach($todayFilterCats as $tCat)
                 <button type="button"
                         class="druk-pill"
                         data-filter-cat="{{ $tCat->name }}"

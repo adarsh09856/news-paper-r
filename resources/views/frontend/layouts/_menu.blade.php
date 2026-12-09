@@ -43,6 +43,13 @@
                 </a>
             @endforeach
 
+            <a href="{{ route('photogallery') }}"
+               class="druk-nav-link {{ request()->routeIs('photogallery*') ? 'is-active' : '' }}"
+               @if(request()->routeIs('photogallery*')) aria-current="page" @endif
+               data-en="Gallery"
+               data-dz="པར་རིས།">
+                {{ $lang === 'dz' ? 'པར་རིས།' : 'Gallery' }}
+            </a>
             <a href="{{ route('home') }}#archive" class="druk-nav-link" data-en="Archive" data-dz="མཛོད་ཁང་།">
                 {{ $lang === 'dz' ? 'མཛོད་ཁང་།' : 'Archive' }}
             </a>
@@ -99,6 +106,7 @@
                     @endif
                 </a>
             @endforeach
+            <a href="{{ route('photogallery') }}" class="druk-mobile-link" data-en="Photo Gallery" data-dz="པར་རིས།">{{ $lang === 'dz' ? 'པར་རིས།' : 'Photo Gallery' }}</a>
             <a href="{{ route('home') }}#archive" class="druk-mobile-link" data-en="Archive" data-dz="མཛོད་ཁང་།">{{ $lang === 'dz' ? 'མཛོད་ཁང་།' : 'Archive' }}</a>
             <a href="{{ route('contactus') }}" class="druk-mobile-link" data-en="Contact Desk" data-dz="འབྲེལ་བ།">{{ $lang === 'dz' ? 'འབྲེལ་བ།' : 'Contact Desk' }}</a>
             <a href="{{ route('signin') }}" class="druk-mobile-link" data-en="Reader Portal" data-dz="ཀློག་མཁན་ཁང་།">Reader Portal</a>

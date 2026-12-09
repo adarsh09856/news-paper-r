@@ -147,12 +147,13 @@ class BhutanNewsroomSeeder extends Seeder
             'National News'   => ['national-news', 'རྒྱལ་ཡོངས་གནས་ཚུལ།', 2, 1, ['National', 'national news', 'རྒྱལ་ཡོངས་གནས་ཚུལ།', 'རྒྱལ་ཡོངས།']],
             'World News'      => ['world-news', 'འཛམ་གླིང་གནས་ཚུལ།', 3, 1, ['World', 'world news', 'འཛམ་གླིང་།', 'འཛམ་གླིང་གནས་ཚུལ།']],
             'News in English' => ['english-news', 'News in English', 4, 1, ['english -news', 'english-news', 'ཨིང་སྐད་གནས་ཚུལ།']],
-            'Opinion'         => ['opinion-news', 'བསམ་འཆར།', 5, 1, ['opinion', 'བསམ་འཆར།']],
+            'Entertainment'   => ['entertainment', 'སྤྲོ་བ།', 5, 1, ['entertainment', 'སྤྲོ་བ།']],
             'Dzongkhag'       => ['dzongkhag-news', 'རྫོང་ཁག།', 6, 0, ['dzongkhag', 'རྫོང་ཁག།']],
             'Culture'         => ['culture-news', 'ལམ་སྲོལ།', 7, 0, ['culture', 'ལམ་སྲོལ།']],
             'Business'        => ['business-news', 'ཚོང་འབྲེལ།', 8, 0, ['business', 'ཚོང་འབྲེལ།']],
             'Sports'          => ['sports-news', 'རྩེད་རིགས།', 9, 0, ['sport news', 'sports', 'རྩེད་རིགས།']],
             'Education'       => ['education-news', 'ཤེས་རིག།', 10, 0, ['education -news', 'education', 'ཤེས་ཡོན།', 'ཤེས་རིག།']],
+            'Opinion'         => ['opinion-news', 'བསམ་འཆར།', 11, 0, ['opinion', 'བསམ་འཆར།']],
         ];
 
         $subIds = [];
@@ -220,6 +221,22 @@ class BhutanNewsroomSeeder extends Seeder
 
             // Ensure slug uniqueness without spaces across any remaining non-canonical categories
             $subIds[$catName] = $sub->id;
+        }
+
+        // Remove broken 0-post legacy starter stub categories (Advertisement, འཆར་སྣང་།, Photo Gallery duplicate, ཁ་བྱང་།)
+        $legacyStubSlugs = ['announcement', 'atrs-news', 'འཆར་སྣང་།', 'ཁ་བྱང་།'];
+        $legacyStubs = Newscategory::where('type', 'news')
+            ->whereNotIn('id', $canonicalIds)
+            ->where(function ($q) use ($legacyStubSlugs) {
+                $q->whereIn('slug', $legacyStubSlugs)
+                    ->orWhereIn('name', ['Advertisement', 'Photo Gallery', 'འཆར་སྣང་།', 'ཁ་བྱང་།']);
+            })->get();
+        $fallbackCatId = Newscategory::where('slug', 'national-news')->value('id');
+        foreach ($legacyStubs as $stub) {
+            if ($fallbackCatId) {
+                Newssubcategory::where('category_id', $stub->id)->update(['category_id' => $fallbackCatId]);
+            }
+            $stub->delete();
         }
 
         Newscategory::where('type', 'news')
@@ -865,6 +882,48 @@ class BhutanNewsroomSeeder extends Seeder
                 'summary' => 'Bilingual audio archives preserve centuries-old Loom songs and Tsangmo verses for school listeners.',
                 'dz_sum' => 'Bilingual audio archives preserve centuries-old Loom songs and Tsangmo verses for school listeners.',
                 'desc' => '<p>Teams of college volunteers travelled with portable recorders to preserve village proverbs and seasonal songs with free access for schools.</p>',
+                'reviewed' => true,
+            ],
+
+            // ENTERTAINMENT (Bhutanese Film, Music & Arts — 4 stories)
+            [
+                'cat' => 'Entertainment', 'loc' => 'Thimphu', 'date' => '2026-12-05', 'breaking' => 0, 'views' => 43200, 'rep' => 0,
+                'img' => 'public/uploads/images/bhutan/thimphu-dusk.webp',
+                'title' => 'Thimphu winter acoustic stage brings dranyen folk ensembles and indie songwriters together',
+                'dz' => 'ཐིམ་ཕུ་དགུན་དུས་སྙན་ཆའི་ལས་རིམ་ནང་ སྒྲ་སྙན་དང་དེང་རབས་གླུ་གཞས་མཉམ་སྦྱོར།',
+                'summary' => 'Weekend performances at Clock Tower Square celebrate original Dzongkha lyrics and acoustic instruments.',
+                'dz_sum' => 'གཟའ་མཇུག་ལུ་ ཆུ་འཁོར་གླིང་ག་ནང་ རྫོང་ཁའི་གླུ་གཞས་དང་ སྲོལ་རྒྱུན་སྙན་ཆའི་ལས་རིམ་འགོ་འདྲེན་འཐབ་ནུག།',
+                'desc' => '<p>Young Bhutanese musicians shared Clock Tower Square with elder dranyen maestros for a warm winter acoustic showcase celebrating original Dzongkha songwriting.</p>',
+                'reviewed' => true,
+            ],
+            [
+                'cat' => 'Entertainment', 'loc' => 'Paro', 'date' => '2026-12-03', 'breaking' => 0, 'views' => 36800, 'rep' => 1,
+                'img' => 'public/uploads/images/bhutan/mask-dance.webp',
+                'title' => 'Independent Bhutanese cinema showcase tours valley town halls with restored festival reels',
+                'dz' => 'འབྲུག་གི་རང་སྐྱོང་གློག་བརྙན་ལས་རིམ་ ལུང་གཤོང་ཁྲོམ་ཚོགས་ཚུ་ནང་བསྐོར་སྐྱོད།',
+                'summary' => 'Filmmakers host audience Q&As after outdoor winter screenings across Paro, Punakha and Bumthang.',
+                'dz_sum' => 'སྤ་རོ་དང་སྤུ་ན་ཁ་ བུམ་ཐང་ཚུ་ནང་ གློག་བརྙན་བཟོ་མི་ཚུ་གིས་ ལྟདམོ་བལྟ་མི་དང་གཅིག་ཁར་ དྲི་ལན་ལས་རིམ་ཚོགས་ནུག།',
+                'desc' => '<p>Family-friendly community cinema nights brought restored heritage documentaries and contemporary short dramas directly to district assembly halls.</p>',
+                'reviewed' => true,
+            ],
+            [
+                'cat' => 'Entertainment', 'loc' => 'Punakha', 'date' => '2026-12-01', 'breaking' => 0, 'views' => 31400, 'rep' => 2,
+                'img' => 'public/uploads/images/bhutan/hero-dzong.webp',
+                'title' => 'Traditional flute & Yangchen carvers train youth musicians ahead of spring arts gatherings',
+                'dz' => 'དཔྱིད་དུས་རྩོམ་རིག་འདུ་ཚོགས་ཀྱི་ཧེ་མ་ གླིང་བུ་དང་ཡང་ཆེན་བཟོ་རིག་སྦྱོང་བརྡར།',
+                'summary' => 'Community workshops keep hand-carved bamboo flutes and hammered dulcimers humming in rural clubs.',
+                'dz_sum' => 'གྲོང་གསེབ་ན་གཞོན་སློབ་སྡེ་ཚུ་ནང་ ལག་བཟོའི་གླིང་བུ་དང་ཡང་ཆེན་དཀྲོལ་ལེན་གྱི་སྦྱོང་བརྡར་གནང་ནུག།',
+                'desc' => '<p>Experienced instrument makers partnered with local school clubs to pass down bamboo tuning methods and melodies cherished across western Bhutan.</p>',
+                'reviewed' => true,
+            ],
+            [
+                'cat' => 'Entertainment', 'loc' => 'Bumthang', 'date' => '2026-11-29', 'breaking' => 0, 'views' => 28900, 'rep' => 3,
+                'img' => 'public/uploads/images/bhutan/rice-terraces.webp',
+                'title' => 'Storytelling theatre troupe stages multilingual folk tales across Bumthang schools',
+                'dz' => 'བུམ་ཐང་སློབ་གྲྭ་ཁག་ནང་ སྲོལ་རྒྱུན་སྒྲུང་གཏམ་འཁྲབ་སྟོན་ལས་རིམ།',
+                'summary' => 'Travelling actors blend shadow puppetry with humour to bring classic Himalayan proverbs alive.',
+                'dz_sum' => 'སྒྲིབ་གཟུགས་འཁྲབ་སྟོན་ཐོག་ལས་ བུམ་ཐང་གི་སློབ་ཕྲུག་ཚུ་ལུ་ དམངས་ཁྲོད་གཏམ་རྒྱུད་སྟོན་གནང་ནུག།',
+                'desc' => '<p>Students packed school courtyards as an eight-member travelling theatre ensemble staged lively bilingual performances rooted in Bhutanese folk tales.</p>',
                 'reviewed' => true,
             ],
         ];
