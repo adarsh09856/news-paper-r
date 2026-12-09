@@ -719,7 +719,7 @@
             </div>
         </div>
 
-        <form id="druk-archive-form" action="{{ route('archive.lookup') }}" method="GET" style="display:grid;gap:0.75rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));">
+        <form id="druk-archive-form" action="{{ route('archive.search') }}" method="GET" style="display:grid;gap:0.75rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));">
             <div>
                 <label for="archive-day" style="font-size:0.72rem;font-weight:800;color:var(--muted);display:block;margin-bottom:0.3rem;" data-en="DAY" data-dz="ཚེས་གྲངས།">DAY</label>
                 <select id="archive-day" name="day" class="druk-input">
