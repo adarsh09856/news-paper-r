@@ -73,7 +73,7 @@ Route::get('/search',[SearchController::class,'maanSearch'])->name('search');
 
 Route::get('/desk/{newscategory}',[\App\Http\Controllers\Frontend\NewsController::class,'maanNews'])->name('desk.category');
 
-foreach (newscategories() as $newscategory){
+foreach (allNewscategories() as $newscategory){
     $catSlug = strtolower(trim((string) $newscategory->slug));
     if ($catSlug !== '' && ! str_contains($catSlug, ' ')) {
         Route::get($catSlug.'/{newscategory?}',[\App\Http\Controllers\Frontend\NewsController::class,'maanNews'])->name($catSlug);

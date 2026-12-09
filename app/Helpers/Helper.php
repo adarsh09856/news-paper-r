@@ -58,6 +58,20 @@ function popularsnews(){
         ->get();
     return $popularsnews;
 }
+function allNewscategories(){
+    try {
+        if (! Schema::hasTable('newscategories')) {
+            return collect();
+        }
+        $q = Newscategory::where('type', 'news');
+        if (Schema::hasColumn('newscategories', 'sort_order')) {
+            $q->orderBy('sort_order');
+        }
+        return $q->orderByDesc('menu_publish')->orderBy('id')->get();
+    } catch (Throwable) {
+        return collect();
+    }
+}
 function newscategories(){
     try {
         if (! Schema::hasTable('newscategories')) {
