@@ -27,7 +27,8 @@ class DrukNewsroomController extends Controller
     public function settingsIndex()
     {
         $settingsMap = newsroomSettingsAll();
-        return view('admin.pages.newsroom.settings', compact('settingsMap'));
+        $categoriesList = Newscategory::where('type', 'news')->orderBy('sort_order')->orderBy('id')->get();
+        return view('admin.pages.newsroom.settings', compact('settingsMap', 'categoriesList'));
     }
 
     public function settingsUpdate(Request $request)
@@ -40,7 +41,11 @@ class DrukNewsroomController extends Controller
             'weather_bumthang', 'weather_condition',
             'rate_usd', 'rate_inr', 'rate_eur',
             'editor_name', 'editor_role', 'editor_initial',
-            'editor_title', 'editor_quote', 'editor_body',
+            'opinion_kicker_en', 'opinion_kicker_dz',
+            'editor_title', 'editor_title_dz',
+            'editor_quote', 'editor_quote_dz',
+            'editor_body', 'editor_body_dz',
+            'home_desk_1_cat', 'home_desk_2_cat', 'home_desk_3_cat', 'home_desk_4_cat',
             'about_headline', 'about_mission', 'about_bureaus_note',
             'article_takeaways_label', 'article_share_label',
             'article_newsletter_title', 'article_newsletter_desc',
@@ -53,6 +58,8 @@ class DrukNewsroomController extends Controller
             'weather_' => 'weather',
             'rate_' => 'weather',
             'editor_' => 'editorial',
+            'opinion_' => 'editorial',
+            'home_desk_' => 'editorial',
             'about_' => 'editorial',
             'article_' => 'article',
             'top_sponsor_' => 'sponsor',

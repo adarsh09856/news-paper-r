@@ -839,6 +839,12 @@ textarea:focus-visible {
   transition: transform 0.7s ease;
 }
 
+.druk-hero-cover-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
 .druk-hero-lead:hover img {
   transform: scale(1.03);
 }
@@ -846,12 +852,14 @@ textarea:focus-visible {
 .druk-hero-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(16, 8, 7, 0.92) 8%, rgba(16, 8, 7, 0.38) 52%, transparent 100%);
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(16, 8, 7, 0.94) 10%, rgba(16, 8, 7, 0.52) 38%, transparent 66%);
 }
 
 .druk-hero-content {
   position: relative;
-  padding: 1.5rem 1.75rem;
+  z-index: 2;
+  padding: 1rem 1.25rem;
   color: #FFFFFF;
   width: 100%;
 }
@@ -862,39 +870,39 @@ textarea:focus-visible {
   color: #1A120E;
   font-size: 0.68rem;
   font-weight: 900;
-  padding: 0.28rem 0.55rem;
+  padding: 0.24rem 0.5rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .druk-hero-title {
   font-family: var(--font-display);
-  font-size: clamp(1.7rem, 3.2vw + 0.4rem, 3rem);
-  line-height: 1.04;
-  margin: 0.75rem 0 0;
+  font-size: clamp(1.1rem, 1.5vw + 0.35rem, 1.58rem);
+  line-height: 1.24;
+  margin: 0.45rem 0 0;
   color: #FFFFFF;
 }
 
 .druk-hero-dz {
   font-family: var(--font-dz);
   color: var(--gold-light);
-  margin: 0.5rem 0 0;
-  font-size: 1.05rem;
+  margin: 0.3rem 0 0;
+  font-size: 0.92rem;
 }
 
 .druk-hero-summary {
   color: rgba(255, 255, 255, 0.86);
-  font-size: 0.88rem;
-  max-width: 56ch;
-  margin: 0.55rem 0 0;
+  font-size: 0.8rem;
+  max-width: 58ch;
+  margin: 0.35rem 0 0;
 }
 
 .druk-hero-cta {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 1rem;
-  font-size: 0.78rem;
+  gap: 0.65rem;
+  margin-top: 0.65rem;
+  font-size: 0.74rem;
   font-weight: 800;
 }
 
@@ -1369,9 +1377,9 @@ textarea:focus-visible {
 
 .druk-card-title {
   font-family: var(--font-display);
-  font-size: 1.2rem;
-  line-height: 1.2;
-  margin: 0.45rem 0 0;
+  font-size: 1.04rem;
+  line-height: 1.3;
+  margin: 0.4rem 0 0;
 }
 
 .druk-card-dz {
@@ -1652,6 +1660,52 @@ textarea:focus-visible {
   border-radius: 0.5rem;
   padding: 1.15rem;
   border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.druk-video-grid-4 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.65rem;
+}
+
+@media (min-width: 520px) {
+  .druk-video-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.druk-video-mini-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.45rem;
+  overflow: hidden;
+  padding: 0;
+  color: #FFFFFF;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.druk-video-mini-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold);
+}
+
+.druk-video-mini-thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  overflow: hidden;
+  background: #0F0908;
+}
+
+.druk-video-mini-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.88;
 }
 
 .druk-gallery-4 {
@@ -2159,12 +2213,12 @@ dialog.druk-dialog::backdrop {
   }
 }
 
-.druk-short-slide {
+.druk-ad-slide {
   position: relative;
-  flex: 0 0 clamp(170px, 44%, 218px);
+  flex: 0 0 clamp(275px, 78%, 350px);
   scroll-snap-align: start;
-  aspect-ratio: 9 / 13;
-  border-radius: 0.6rem;
+  aspect-ratio: 16 / 9;
+  border-radius: 0.55rem;
   overflow: hidden;
   background: #1B1210;
   border: 1px solid var(--line);
@@ -2174,12 +2228,12 @@ dialog.druk-dialog::backdrop {
 }
 
 @media (min-width: 768px) {
-  .druk-short-slide {
-    flex-basis: clamp(185px, 24%, 220px);
+  .druk-ad-slide {
+    flex-basis: clamp(320px, 31.5%, 390px);
   }
 }
 
-.druk-short-slide img {
+.druk-ad-slide img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -2188,15 +2242,23 @@ dialog.druk-dialog::backdrop {
   transition: transform 0.45s ease;
 }
 
-.druk-short-slide:hover img {
-  transform: scale(1.05);
+.druk-ad-slide:hover img {
+  transform: scale(1.04);
 }
 
-.druk-short-body {
+.druk-ad-slide-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(18, 10, 9, 0.86) 0%, rgba(18, 10, 9, 0.16) 52%, transparent 100%);
+  pointer-events: none;
+}
+
+.druk-ad-slide-body {
   position: relative;
-  padding: 0.85rem;
+  padding: 0.65rem 0.85rem;
   color: #FFFFFF;
   width: 100%;
+  z-index: 1;
 }
 
 /* Adaptive Card Grids + Container Query Desk Panels */

@@ -42,13 +42,14 @@
                     @php
                         $imgUrl = asset(primaryArticleImage($news->image, 'public/uploads/images/bhutan/hero-dzong.webp'));
                         $storyHref = $articleUrl($news, $newscategorysingle->slug);
+                        $catEnOnly = str_contains(strtolower((string) ($news->news_category ?? $newscategorysingle->name ?? '')), 'english') || str_contains(strtolower((string) $newscategorysingle->slug), 'english');
                     @endphp
                     <article class="druk-card">
                         <div class="druk-card-media">
                             <a href="{{ $storyHref }}">
                                 <img src="{{ $imgUrl }}" alt="{{ $news->title }}" loading="lazy" width="460" height="260">
                             </a>
-                            <span class="druk-card-cat" data-en="{{ strtoupper($news->news_category ?: $newscategorysingle->name) }}" data-dz="{{ $news->news_category_dz ?: strtoupper($news->news_category ?: $newscategorysingle->name) }}">{{ strtoupper($news->news_category ?: $newscategorysingle->name) }}</span>
+                            <span class="druk-card-cat" data-en="{{ strtoupper($news->news_category ?: $newscategorysingle->name) }}" data-dz="{{ $news->news_category_dz ?: ($newscategorysingle->dzongkha_name ?: strtoupper($news->news_category ?: $newscategorysingle->name)) }}">{{ $lang === 'dz' && ($news->news_category_dz ?: $newscategorysingle->dzongkha_name) ? ($news->news_category_dz ?: $newscategorysingle->dzongkha_name) : strtoupper($news->news_category ?: $newscategorysingle->name) }}</span>
                             <button type="button"
                                     class="druk-bookmark-btn"
                                     data-bookmark-id="{{ $news->id }}"
@@ -80,7 +81,9 @@
                     </article>
                 @empty
                     <div class="druk-panel-white" style="grid-column:1/-1;text-align:center;padding:2.5rem;">
-                        <p style="margin:0;color:var(--muted);">No published stories in {{ $newscategorysingle->name }} yet.</p>
+                        <p style="margin:0;color:var(--muted);" data-en="No published stories in {{ $newscategorysingle->name }} yet." data-dz="{{ $newscategorysingle->dzongkha_name ?: $newscategorysingle->name }} སྡེ་ཚན་ནང་ གསར་འགྱུར་སྤེལ་མེད།">
+                            {{ $lang === 'dz' ? (($newscategorysingle->dzongkha_name ?: $newscategorysingle->name) . ' སྡེ་ཚན་ནང་ གསར་འགྱུར་སྤེལ་མེད།') : ('No published stories in ' . $newscategorysingle->name . ' yet.') }}
+                        </p>
                     </div>
                 @endforelse
             </div>

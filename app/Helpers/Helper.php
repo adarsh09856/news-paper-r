@@ -63,8 +63,11 @@ function newscategories(){
             return collect();
         }
 
-        return Newscategory::where('type','news')
-            ->orderByRaw('CASE WHEN dzongkha_name IS NOT NULL AND dzongkha_name != "" THEN 0 ELSE 1 END')
+        $q = Newscategory::where('type', 'news');
+        if (Schema::hasColumn('newscategories', 'sort_order')) {
+            $q->orderBy('sort_order');
+        }
+        return $q->orderByDesc('menu_publish')
             ->orderBy('id')
             ->get();
     } catch (Throwable) {
@@ -88,8 +91,31 @@ function seooptimization(){
     return $seooptimization ;
 }
 function advertisement() {
-    $advertisement = \App\Models\Advertisement::latest()->first();
-    return $advertisement ;
+    try {
+        $q = \App\Models\Advertisement::query();
+        if (Schema::hasColumn('advertisements', 'ad_type')) {
+            $q->where(function ($sub) {
+                $sub->where('ad_type', '!=', 'landscape')->orWhereNull('ad_type');
+            });
+        }
+        return $q->latest('id')->first();
+    } catch (Throwable) {
+        return null;
+    }
+}
+function landscapeAds() {
+    try {
+        if (! Schema::hasTable('advertisements') || ! Schema::hasColumn('advertisements', 'ad_type')) {
+            return collect();
+        }
+        return \App\Models\Advertisement::where('ad_type', 'landscape')
+            ->where('status', 1)
+            ->orderBy('sort_order')
+            ->orderByDesc('id')
+            ->get();
+    } catch (Throwable) {
+        return collect();
+    }
 }
 function googleanalytics() {
     $googleanalytics = \App\Models\Googleanalytic::latest()->get();

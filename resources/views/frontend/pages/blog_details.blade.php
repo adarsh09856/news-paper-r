@@ -27,7 +27,7 @@
     <div class="druk-article-layout">
         <article class="druk-panel-white" style="padding:clamp(1.15rem,2.6vw,1.85rem);">
             <span class="druk-badge-gold" data-en="{{ strtoupper($blog->category_name ?: 'ESSAY') }}" data-dz="རྩོམ་རིག་དང་བསམ་འཆར།">{{ $lang === 'dz' ? 'རྩོམ་རིག་དང་བསམ་འཆར།' : strtoupper($blog->category_name ?: 'ESSAY') }}</span>
-            <h2 class="font-display" style="font-size:clamp(1.65rem,3.6vw,2.6rem);line-height:1.15;margin:0.65rem 0 0;color:var(--maroon-deep);"
+            <h2 class="font-display" style="font-size:clamp(1.25rem,2.15vw,1.72rem);line-height:1.32;margin:0.65rem 0 0;color:var(--maroon-deep);"
                 data-en="{{ $blog->title }}"
                 data-dz="{{ $blog->dzongkha_title ?: $blog->title }}">
                 {{ $lang === 'dz' && !empty($blog->dzongkha_title) ? $blog->dzongkha_title : $blog->title }}

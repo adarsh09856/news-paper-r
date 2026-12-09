@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 class NewscategoryController extends Controller
 {
@@ -18,7 +19,7 @@ class NewscategoryController extends Controller
      */
     public function maanNewsCategoryIndex()
     {
-        $categories = Newscategory::paginate(10);
+        $categories = Newscategory::orderBy('sort_order')->orderBy('id')->paginate(15);
 
         return view('admin.pages.news.category.index',compact('categories'));
     }
@@ -69,12 +70,18 @@ class NewscategoryController extends Controller
             }
         }
 
-        $newscategories->name          = trim($request->name) ;
+        $cleanSlug = Str::slug((string) ($request->slug ?: $request->name));
+        if ($cleanSlug === '') {
+            $cleanSlug = 'cat-' . time();
+        }
+
+        $newscategories->name          = trim($request->name);
         $newscategories->dzongkha_name = trim((string) $request->input('dzongkha_name', ''));
-        $newscategories->slug          = trim(strtolower($request->slug)) ;
-        $newscategories->type          = trim(strtolower($request->type)) ;
-        $newscategories->image         = $image_urls ;
-        $newscategories->menu_publish  = 1 ;
+        $newscategories->slug          = $cleanSlug;
+        $newscategories->type          = trim(strtolower($request->type));
+        $newscategories->image         = $image_urls;
+        $newscategories->menu_publish  = $request->has('menu_publish') ? ($request->boolean('menu_publish') ? 1 : 0) : 1;
+        $newscategories->sort_order    = (int) $request->input('sort_order', 0);
         $newscategories->user_id       = Auth()->user()->id;
         $newscategories->save();
 
@@ -126,17 +133,31 @@ class NewscategoryController extends Controller
         }
 
 
+        $cleanSlug = Str::slug((string) ($request->slug ?: $request->name));
+        if ($cleanSlug === '') {
+            $cleanSlug = $newscategory->slug ?: 'cat-' . $newscategory->id;
+        }
+
         Newscategory::updateOrCreate(
             ['id'=>$newscategory->id],
             [
-                'name'=>$request->name,
+                'name'=>trim($request->name),
                 'dzongkha_name'=>trim((string) $request->input('dzongkha_name', $newscategory->dzongkha_name)),
-                'slug'=>trim(strtolower($request->slug)),
+                'slug'=>$cleanSlug,
                 'type'=>trim(strtolower($request->type)),
+                'menu_publish'=>$request->has('menu_publish') ? ($request->boolean('menu_publish') ? 1 : 0) : $newscategory->menu_publish,
+                'sort_order'=>(int) $request->input('sort_order', $newscategory->sort_order ?? 0),
                 'image'=>$image_urls,
                 'user_id'=> Auth()->user()->id
             ]
         );
+        if (! Newssubcategory::where('category_id', $newscategory->id)->exists()) {
+            Newssubcategory::create([
+                'category_id' => $newscategory->id,
+                'name' => trim($request->name) . ' Desk',
+                'user_id' => Auth()->user()->id,
+            ]);
+        }
         Artisan::call('route:clear');
         recordNewsroomAudit('category.updated', 'Newscategory', $newscategory->id, 'Updated category: ' . $request->name);
         $this->setSuccess('Updated');

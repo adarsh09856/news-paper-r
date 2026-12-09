@@ -74,16 +74,17 @@
             <h4 style="font-weight:700;color:#FFFFFF;font-size:0.9rem;margin:0;" data-en="Newspaper Desks" data-dz="གསར་འགྱུར་སྡེ་ཚན།">{{ $lang === 'dz' ? 'གསར་འགྱུར་སྡེ་ཚན།' : 'Newspaper Desks' }}</h4>
             <ul style="list-style:none;padding:0;margin:0.85rem 0 0;font-size:0.86rem;color:rgba(255,255,255,0.74);display:grid;gap:0.5rem 1rem;grid-template-columns:1fr 1fr;">
                 @foreach($footerCategories as $fCat)
-                    @php $fSlug = strtolower($fCat->slug); @endphp
-                    @if(Route::has($fSlug))
-                        <li>
-                            <a href="{{ route($fSlug, [$fCat->name]) }}"
-                               data-en="{{ $fCat->name }}"
-                               data-dz="{{ $fCat->dzongkha_name ?: $fCat->name }}">
-                                {{ $lang === 'dz' && $fCat->dzongkha_name ? $fCat->dzongkha_name : $fCat->name }}
-                            </a>
-                        </li>
-                    @endif
+                    @php
+                        $fSlug = strtolower(trim($fCat->slug));
+                        $fHref = Route::has($fSlug) ? route($fSlug, [$fCat->name]) : route('desk.category', [$fSlug]);
+                    @endphp
+                    <li>
+                        <a href="{{ $fHref }}"
+                           data-en="{{ $fCat->name }}"
+                           data-dz="{{ $fCat->dzongkha_name ?: $fCat->name }}">
+                            {{ $lang === 'dz' && $fCat->dzongkha_name ? $fCat->dzongkha_name : $fCat->name }}
+                        </a>
+                    </li>
                 @endforeach
                 <li><a href="{{ route('photogallery') }}" data-en="Photo Gallery" data-dz="པར་རིགས།">{{ $lang === 'dz' ? 'པར་རིགས།' : 'Photo Gallery' }}</a></li>
                 <li><a href="{{ route('aboutus') }}" data-en="About Us" data-dz="ང་བཅས་ཀྱི་སྐོར།">{{ $lang === 'dz' ? 'ང་བཅས་ཀྱི་སྐོར།' : 'About Us' }}</a></li>

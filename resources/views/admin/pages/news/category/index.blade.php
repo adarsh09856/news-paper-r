@@ -60,7 +60,9 @@
                                         <thead>
                                         <tr>
                                             <th>{{ __('#') }}</th>
+                                            <th>{{ __('Order') }}</th>
                                             <th>{{ __('Name') }}</th>
+                                            <th>{{ __('Dzongkha Name') }}</th>
                                             <th>{{ __('Slug') }}</th>
                                             <th>{{ __('Image') }}</th>
                                             <th>{{ __('Menu Publish') }}</th>
@@ -72,8 +74,10 @@
                                         @foreach($categories as $key=>$category)
                                             <tr>
                                                 <td>{{ $loop->iteration }}</td>
-                                                <td>{{ $category->name }}</td>
-                                                <td>{{ $category->slug }}</td>
+                                                <td><span class="badge badge-light border">{{ $category->sort_order ?? 0 }}</span></td>
+                                                <td><strong>{{ $category->name }}</strong></td>
+                                                <td style="font-family:'Jomolhari',serif;">{{ $category->dzongkha_name ?: '—' }}</td>
+                                                <td><code>{{ $category->slug }}</code></td>
                                                 <td><img src="{{ asset($category->image) }}"></td>
                                                 <td>
                                                     <div class=" custom-control custom-switch custom-switch-off-danger custom-switch-on-success">
@@ -86,7 +90,7 @@
 
                                                         {{--edit opiton--}}
                                                         @if(Auth::user()->hasPermission('edit'))
-                                                            <a href=""  class="edit-item" id="edit-item_{{$category->id}}" data-toggle="modal" data-target="#modal-edit" data-id ="{{$category->id}}"  data-name ="{{$category->name}}" data-dzname ="{{$category->dzongkha_name}}" data-slug ="{{$category->slug}}" data-type ="{{$category->type}}" >
+                                                            <a href=""  class="edit-item" id="edit-item_{{$category->id}}" data-toggle="modal" data-target="#modal-edit" data-id ="{{$category->id}}"  data-name ="{{$category->name}}" data-dzname ="{{$category->dzongkha_name}}" data-slug ="{{$category->slug}}" data-type ="{{$category->type}}" data-order ="{{$category->sort_order ?? 0}}" >
                                                                 <i class="fa fa-edit text-info"></i>
                                                             </a>
 
@@ -174,6 +178,10 @@
                                 <input type="file" class="form-control" name="image" id="image"  value="{{old('image')}}" >
                             </div>
                             <div class="form-group">
+                                <label for="sort_order">{{ __('Menu Display Order') }}</label>
+                                <input type="number" class="form-control" name="sort_order" id="sort_order" value="{{ old('sort_order', 0) }}" min="0">
+                            </div>
+                            <div class="form-group">
                                 <label for="exampleInputEmail1">{{ __('Type') }}</label>
                                 <select class="form-control" name="type" id="type">
                                     <option value="">{{ __('select') }}</option>
@@ -246,6 +254,10 @@
                                 <input type="file" class="form-control" name="image" id="edit_image"  value="{{old('image')}}" >
                             </div>
                             <div class="form-group">
+                                <label for="edit_sort_order">{{ __('Menu Display Order') }}</label>
+                                <input type="number" class="form-control" name="sort_order" id="edit_sort_order" value="0" min="0">
+                            </div>
+                            <div class="form-group">
                                 <label for="exampleInputEmail1">{{ __('Type') }}</label>
                                 <select class="form-control" name="type" id="edit_type">
                                     <option value="">{{ __('select') }}</option>
@@ -288,10 +300,12 @@
                     var categorydz = $('#edit-item_'+service).data('dzname');
                     var categoryslug = $('#edit-item_'+service).data('slug');
                     var categorytype = $('#edit-item_'+service).data('type');
+                    var categoryorder = $('#edit-item_'+service).data('order');
                     $('#edit_name').val(categoryname);
                     $('#edit_dzongkha_name').val(categorydz);
                     $('#edit_slug').val(categoryslug);
                     $('#edit_type').val(categorytype);
+                    $('#edit_sort_order').val(categoryorder || 0);
 
                     var editactionroute = "{{ URL::to('admin/news/category/update') }}"
                     $('#editform').attr('action', editactionroute+'/'+categoryid);

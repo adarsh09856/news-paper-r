@@ -41,7 +41,10 @@ class HomeController extends Controller
             ->get();
 
         $newscategories = Newscategory::with('news')
+            ->where('type', 'news')
             ->whereNotIn('type', ['home', 'contact'])
+            ->orderBy('sort_order')
+            ->orderByDesc('menu_publish')
             ->orderBy('id')
             ->get();
 
@@ -61,15 +64,22 @@ class HomeController extends Controller
             ->limit(6)
             ->get();
 
+        $desk1Name = newsroomSetting('home_desk_1_cat', 'Special News');
+        $desk2Name = newsroomSetting('home_desk_2_cat', 'National News');
+        $desk3Name = newsroomSetting('home_desk_3_cat', 'World News');
+        $desk4Name = newsroomSetting('home_desk_4_cat', 'News in English');
+
         $popularsnewsall = $popularsnews->take(4);
-        $popularsnewsworld = $this->categoryPopular('World');
+        $popularsnewsworld = $this->categoryPopular($desk3Name);
         $popularsnewslifestyle = $this->categoryPopular('Culture');
         $popularsnewsentertainment = $this->categoryPopular('Entertainment');
         $popularsnewssports = $this->categoryPopular('Sports');
-        $popularsnewstechnology = $this->categoryPopular('Technology');
+        $popularsnewstechnology = $this->categoryPopular('Education');
 
-        $latestnewsnational = $this->categoryLatest('National', 6);
-        $latestnewsworld = $this->categoryLatest('World', 6);
+        $latestspecial = $this->categoryLatest($desk1Name, 6);
+        $latestnewsnational = $this->categoryLatest($desk2Name, 6);
+        $latestnewsworld = $this->categoryLatest($desk3Name, 6);
+        $latestnewsenglish = $this->categoryLatest($desk4Name, 6);
         $latestnewspolitics = $this->categoryLatest('Dzongkhag', 6);
         $latestnewslifestyle = $this->categoryLatest('Culture', 6);
         $latestnewsentertainment = $this->categoryLatest('Entertainment', 4);
@@ -78,6 +88,7 @@ class HomeController extends Controller
         $latestnewsbusiness = $this->categoryLatest('Business', 6);
         $latestnewsopinion = $this->categoryLatest('Opinion', 6);
         $latestnewseducation = $this->categoryLatest('Education', 6);
+        $landscapeAdsList = landscapeAds();
 
         $latestphotogalleries = Photogallery::join('users', 'photogalleries.user_id', '=', 'users.id')
             ->select(
@@ -156,11 +167,12 @@ class HomeController extends Controller
         return view($viewName, compact(
             'latestnews', 'newscategories', 'popularsnews', 'popularsnewsall',
             'popularsnewsworld', 'popularsnewslifestyle', 'popularsnewsentertainment',
-            'popularsnewssports', 'popularsnewstechnology', 'latestnewsnational',
-            'latestnewsworld', 'latestnewspolitics', 'latestnewslifestyle',
+            'popularsnewssports', 'popularsnewstechnology', 'latestspecial', 'latestnewsnational',
+            'latestnewsworld', 'latestnewsenglish', 'latestnewspolitics', 'latestnewslifestyle',
             'latestphotogalleries', 'latestnewsentertainment', 'latestnewssports',
             'latestnewstechnology', 'latestnewsbusiness', 'latestnewsopinion',
-            'latestnewseducation', 'latestVideoGalleries',
+            'latestnewseducation', 'latestVideoGalleries', 'landscapeAdsList',
+            'desk1Name', 'desk2Name', 'desk3Name', 'desk4Name',
             'latestReviewNews', 'features', 'recentComments', 'latestBlogs',
             'bhutanReporters', 'bhutanEventsList', 'bhutanEpapersList',
             'activePoll', 'newsroomSettings', 'breakingList'
@@ -198,9 +210,13 @@ class HomeController extends Controller
                 'newscategories.slug as news_categoryslug',
                 DB::raw("CONCAT(users.first_name,' ',users.last_name) AS reporter_name")
             )
-            ->where('newscategories.name', $categoryName)
+            ->where(function ($q) use ($categoryName) {
+                $q->where('newscategories.name', $categoryName)
+                  ->orWhereRaw('LOWER(newscategories.slug) = ?', [\Illuminate\Support\Str::slug($categoryName)]);
+            })
             ->where('news.status', 1)
-            ->latest('news.id')
+            ->orderByDesc('news.date')
+            ->orderByDesc('news.id')
             ->take($limit)
             ->get();
     }

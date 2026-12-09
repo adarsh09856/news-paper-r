@@ -16,8 +16,9 @@
 @section('main_content')
 @php
     $lang = session('druk_locale', 'dz');
-    $catSlug = strtolower($getnews->news_categoryslug ?: 'national-news');
-    $catUrl = Route::has($catSlug) ? route($catSlug, [$getnews->news_category]) : route('home');
+    $catSlug = strtolower(trim($getnews->news_categoryslug ?: 'national-news'));
+    $catUrl = Route::has($catSlug) ? route($catSlug, [$getnews->news_category]) : (Route::has('desk.category') ? route('desk.category', [$catSlug]) : route('home'));
+    $isEnglishDesk = str_contains(strtolower((string) ($getnews->news_category ?? '')), 'english') || str_contains($catSlug, 'english');
     $leadImg = asset(primaryArticleImage($getnews->image, 'public/uploads/images/bhutan/hero-dzong.webp'));
     $articleUrl = function ($item, $fallbackSlug = null) {
         $slug = !empty($item->news_categoryslug) ? strtolower($item->news_categoryslug) : ($fallbackSlug ?: 'national-news');
@@ -57,7 +58,7 @@
                 @endif
             </div>
 
-            <h2 class="font-display" style="font-size:clamp(1.65rem,3.6vw,2.65rem);line-height:1.15;margin:0;color:var(--maroon-deep);"
+            <h2 class="font-display" style="font-size:clamp(1.25rem,2.15vw,1.72rem);line-height:1.32;margin:0;color:var(--maroon-deep);"
                 data-en="{{ $getnews->title }}"
                 data-dz="{{ $getnews->dzongkha_title ?: $getnews->title }}">
                 {{ $lang === 'dz' && !empty($getnews->dzongkha_title) ? $getnews->dzongkha_title : $getnews->title }}
@@ -112,7 +113,11 @@
                     && (!empty($getnews->translation_reviewed) || trim(strip_tags((string) $getnews->description)) !== trim(strip_tags((string) $getnews->dzongkha_description)));
             @endphp
             <div id="druk-article-body" class="druk-prose-rich" data-reading-scale="md">
-                @if($hasSeparateReviewedEnglish)
+                @if($isEnglishDesk)
+                    <div data-no-translate>
+                        {!! $getnews->description ?: $getnews->dzongkha_description !!}
+                    </div>
+                @elseif($hasSeparateReviewedEnglish)
                     <div data-article-lang="dz" class="font-dz" {{ $lang === 'en' ? 'hidden' : '' }}>
                         {!! $getnews->dzongkha_description !!}
                     </div>

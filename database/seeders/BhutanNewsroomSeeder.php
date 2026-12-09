@@ -26,6 +26,7 @@ use App\Models\Videogallery;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class BhutanNewsroomSeeder extends Seeder
 {
@@ -83,8 +84,17 @@ class BhutanNewsroomSeeder extends Seeder
             'editor_role' => ['Editor-in-Chief', 'editorial'],
             'editor_initial' => ['D', 'editorial'],
             'editor_title' => ['A paper that listens first', 'editorial'],
+            'editor_title_dz' => ['ཐོག་མར་ཉན་ཤེས་མི་གསར་ཤོག་ཅིག', 'editorial'],
             'editor_quote' => ['“Good journalism begins in the village, the classroom and the market — not only in the capital.”', 'editorial'],
+            'editor_quote_dz' => ['“གསར་འགྱུར་བཟང་པོ་དེ་ རྒྱལ་ས་ལྟེ་བ་རྐྱངམ་གཅིག་མེན་པར་ གཡུས་ཚན་དང་སློབ་ཁང་ ཚོང་འདུས་ཚུ་ལས་ འགོ་བཙུགསཔ་ཨིན།”', 'editorial'],
             'editor_body' => ['Our promise is simple: clear reporting, respect for culture and space for every reader’s voice across all twenty dzongkhags.', 'editorial'],
+            'editor_body_dz' => ['ང་བཅས་ཀྱི་ཁས་བླངས་དེ་འཇམ་ཏོང་ཏོ་ཨིན། གནས་ཚུལ་གསལ་ཏོག་ཏོ་དང་ ལམ་སྲོལ་ལུ་གུས་བཀུར་ དེ་ལས་རྫོང་ཁག་ཉི་ཤུ་ཆ་མཉམ་གྱི་ ཀློག་པ་པོ་ཚུ་གི་བསམ་འཆར་ལུ་ གོ་སྐབས་སྤྲོད་ནི་དེ་ཨིན།', 'editorial'],
+            'opinion_kicker_en' => ['Opinion Message', 'editorial'],
+            'opinion_kicker_dz' => ['བསམ་འཆར་གནས་འཕྲིན།', 'editorial'],
+            'home_desk_1_cat' => ['Special News', 'homepage'],
+            'home_desk_2_cat' => ['National News', 'homepage'],
+            'home_desk_3_cat' => ['World News', 'homepage'],
+            'home_desk_4_cat' => ['News in English', 'homepage'],
             'top_sponsor_kicker' => ['BHUTAN • JOURNEY • TRUST', 'sponsor'],
             'top_sponsor_title' => ['Fly with the colours of home.', 'sponsor'],
             'top_sponsor_subtitle' => ['A premium placement for a Bhutanese brand. National Print & Digital Desk • Thimphu', 'sponsor'],
@@ -131,26 +141,35 @@ class BhutanNewsroomSeeder extends Seeder
         Photogallery::where('image', 'NOT LIKE', '%bhutan%')->update(['status' => 0]);
         Videogallery::where('image', 'NOT LIKE', '%bhutan%')->update(['status' => 0]);
 
-        // 3. Ensure core 8 Bhutanese newspaper desks exist cleanly
+        // 3. Ensure canonical Bhutanese newspaper desks exist cleanly & merge legacy duplicates so no category appears empty
         $categoriesMap = [
-            'National' => ['national-news', 'རྒྱལ་ཡོངས།'],
-            'Dzongkhag' => ['dzongkhag-news', 'རྫོང་ཁག།'],
-            'Culture' => ['culture-news', 'ལམ་སྲོལ།'],
-            'Business' => ['business-news', 'ཚོང་འབྲེལ།'],
-            'Sports' => ['sports-news', 'རྩེད་རིགས།'],
-            'Opinion' => ['opinion-news', 'བསམ་འཆར།'],
-            'Education' => ['education-news', 'ཤེས་རིག།'],
-            'World' => ['world-news', 'འཛམ་གླིང་།'],
+            'Special News'    => ['special-news', 'ཁྱད་འཕགས་གནས་ཚུལ།', 1, 1, ['special news', 'ཁྱད་འཕགས་གནས་ཚུལ།', 'Special']],
+            'National News'   => ['national-news', 'རྒྱལ་ཡོངས་གནས་ཚུལ།', 2, 1, ['National', 'national news', 'རྒྱལ་ཡོངས་གནས་ཚུལ།', 'རྒྱལ་ཡོངས།']],
+            'World News'      => ['world-news', 'འཛམ་གླིང་གནས་ཚུལ།', 3, 1, ['World', 'world news', 'འཛམ་གླིང་།', 'འཛམ་གླིང་གནས་ཚུལ།']],
+            'News in English' => ['english-news', 'News in English', 4, 1, ['english -news', 'english-news', 'ཨིང་སྐད་གནས་ཚུལ།']],
+            'Opinion'         => ['opinion-news', 'བསམ་འཆར།', 5, 1, ['opinion', 'བསམ་འཆར།']],
+            'Dzongkhag'       => ['dzongkhag-news', 'རྫོང་ཁག།', 6, 0, ['dzongkhag', 'རྫོང་ཁག།']],
+            'Culture'         => ['culture-news', 'ལམ་སྲོལ།', 7, 0, ['culture', 'ལམ་སྲོལ།']],
+            'Business'        => ['business-news', 'ཚོང་འབྲེལ།', 8, 0, ['business', 'ཚོང་འབྲེལ།']],
+            'Sports'          => ['sports-news', 'རྩེད་རིགས།', 9, 0, ['sport news', 'sports', 'རྩེད་རིགས།']],
+            'Education'       => ['education-news', 'ཤེས་རིག།', 10, 0, ['education -news', 'education', 'ཤེས་ཡོན།', 'ཤེས་རིག།']],
         ];
 
-        // Hide older unused non-Bhutan starter categories from top nav while keeping routes alive
-        Newscategory::where('type', 'news')
-            ->whereNotIn('name', array_keys($categoriesMap))
-            ->update(['menu_publish' => 0]);
-
         $subIds = [];
-        foreach ($categoriesMap as $catName => [$slug, $dzName]) {
-            $cat = Newscategory::where('name', $catName)->orWhere('slug', $slug)->first();
+        $canonicalIds = [];
+        foreach ($categoriesMap as $catName => [$slug, $dzName, $sortOrder, $menuPublish, $aliases]) {
+            $cat = Newscategory::where('slug', $slug)
+                ->orWhere('name', $catName)
+                ->orderBy('id')
+                ->first();
+
+            if (! $cat) {
+                $cat = Newscategory::whereIn('name', $aliases)
+                    ->orWhereIn('slug', $aliases)
+                    ->orderBy('id')
+                    ->first();
+            }
+
             if (! $cat) {
                 $cat = Newscategory::create([
                     'name' => $catName,
@@ -159,17 +178,33 @@ class BhutanNewsroomSeeder extends Seeder
                     'dzongkha_name' => $dzName,
                     'image' => 'public/uploads/images/bhutan/hero-dzong.webp',
                     'post_counter' => 4,
-                    'menu_publish' => 1,
+                    'menu_publish' => $menuPublish,
+                    'sort_order' => $sortOrder,
                     'user_id' => 1,
                 ]);
             } else {
                 $cat->name = $catName;
+                $cat->slug = $slug;
                 $cat->dzongkha_name = $dzName;
-                $cat->menu_publish = 1;
+                $cat->menu_publish = $menuPublish;
+                $cat->sort_order = $sortOrder;
+                $cat->type = 'news';
                 $cat->save();
             }
 
-            $sub = Newssubcategory::where('category_id', $cat->id)->first();
+            $canonicalIds[] = $cat->id;
+
+            // Merge any duplicate legacy categories with matching aliases/slugs into canonical category
+            $duplicates = Newscategory::where('id', '!=', $cat->id)
+                ->where(function ($q) use ($catName, $slug, $dzName, $aliases) {
+                    $q->where('name', $catName)
+                        ->orWhere('slug', $slug)
+                        ->orWhere('dzongkha_name', $dzName)
+                        ->orWhereIn('name', $aliases)
+                        ->orWhereIn('slug', $aliases);
+                })->get();
+
+            $sub = Newssubcategory::where('category_id', $cat->id)->orderBy('id')->first();
             if (! $sub) {
                 $sub = Newssubcategory::create([
                     'category_id' => $cat->id,
@@ -177,7 +212,26 @@ class BhutanNewsroomSeeder extends Seeder
                     'user_id' => 1,
                 ]);
             }
+
+            foreach ($duplicates as $dup) {
+                Newssubcategory::where('category_id', $dup->id)->update(['category_id' => $cat->id]);
+                $dup->delete();
+            }
+
+            // Ensure slug uniqueness without spaces across any remaining non-canonical categories
             $subIds[$catName] = $sub->id;
+        }
+
+        Newscategory::where('type', 'news')
+            ->whereNotIn('id', $canonicalIds)
+            ->update(['menu_publish' => 0]);
+
+        foreach (Newscategory::where('type', 'news')->get() as $remCat) {
+            $cleanSlug = Str::slug($remCat->slug ?: $remCat->name);
+            if ($cleanSlug !== '' && $remCat->slug !== $cleanSlug && ! Newscategory::where('slug', $cleanSlug)->where('id', '!=', $remCat->id)->exists()) {
+                $remCat->slug = $cleanSlug;
+                $remCat->save();
+            }
         }
 
         // 4. Six Reporters Across Bhutanese Bureaus
@@ -222,7 +276,7 @@ class BhutanNewsroomSeeder extends Seeder
         $stories = [
             // AUTHENTIC GYALCHI SARSHOG ISSUE 47 FLAGSHIP DISPATCHES (DEC 6, 2026)
             [
-                'cat' => 'National', 'loc' => 'Gelephu', 'date' => '2026-12-06', 'breaking' => 1, 'views' => 186400, 'rep' => 0,
+                'cat' => 'Special News', 'loc' => 'Gelephu', 'date' => '2026-12-06', 'breaking' => 1, 'views' => 186400, 'rep' => 0,
                 'img' => 'public/uploads/images/bhutan/hero-dzong.webp',
                 'title' => 'His Majesty The King presides over groundbreaking ceremony for Royal Bhutan Club golf course at Gelephu',
                 'dz' => 'མི་དབང་མངའ་ཞབས་མཆོག་གིས་ དགེ་ལེགས་ཕུག་ལུ་ འབྲུག་རྒྱལ་འཛིན་རྒྱལ་ཁབ་ཀྱི་ ཚོགས་ཕྲན་དོན་ལས་ ས་བསླང་རྟེན་འབྲེལ་ནང་ དབུ་བཞུགས་མཛད་གནང་ཡོདཔ།',
@@ -233,7 +287,7 @@ class BhutanNewsroomSeeder extends Seeder
                 'reviewed' => true,
             ],
             [
-                'cat' => 'Culture', 'loc' => 'Thimphu', 'date' => '2026-12-06', 'breaking' => 1, 'views' => 164900, 'rep' => 1,
+                'cat' => 'Special News', 'loc' => 'Thimphu', 'date' => '2026-12-06', 'breaking' => 1, 'views' => 164900, 'rep' => 1,
                 'img' => 'public/uploads/images/bhutan/mask-dance.webp',
                 'title' => 'His Holiness the Je Khenpo presides over Gonpo Stongtshog ceremony at Kuenselphodrang',
                 'dz' => 'ཀུན་གསལ་ཕོ་བྲང་ལུ་ སྐྱབས་རྗེ་རྗེ་མཁན་རིན་པོ་ཆེ་མཆོག་ དབུ་བཞུགས་ཐོག་ལས་ མགོན་པོའི་སྟོང་ཚོགས་གནང་ཡོདཔ།',
@@ -244,7 +298,7 @@ class BhutanNewsroomSeeder extends Seeder
                 'reviewed' => true,
             ],
             [
-                'cat' => 'National', 'loc' => 'Thimphu', 'date' => '2026-12-06', 'breaking' => 1, 'views' => 152300, 'rep' => 0,
+                'cat' => 'Special News', 'loc' => 'Thimphu', 'date' => '2026-12-06', 'breaking' => 1, 'views' => 152300, 'rep' => 0,
                 'img' => 'public/uploads/images/bhutan/thimphu-dusk.webp',
                 'title' => 'Pay Revision Bill of Bhutan 2026 tabled in the National Assembly',
                 'dz' => 'འབྲུག་གི་དངུལ་ཕོགས་བསྐྱར་བཟོའི་ དཔྱད་ཡིག་ ༢༠༢༦ ཅན་མ་ རྒྱལ་ཡོངས་ཚོགས་འདུ་ཆེན་མོའི་ནང་ཕུལ་ཡོདཔ།',
@@ -255,7 +309,7 @@ class BhutanNewsroomSeeder extends Seeder
                 'reviewed' => true,
             ],
             [
-                'cat' => 'National', 'loc' => 'Thimphu', 'date' => '2026-12-06', 'breaking' => 1, 'views' => 139100, 'rep' => 0,
+                'cat' => 'Special News', 'loc' => 'Thimphu', 'date' => '2026-12-06', 'breaking' => 1, 'views' => 139100, 'rep' => 0,
                 'img' => 'public/uploads/images/bhutan/hero-dzong.webp',
                 'title' => 'National Council adopts Jabmi (Amendment) Bill of Bhutan 2026',
                 'dz' => 'རྒྱལ་ཡོངས་ཚོགས་སྡེའི་ནང་ལས་ འབྲུག་གི་རྒྱབ་མི་ (འཕྲི་སྣོན་) དཔྱད་ཡིག་ ༢༠༢༦ ཅན་མ་ ཆ་འཇོག་གནང་ཡོདཔ།',
@@ -753,7 +807,7 @@ class BhutanNewsroomSeeder extends Seeder
                 'desc' => '<p>Delegates highlighted how traditional village forest firelines reduce black carbon soot on high Himalayan snowpacks.</p>',
             ],
             [
-                'cat' => 'World', 'loc' => 'Paro', 'date' => '2026-11-25', 'breaking' => 0, 'views' => 30200, 'rep' => 1,
+                'cat' => 'World News', 'loc' => 'Paro', 'date' => '2026-11-25', 'breaking' => 0, 'views' => 30200, 'rep' => 1,
                 'img' => 'public/uploads/images/bhutan/thimphu-dusk.webp',
                 'title' => 'Regional heritage railways & clean cross-border shuttles study Himalayan links',
                 'dz' => 'ཧི་མ་ལ་ཡའི་ཁུལ་དུ་གཙང་སྦྲ་མེ་འཁོར་དང་སྐྱེལ་འདྲེན་འབྲེལ་ལམ་ཞིབ་འཇུག།',
@@ -761,18 +815,77 @@ class BhutanNewsroomSeeder extends Seeder
                 'dz_sum' => 'ས་མཚམས་ཚོང་འདུས་དང་ཆུ་ཤུགས་གློག་རིགས་འབྲེལ་བའི་གཙང་སྦྲ་སྐྱེལ་འདྲེན་ལམ་ལུགས་གྲོས་བསྡུར།',
                 'desc' => '<p>Joint feasibility workshops examined quiet electric mountain rail technology designed around steep gradient topography.</p>',
             ],
+
+            // NEWS IN ENGLISH (Pure English Desk — Bhutan Sports, Heritage & Civic Briefs)
+            [
+                'cat' => 'News in English', 'loc' => 'Thimphu', 'date' => '2026-12-06', 'breaking' => 1, 'views' => 68400, 'rep' => 0,
+                'img' => 'public/uploads/images/bhutan/mask-dance.webp',
+                'title' => 'National Archery Tournament enters semi-finals at Changlimithang Range',
+                'dz' => 'National Archery Tournament enters semi-finals at Changlimithang Range',
+                'summary' => 'Traditional bamboo and compound squads from twenty districts compete under bright winter skies in Thimphu.',
+                'dz_sum' => 'Traditional bamboo and compound squads from twenty districts compete under bright winter skies in Thimphu.',
+                'desc' => '<p>Spectators lined the southern gallery at Changlimithang this morning as twenty district teams opened the National Archery Championship knockout rounds.</p><p>Organisers introduced youth coaching clinics alongside traditional daatse choreography and live scorecard displays across the capital.</p>',
+                'reviewed' => true,
+            ],
+            [
+                'cat' => 'News in English', 'loc' => 'Thimphu', 'date' => '2026-12-05', 'breaking' => 0, 'views' => 54900, 'rep' => 1,
+                'img' => 'public/uploads/images/bhutan/thimphu-dusk.webp',
+                'title' => 'Bhutan Football Federation expands regional academy turf pitches to six east-west hubs',
+                'dz' => 'Bhutan Football Federation expands regional academy turf pitches to six east-west hubs',
+                'summary' => 'Under-16 boys and girls squads gain year-round floodlit training grounds in Mongar, Gelephu, Punakha and Paro.',
+                'dz_sum' => 'Under-16 boys and girls squads gain year-round floodlit training grounds in Mongar, Gelephu, Punakha and Paro.',
+                'desc' => '<p>Youth football pathways received a major boost as six regional floodlit pitches opened for winter academy trials.</p><p>Coaches reported record turnout among schoolgirls participating in weekend five-a-side community leagues.</p>',
+                'reviewed' => true,
+            ],
+            [
+                'cat' => 'News in English', 'loc' => 'Paro', 'date' => '2026-12-04', 'breaking' => 0, 'views' => 48200, 'rep' => 1,
+                'img' => 'public/uploads/images/bhutan/rice-terraces.webp',
+                'title' => 'Winter trail running & cycling festival opens registrations across Paro and Punakha valleys',
+                'dz' => 'Winter trail running & cycling festival opens registrations across Paro and Punakha valleys',
+                'summary' => 'Community homestays host domestic runners and international visitors on sustainable high-altitude pine routes.',
+                'dz_sum' => 'Community homestays host domestic runners and international visitors on sustainable high-altitude pine routes.',
+                'desc' => '<p>More than four hundred runners and gravel cyclists are expected at next month’s valley endurance festival linking pine ridges with organic farm kitchens.</p>',
+                'reviewed' => true,
+            ],
+            [
+                'cat' => 'News in English', 'loc' => 'Gelephu', 'date' => '2026-12-03', 'breaking' => 0, 'views' => 42100, 'rep' => 5,
+                'img' => 'public/uploads/images/bhutan/hero-dzong.webp',
+                'title' => 'Gelephu Mindfulness City innovation hub welcomes twenty young agri-tech founders',
+                'dz' => 'Gelephu Mindfulness City innovation hub welcomes twenty young agri-tech founders',
+                'summary' => 'Seed mentorship pairs solar cold-storage startups with southern orchard cooperatives.',
+                'dz_sum' => 'Seed mentorship pairs solar cold-storage startups with southern orchard cooperatives.',
+                'desc' => '<p>Young Bhutanese engineers demonstrated IoT citrus moisture sensors and clean hydro-dried spice packaging at the inaugural Gelephu winter cohort showcase.</p>',
+                'reviewed' => true,
+            ],
+            [
+                'cat' => 'News in English', 'loc' => 'Thimphu', 'date' => '2026-12-02', 'breaking' => 0, 'views' => 37900, 'rep' => 0,
+                'img' => 'public/uploads/images/bhutan/mask-dance.webp',
+                'title' => 'Community library volunteers digitise rare folk songs and oral histories across eastern gewogs',
+                'dz' => 'Community library volunteers digitise rare folk songs and oral histories across eastern gewogs',
+                'summary' => 'Bilingual audio archives preserve centuries-old Loom songs and Tsangmo verses for school listeners.',
+                'dz_sum' => 'Bilingual audio archives preserve centuries-old Loom songs and Tsangmo verses for school listeners.',
+                'desc' => '<p>Teams of college volunteers travelled with portable recorders to preserve village proverbs and seasonal songs with free access for schools.</p>',
+                'reviewed' => true,
+            ],
+        ];
+
+        $catAliasMap = [
+            'National' => 'National News',
+            'World'    => 'World News',
         ];
 
         $firstInsertedNewsId = null;
         foreach ($stories as $s) {
+            $catKey = $catAliasMap[$s['cat']] ?? $s['cat'];
+            $subId = $subIds[$catKey] ?? reset($subIds);
             $enrichedDesc = $s['desc'];
             $hasEn = trim(strip_tags((string) $enrichedDesc)) !== '';
             if ($hasEn && substr_count(strip_tags($enrichedDesc), ' ') < 110) {
                 $enrichedDesc .= '<h3>On-the-Ground Context in ' . e($s['loc']) . '</h3>'
-                    . '<p>Correspondents from Druk Gi Khabar’s ' . e($s['loc']) . ' desk spoke with local families, gewog coordinators and subject specialists tracking how this initiative unfolds across daily routines and seasonal priorities in ' . e($s['cat']) . '.</p>'
+                    . '<p>Correspondents from Druk Gi Khabar’s ' . e($s['loc']) . ' desk spoke with local families, gewog coordinators and subject specialists tracking how this initiative unfolds across daily routines and seasonal priorities in ' . e($catKey) . '.</p>'
                     . '<blockquote>“Lasting progress works best when every household can read, question and shape decisions in both Dzongkha and English.” — Regional Desk Briefing, ' . e($s['loc']) . '</blockquote>'
                     . '<ul>'
-                    . '<li><strong>Focus Desk:</strong> ' . e($s['cat']) . ' coverage led by ' . e($s['loc']) . ' correspondent teams.</li>'
+                    . '<li><strong>Focus Desk:</strong> ' . e($catKey) . ' coverage led by ' . e($s['loc']) . ' correspondent teams.</li>'
                     . '<li><strong>Bilingual Access:</strong> Published primarily in authentic Dzongkha with reviewed English edition.</li>'
                     . '<li><strong>Community Follow-Up:</strong> Readers can submit verified local updates directly via the Thimphu &amp; regional tip desk.</li>'
                     . '</ul>';
@@ -780,10 +893,12 @@ class BhutanNewsroomSeeder extends Seeder
 
             $dzDesc = ! empty($s['dz_desc'])
                 ? $s['dz_desc']
-                : '<p>' . e($s['dz_sum']) . '</p><p>འབྲུག་གི་གནས་ཚུལ་གསར་ཁང་གི་ ས་གནས་གསར་འགོད་པ་ཚུ་གིས་ ས་གནས་མི་སེར་དང་ འབྲེལ་ཡོད་འགོ་དཔོན་ཚུ་དང་གཅིག་ཁར་ གནས་ཚུལ་དེའི་སྐོར་ལས་ ཞིབ་འཇུག་འབད་དེ་ སྤེལ་ཡོདཔ་ཨིན་པས།</p>';
+                : ($catKey === 'News in English'
+                    ? $enrichedDesc
+                    : '<p>' . e($s['dz_sum']) . '</p><p>འབྲུག་གི་གནས་ཚུལ་གསར་ཁང་གི་ ས་གནས་གསར་འགོད་པ་ཚུ་གིས་ ས་གནས་མི་སེར་དང་ འབྲེལ་ཡོད་འགོ་དཔོན་ཚུ་དང་གཅིག་ཁར་ གནས་ཚུལ་དེའི་སྐོར་ལས་ ཞིབ་འཇུག་འབད་དེ་ སྤེལ་ཡོདཔ་ཨིན་པས།</p>');
 
             $payload = [
-                'subcategory_id' => $subIds[$s['cat']],
+                'subcategory_id' => $subId,
                 'title' => $s['title'],
                 'dzongkha_title' => $s['dz'],
                 'dzongkha_summary' => $s['dz_sum'],
@@ -1022,6 +1137,60 @@ class BhutanNewsroomSeeder extends Seeder
                 'details' => 'Druk Gi Khabar full 8-desk Bhutan newspaper & bilingual edition initialized.',
                 'ip_address' => '127.0.0.1',
             ]);
+        }
+
+        // Sync accurate post_counter per category & seed default Landscape Advertisers
+        foreach (Newscategory::all() as $categoryItem) {
+            $catSubIds = Newssubcategory::where('category_id', $categoryItem->id)->pluck('id');
+            $count = $catSubIds->isNotEmpty()
+                ? News::whereIn('subcategory_id', $catSubIds)->where('status', 1)->count()
+                : 0;
+            $categoryItem->update(['post_counter' => $count]);
+        }
+
+        if (Advertisement::where('ad_type', 'landscape')->count() === 0) {
+            $landscapeSeed = [
+                [
+                    'title' => 'Drukair Royal Bhutan Airlines — Winter Flights',
+                    'dzongkha_title' => 'འབྲུག་མཁའ་འགྲུལ་ལས་འཛིན། • དགུན་དུས་གནམ་གྲུ་འགྲུལ་སྐྱོད།',
+                    'landscape_image' => 'public/uploads/images/bhutan/hero-dzong.webp',
+                    'target_url' => '#archive',
+                    'sort_order' => 1,
+                ],
+                [
+                    'title' => 'Bank of Bhutan — Serving All 20 Dzongkhags',
+                    'dzongkha_title' => 'འབྲུག་གི་དངུལ་ཁང་། • རྫོང་ཁག་ཉི་ཤུའི་ཞབས་ཏོག།',
+                    'landscape_image' => 'public/uploads/images/bhutan/thimphu-dusk.webp',
+                    'target_url' => '#epaper',
+                    'sort_order' => 2,
+                ],
+                [
+                    'title' => 'Bhutan Organic Highland Cooperatives — Harvest Market',
+                    'dzongkha_title' => 'འབྲུག་གི་སོ་ནམ་མཉམ་འབྲེལ་ཚོང་འདུས།',
+                    'landscape_image' => 'public/uploads/images/bhutan/rice-terraces.webp',
+                    'target_url' => '#today-news',
+                    'sort_order' => 3,
+                ],
+                [
+                    'title' => 'Department of Tourism — Believe in Bhutan Festivals',
+                    'dzongkha_title' => 'འབྲུག་ལྟ་བཤལ་ལས་ཁུངས། • ལམ་སྲོལ་ཚེས་བཅུ།',
+                    'landscape_image' => 'public/uploads/images/bhutan/mask-dance.webp',
+                    'target_url' => '#cinema-gallery',
+                    'sort_order' => 4,
+                ],
+            ];
+            foreach ($landscapeSeed as $adSeed) {
+                Advertisement::create([
+                    'ad_type' => 'landscape',
+                    'title' => $adSeed['title'],
+                    'dzongkha_title' => $adSeed['dzongkha_title'],
+                    'landscape_image' => $adSeed['landscape_image'],
+                    'target_url' => $adSeed['target_url'],
+                    'sort_order' => $adSeed['sort_order'],
+                    'status' => 1,
+                    'user_id' => 1,
+                ]);
+            }
         }
 
         if ($firstInsertedNewsId && ! Newscomment::where('name', 'Sonam • Thimphu')->exists()) {

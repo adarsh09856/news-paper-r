@@ -108,33 +108,61 @@
 
                     <div class="col-lg-6 mb-4">
                         <div class="card druk-glass-card h-100">
-                            <div class="card-header"><h3 class="card-title font-weight-bold" style="color:#7A1C1C;">Editor’s Message Section</h3></div>
+                            <div class="card-header"><h3 class="card-title font-weight-bold" style="color:#7A1C1C;">Opinion Message Section (Bilingual Dzongkha &amp; English)</h3></div>
                             <div class="card-body">
                                 <div class="row">
                                     <div class="col-md-5 form-group">
-                                        <label>Editor Name</label>
+                                        <label>Author / Columnist Name</label>
                                         <input type="text" name="editor_name" class="form-control" value="{{ $settingsMap['editor_name'] ?? 'Dorji Wangchuk' }}">
                                     </div>
                                     <div class="col-md-5 form-group">
-                                        <label>Role Title</label>
-                                        <input type="text" name="editor_role" class="form-control" value="{{ $settingsMap['editor_role'] ?? 'Editor-in-Chief' }}">
+                                        <label>Role / Column Label</label>
+                                        <input type="text" name="editor_role" class="form-control" value="{{ $settingsMap['editor_role'] ?? 'Chief Opinion Columnist' }}">
                                     </div>
                                     <div class="col-md-2 form-group">
-                                        <label>Monogram</label>
+                                        <label>Initial</label>
                                         <input type="text" name="editor_initial" maxlength="2" class="form-control" value="{{ $settingsMap['editor_initial'] ?? 'D' }}">
                                     </div>
                                 </div>
-                                <div class="form-group">
-                                    <label>Editorial Heading</label>
-                                    <input type="text" name="editor_title" class="form-control" value="{{ $settingsMap['editor_title'] ?? 'A paper that listens first' }}">
+                                <div class="row">
+                                    <div class="col-md-6 form-group">
+                                        <label>Opinion Kicker (English)</label>
+                                        <input type="text" name="opinion_kicker_en" class="form-control" value="{{ $settingsMap['opinion_kicker_en'] ?? 'OPINION MESSAGE' }}">
+                                    </div>
+                                    <div class="col-md-6 form-group">
+                                        <label>Opinion Kicker (Dzongkha)</label>
+                                        <input type="text" name="opinion_kicker_dz" class="form-control" value="{{ $settingsMap['opinion_kicker_dz'] ?? 'བསམ་འཆར་འཕྲིན་ཡིག།' }}">
+                                    </div>
                                 </div>
-                                <div class="form-group">
-                                    <label>Highlighted Quote</label>
-                                    <textarea name="editor_quote" rows="2" class="form-control">{{ $settingsMap['editor_quote'] ?? '' }}</textarea>
+                                <div class="row">
+                                    <div class="col-md-6 form-group">
+                                        <label>Heading (Dzongkha)</label>
+                                        <input type="text" name="editor_title_dz" class="form-control" value="{{ $settingsMap['editor_title_dz'] ?? 'ཀློག་མཁན་གྱི་བསམ་ཚུལ་དང་ དཔྱད་བརྗོད་གལ་ཆེན།' }}">
+                                    </div>
+                                    <div class="col-md-6 form-group">
+                                        <label>Heading (English)</label>
+                                        <input type="text" name="editor_title" class="form-control" value="{{ $settingsMap['editor_title'] ?? 'A paper that listens first' }}">
+                                    </div>
                                 </div>
-                                <div class="form-group mb-0">
-                                    <label>Body Promise</label>
-                                    <textarea name="editor_body" rows="2" class="form-control">{{ $settingsMap['editor_body'] ?? '' }}</textarea>
+                                <div class="row">
+                                    <div class="col-md-6 form-group">
+                                        <label>Quote (Dzongkha)</label>
+                                        <textarea name="editor_quote_dz" rows="2" class="form-control">{{ $settingsMap['editor_quote_dz'] ?? '“གསར་འགྱུར་བཟང་པོ་ཟེར་མི་འདི་ གྲོང་གསེབ་དང་སློབ་གྲྭ་ ཚོང་ཁྲོམ་ཚུ་ལས་འགོ་བཙུགསཔ་ཨིན།”' }}</textarea>
+                                    </div>
+                                    <div class="col-md-6 form-group">
+                                        <label>Quote (English)</label>
+                                        <textarea name="editor_quote" rows="2" class="form-control">{{ $settingsMap['editor_quote'] ?? '' }}</textarea>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 form-group mb-0">
+                                        <label>Body Message (Dzongkha)</label>
+                                        <textarea name="editor_body_dz" rows="2" class="form-control">{{ $settingsMap['editor_body_dz'] ?? 'ང་བཅས་ཀྱི་དམིགས་ཡུལ་དེ་ དྲང་བདེན་དང་ལམ་སྲོལ་ གསལ་ཏོག་ཏོ་སྦེ་སྤེལ་ནི་དེ་ཨིན།' }}</textarea>
+                                    </div>
+                                    <div class="col-md-6 form-group mb-0">
+                                        <label>Body Message (English)</label>
+                                        <textarea name="editor_body" rows="2" class="form-control">{{ $settingsMap['editor_body'] ?? '' }}</textarea>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -142,40 +170,30 @@
 
                     <div class="col-lg-6 mb-4">
                         <div class="card druk-glass-card h-100">
-                            <div class="card-header"><h3 class="card-title font-weight-bold" style="color:#7A1C1C;">Bhutan Sponsor Placements</h3></div>
+                            <div class="card-header"><h3 class="card-title font-weight-bold" style="color:#7A1C1C;">Homepage 4 Category Desks Mapping</h3></div>
                             <div class="card-body">
+                                <p class="text-muted small">Choose which Admin News Category powers each of the 4 Homepage 2-Column Desk spreads dynamically.</p>
+                                @php
+                                    $deskDefaults = [
+                                        'home_desk_1_cat' => ['Row 1 Left Desk (Special News)', 'Special News'],
+                                        'home_desk_2_cat' => ['Row 1 Right Desk (National News Latest)', 'National News'],
+                                        'home_desk_3_cat' => ['Row 2 Left Desk (World News)', 'World News'],
+                                        'home_desk_4_cat' => ['Row 2 Right Desk (News in English)', 'News in English'],
+                                    ];
+                                @endphp
                                 <div class="row">
-                                    <div class="col-md-5 form-group">
-                                        <label>Top Callout Kicker</label>
-                                        <input type="text" name="top_sponsor_kicker" class="form-control" value="{{ $settingsMap['top_sponsor_kicker'] ?? '' }}">
-                                    </div>
-                                    <div class="col-md-7 form-group">
-                                        <label>Top Callout Headline</label>
-                                        <input type="text" name="top_sponsor_title" class="form-control" value="{{ $settingsMap['top_sponsor_title'] ?? '' }}">
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <label>Top Callout Subtitle</label>
-                                    <input type="text" name="top_sponsor_subtitle" class="form-control" value="{{ $settingsMap['top_sponsor_subtitle'] ?? '' }}">
-                                </div>
-                                <hr>
-                                <div class="row">
-                                    <div class="col-md-6 form-group">
-                                        <label>Bottom Navy Sponsor Title</label>
-                                        <input type="text" name="bottom_sponsor_1_title" class="form-control" value="{{ $settingsMap['bottom_sponsor_1_title'] ?? '' }}">
-                                    </div>
-                                    <div class="col-md-6 form-group">
-                                        <label>Bottom Navy Sponsor Copy</label>
-                                        <input type="text" name="bottom_sponsor_1_desc" class="form-control" value="{{ $settingsMap['bottom_sponsor_1_desc'] ?? '' }}">
-                                    </div>
-                                    <div class="col-md-6 form-group mb-0">
-                                        <label>Bottom Sand Sponsor Title</label>
-                                        <input type="text" name="bottom_sponsor_2_title" class="form-control" value="{{ $settingsMap['bottom_sponsor_2_title'] ?? '' }}">
-                                    </div>
-                                    <div class="col-md-6 form-group mb-0">
-                                        <label>Bottom Sand Sponsor Copy</label>
-                                        <input type="text" name="bottom_sponsor_2_desc" class="form-control" value="{{ $settingsMap['bottom_sponsor_2_desc'] ?? '' }}">
-                                    </div>
+                                    @foreach($deskDefaults as $dKey => [$dLabel, $dDef])
+                                        <div class="col-md-6 form-group">
+                                            <label>{{ $dLabel }}</label>
+                                            <select name="{{ $dKey }}" class="form-control">
+                                                @foreach($categoriesList ?? [] as $catOpt)
+                                                    <option value="{{ $catOpt->name }}" {{ ($settingsMap[$dKey] ?? $dDef) === $catOpt->name ? 'selected' : '' }}>
+                                                        {{ $catOpt->name }} @if($catOpt->dzongkha_name) ({{ $catOpt->dzongkha_name }}) @endif
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    @endforeach
                                 </div>
                             </div>
                         </div>

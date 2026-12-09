@@ -53,7 +53,10 @@
                                         <div class="card-header p-0 pt-1">
                                             <ul class="nav nav-tabs" id="custom-tabs-one-tab" role="tablist">
                                                 <li class="nav-item">
-                                                    <a class="nav-link active" id="custom-tabs-one-home-tab" data-toggle="pill" href="#custom-tabs-one-home" role="tab" aria-controls="custom-tabs-one-home" aria-selected="true">{{ __('Ads Settings') }}</a>
+                                                    <a class="nav-link active" id="custom-tabs-landscape-tab" data-toggle="pill" href="#custom-tabs-landscape" role="tab" aria-controls="custom-tabs-landscape" aria-selected="true">{{ __('Landscape Advertisers Carousel') }}</a>
+                                                </li>
+                                                <li class="nav-item">
+                                                    <a class="nav-link" id="custom-tabs-one-home-tab" data-toggle="pill" href="#custom-tabs-one-home" role="tab" aria-controls="custom-tabs-one-home" aria-selected="false">{{ __('Article & Sidebar Ad Slots') }}</a>
                                                 </li>
                                                 <li class="nav-item">
                                                     <a class="nav-link" id="custom-tabs-one-profile-tab" data-toggle="pill" href="#custom-tabs-one-profile" role="tab" aria-controls="custom-tabs-one-profile" aria-selected="false">{{ __(' Header code ') }}</a>
@@ -63,7 +66,81 @@
                                         </div>
                                         <div class="card-body">
                                             <div class="tab-content" id="custom-tabs-one-tabContent">
-                                                <div class="tab-pane fade show active" id="custom-tabs-one-home" role="tabpanel" aria-labelledby="custom-tabs-one-home-tab">
+                                                <div class="tab-pane fade show active" id="custom-tabs-landscape" role="tabpanel" aria-labelledby="custom-tabs-landscape-tab">
+                                                    <div class="card-header col-12 row">
+                                                        <div class="col-9">
+                                                            <h3 class="card-title">{{ __('Homepage Landscape Advertiser Banners (16:9 Wide Images)') }}</h3>
+                                                        </div>
+                                                        <div class="col-3 text-right">
+                                                            @if(Auth::user()->hasPermission('create'))
+                                                                <button type="button" class="btn btn-sm btn-success" data-toggle="modal" data-target="#modal-landscape-add">
+                                                                    <span class="fas fa-plus"></span> {{ __('Add Landscape Ad') }}
+                                                                </button>
+                                                            @endif
+                                                        </div>
+                                                    </div>
+                                                    <div class="card-body">
+                                                        <div class="table-responsive">
+                                                            <table class="table table-bordered maantable">
+                                                                <thead>
+                                                                <tr>
+                                                                    <th>#</th>
+                                                                    <th>{{ __('Order') }}</th>
+                                                                    <th>{{ __('Landscape Image') }}</th>
+                                                                    <th>{{ __('Title (English / Dzongkha)') }}</th>
+                                                                    <th>{{ __('Target Link') }}</th>
+                                                                    <th>{{ __('Status') }}</th>
+                                                                    <th class="maanaction">{{ __('Action') }}</th>
+                                                                </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                @forelse($landscapeAds ?? [] as $lAd)
+                                                                    <tr>
+                                                                        <td>{{ $loop->iteration }}</td>
+                                                                        <td><span class="badge badge-light border">{{ $lAd->sort_order ?? 0 }}</span></td>
+                                                                        <td><img src="{{ asset($lAd->landscape_image) }}" style="width:180px;height:100px;object-fit:cover;border-radius:4px;"></td>
+                                                                        <td>
+                                                                            <strong>{{ $lAd->title }}</strong>
+                                                                            @if($lAd->dzongkha_title)
+                                                                                <div style="font-size:0.85rem;color:#666;">{{ $lAd->dzongkha_title }}</div>
+                                                                            @endif
+                                                                        </td>
+                                                                        <td><a href="{{ $lAd->target_url ?: '#' }}" target="_blank" rel="noopener noreferrer">{{ \Illuminate\Support\Str::limit($lAd->target_url, 40) }}</a></td>
+                                                                        <td><span class="badge {{ $lAd->status ? 'badge-success' : 'badge-secondary' }}">{{ $lAd->status ? 'Active' : 'Hidden' }}</span></td>
+                                                                        <td class="maanaction">
+                                                                            <div class="row">
+                                                                                @if(Auth::user()->hasPermission('edit'))
+                                                                                    <a href="#" class="edit-landscape-item mr-2"
+                                                                                       data-toggle="modal"
+                                                                                       data-target="#modal-landscape-edit"
+                                                                                       data-id="{{ $lAd->id }}"
+                                                                                       data-title="{{ $lAd->title }}"
+                                                                                       data-dztitle="{{ $lAd->dzongkha_title }}"
+                                                                                       data-url="{{ $lAd->target_url }}"
+                                                                                       data-order="{{ $lAd->sort_order ?? 0 }}"
+                                                                                       data-status="{{ $lAd->status ? 1 : 0 }}">
+                                                                                        <i class="fa fa-edit text-info"></i>
+                                                                                    </a>
+                                                                                @endif
+                                                                                @if(Auth::user()->hasPermission('delete'))
+                                                                                    <form class="archiveItem" action="{{ route('admin.ads.destroy', $lAd->id) }}" method="post">
+                                                                                        @csrf
+                                                                                        @method('delete')
+                                                                                        <a onclick="onSubmitDelete(this)"><i class="fa fa-trash text-danger"></i></a>
+                                                                                    </form>
+                                                                                @endif
+                                                                            </div>
+                                                                        </td>
+                                                                    </tr>
+                                                                @empty
+                                                                    <tr><td colspan="7" class="text-center text-muted">{{ __('No landscape advertisers uploaded yet.') }}</td></tr>
+                                                                @endforelse
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="tab-pane fade" id="custom-tabs-one-home" role="tabpanel" aria-labelledby="custom-tabs-one-home-tab">
                                                     <div class="card-header col-12 row">
 
                                                         <div class="col-10">
@@ -434,10 +511,112 @@
     </div>
     <!-- modal icon-->
 
+    <div class="modal fade" id="modal-landscape-add">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">{{ __('Add Landscape Advertiser') }}</h4>
+                    <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                </div>
+                <form method="POST" action="{{ route('admin.ads.landscape.store') }}" enctype="multipart/form-data">
+                    @csrf
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label>{{ __('Advertiser / Campaign Title (English)') }}</label>
+                            <input type="text" name="title" class="form-control" required placeholder="e.g. Drukair Royal Bhutan Airlines">
+                        </div>
+                        <div class="form-group">
+                            <label>{{ __('Dzongkha Title (optional)') }}</label>
+                            <input type="text" name="dzongkha_title" class="form-control" placeholder="e.g. འབྲུག་མཁའ་འགྲུལ་ལས་འཛིན།">
+                        </div>
+                        <div class="form-group">
+                            <label>{{ __('Landscape Banner Image (16:9 Recommended)') }}</label>
+                            <input type="file" name="landscape_image" class="form-control" required accept="image/*">
+                        </div>
+                        <div class="row">
+                            <div class="col-md-8 form-group">
+                                <label>{{ __('Click-through Target URL') }}</label>
+                                <input type="text" name="target_url" class="form-control" placeholder="https://...">
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>{{ __('Order') }}</label>
+                                <input type="number" name="sort_order" class="form-control" value="0" min="0">
+                            </div>
+                        </div>
+                        <div class="custom-control custom-switch">
+                            <input type="checkbox" class="custom-control-input" id="l_ad_active" name="status" value="1" checked>
+                            <label class="custom-control-label" for="l_ad_active">{{ __('Active on Homepage Carousel') }}</label>
+                        </div>
+                    </div>
+                    <div class="modal-footer justify-content-between">
+                        <button type="button" class="btn btn-default" data-dismiss="modal">{{ __('Close') }}</button>
+                        <button type="submit" class="btn btn-success">{{ __('Save Advertiser') }}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modal-landscape-edit">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">{{ __('Edit Landscape Advertiser') }}</h4>
+                    <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                </div>
+                <form id="landscapeEditForm" method="POST" action="" enctype="multipart/form-data">
+                    @csrf
+                    @method('PUT')
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label>{{ __('Advertiser / Campaign Title (English)') }}</label>
+                            <input type="text" name="title" id="edit_l_title" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>{{ __('Dzongkha Title (optional)') }}</label>
+                            <input type="text" name="dzongkha_title" id="edit_l_dztitle" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>{{ __('Replace Landscape Image (optional)') }}</label>
+                            <input type="file" name="landscape_image" class="form-control" accept="image/*">
+                        </div>
+                        <div class="row">
+                            <div class="col-md-8 form-group">
+                                <label>{{ __('Click-through Target URL') }}</label>
+                                <input type="text" name="target_url" id="edit_l_url" class="form-control">
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>{{ __('Order') }}</label>
+                                <input type="number" name="sort_order" id="edit_l_order" class="form-control" value="0" min="0">
+                            </div>
+                        </div>
+                        <div class="custom-control custom-switch">
+                            <input type="checkbox" class="custom-control-input" id="edit_l_status" name="status" value="1">
+                            <label class="custom-control-label" for="edit_l_status">{{ __('Active on Homepage Carousel') }}</label>
+                        </div>
+                    </div>
+                    <div class="modal-footer justify-content-between">
+                        <button type="button" class="btn btn-default" data-dismiss="modal">{{ __('Close') }}</button>
+                        <button type="submit" class="btn btn-primary">{{ __('Update Advertiser') }}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
 @endsection
 @section('js_content')
     <script  type="text/javascript">
         $(document).ready(function (){
+            $('.edit-landscape-item').on('click', function () {
+                var id = $(this).data('id');
+                $('#edit_l_title').val($(this).data('title'));
+                $('#edit_l_dztitle').val($(this).data('dztitle'));
+                $('#edit_l_url').val($(this).data('url'));
+                $('#edit_l_order').val($(this).data('order') || 0);
+                $('#edit_l_status').prop('checked', String($(this).data('status')) === '1');
+                $('#landscapeEditForm').attr('action', "{{ URL::to('admin/ads/landscape/update') }}/" + id);
+            });
 
             $('.edit-item').each(function () {
                 var container = $(this);

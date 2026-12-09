@@ -13,8 +13,83 @@ class AdvertisementController extends Controller
     public function maanAdvertisementIndex()
     {
         $googleanalytics = Googleanalytic::all();
-        $advertisements = Advertisement::all();
-        return view('admin.pages.ads.index',compact('advertisements','googleanalytics'));
+        $landscapeAds = Advertisement::where('ad_type', 'landscape')
+            ->orderBy('sort_order')
+            ->orderByDesc('id')
+            ->get();
+        $advertisements = Advertisement::where(function ($q) {
+            $q->where('ad_type', '!=', 'landscape')->orWhereNull('ad_type');
+        })->orderByDesc('id')->get();
+        return view('admin.pages.ads.index',compact('advertisements','landscapeAds','googleanalytics'));
+    }
+
+    public function maanLandscapeAdStore(Request $request)
+    {
+        $request->validate([
+            'title' => 'required|string|max:180',
+            'dzongkha_title' => 'nullable|string|max:180',
+            'target_url' => 'nullable|string|max:500',
+            'sort_order' => 'nullable|integer',
+            'landscape_image' => 'required|image|mimes:jpeg,png,jpg,gif,svg,webp|max:4096',
+        ]);
+
+        $dest = base_path('public/uploads/images/ads/');
+        File::ensureDirectoryExists($dest);
+        $imgFile = $request->file('landscape_image');
+        $imgName = 'landscape_ad_' . date('YmdHis') . '_' . uniqid() . '.' . $imgFile->getClientOriginalExtension();
+        $imgFile->move($dest, $imgName);
+
+        $ad = Advertisement::create([
+            'ad_type' => 'landscape',
+            'title' => trim($request->title),
+            'dzongkha_title' => trim((string) $request->input('dzongkha_title', '')),
+            'landscape_image' => 'public/uploads/images/ads/' . $imgName,
+            'target_url' => trim((string) $request->input('target_url', '')) ?: route('contactus'),
+            'sort_order' => (int) $request->input('sort_order', 0),
+            'status' => $request->boolean('status', true) ? 1 : 0,
+        ]);
+
+        recordNewsroomAudit('ad.landscape_created', 'Advertisement', $ad->id, 'Added landscape advertiser: ' . $ad->title);
+        $this->setSuccess('Inserted');
+        return redirect()->route('admin.ads.index');
+    }
+
+    public function maanLandscapeAdUpdate(Request $request, Advertisement $advertisement)
+    {
+        $request->validate([
+            'title' => 'required|string|max:180',
+            'dzongkha_title' => 'nullable|string|max:180',
+            'target_url' => 'nullable|string|max:500',
+            'sort_order' => 'nullable|integer',
+            'landscape_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:4096',
+        ]);
+
+        $imgPath = $advertisement->landscape_image;
+        if ($request->hasFile('landscape_image')) {
+            if ($imgPath && ! str_starts_with($imgPath, 'public/uploads/images/bhutan/') && File::exists(base_path($imgPath))) {
+                File::delete(base_path($imgPath));
+            }
+            $dest = base_path('public/uploads/images/ads/');
+            File::ensureDirectoryExists($dest);
+            $imgFile = $request->file('landscape_image');
+            $imgName = 'landscape_ad_' . date('YmdHis') . '_' . uniqid() . '.' . $imgFile->getClientOriginalExtension();
+            $imgFile->move($dest, $imgName);
+            $imgPath = 'public/uploads/images/ads/' . $imgName;
+        }
+
+        $advertisement->update([
+            'ad_type' => 'landscape',
+            'title' => trim($request->title),
+            'dzongkha_title' => trim((string) $request->input('dzongkha_title', '')),
+            'landscape_image' => $imgPath,
+            'target_url' => trim((string) $request->input('target_url', '')) ?: route('contactus'),
+            'sort_order' => (int) $request->input('sort_order', 0),
+            'status' => $request->boolean('status') ? 1 : 0,
+        ]);
+
+        recordNewsroomAudit('ad.landscape_updated', 'Advertisement', $advertisement->id, 'Updated landscape advertiser: ' . $advertisement->title);
+        $this->setSuccess('Updated');
+        return redirect()->route('admin.ads.index');
     }
 
     public function maanAdvertisementStore(Request $request)
@@ -102,11 +177,8 @@ class AdvertisementController extends Controller
 
     public function maanAdvertisementDestroy(Advertisement $advertisement)
     {
-        if (File::exists($advertisement->befor_post_ads)){
-            unlink($advertisement->befor_post_ads);
-        }
-        if (File::exists($advertisement->after_post_ads)){
-            unlink($advertisement->after_post_ads);
+        if ($advertisement->landscape_image && ! str_starts_with($advertisement->landscape_image, 'public/uploads/images/bhutan/') && File::exists(base_path($advertisement->landscape_image))){
+            File::delete(base_path($advertisement->landscape_image));
         }
         $advertisement->delete();
         return redirect()->route('admin.ads.index');

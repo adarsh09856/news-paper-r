@@ -71,9 +71,14 @@ Route::get('/epaper/download/{epaper}',[NewsroomController::class,'trackEpaperDo
 //route search
 Route::get('/search',[SearchController::class,'maanSearch'])->name('search');
 
+Route::get('/desk/{newscategory}',[\App\Http\Controllers\Frontend\NewsController::class,'maanNews'])->name('desk.category');
+
 foreach (newscategories() as $newscategory){
-    Route::get($newscategory->slug.'/{newscategory?}',[\App\Http\Controllers\Frontend\NewsController::class,'maanNews'])->name($newscategory->slug);
-    Route::get($newscategory->slug.'/details/{id}/{slug?}',[\App\Http\Controllers\Frontend\NewsController::class,'maanNewsDetails'])->name($newscategory->slug.'.details');
+    $catSlug = strtolower(trim((string) $newscategory->slug));
+    if ($catSlug !== '' && ! str_contains($catSlug, ' ')) {
+        Route::get($catSlug.'/{newscategory?}',[\App\Http\Controllers\Frontend\NewsController::class,'maanNews'])->name($catSlug);
+        Route::get($catSlug.'/details/{id}/{slug?}',[\App\Http\Controllers\Frontend\NewsController::class,'maanNewsDetails'])->name($catSlug.'.details');
+    }
 }
 
 Route::get('/photogallery',[\App\Http\Controllers\Frontend\PhotogalleryController::class,'maanPhotogalleryIndex'])->name('photogallery');
@@ -159,6 +164,8 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function (){
         Route::prefix('ads')->name('ads.')->group(function (){
             Route::get('/',[\App\Http\Controllers\Admin\AdvertisementController::class,'maanAdvertisementIndex'])->name('index');
             Route::post('/',[\App\Http\Controllers\Admin\AdvertisementController::class,'maanAdvertisementStore'])->name('store');
+            Route::post('/landscape',[\App\Http\Controllers\Admin\AdvertisementController::class,'maanLandscapeAdStore'])->name('landscape.store');
+            Route::match(['put', 'patch'],'/landscape/update/{advertisement}',[\App\Http\Controllers\Admin\AdvertisementController::class,'maanLandscapeAdUpdate'])->name('landscape.update');
             Route::match(['put', 'patch'],'/update/{advertisement}',[\App\Http\Controllers\Admin\AdvertisementController::class,'maanAdvertisementUpdate'])->name('update');
             Route::delete('/destroy/{advertisement}',[\App\Http\Controllers\Admin\AdvertisementController::class,'maanAdvertisementDestroy'])->name('destroy');
             Route::post('/googleanalytics',[\App\Http\Controllers\Admin\AdvertisementController::class,'maanAdvertisementGoogleAnalyticsStore'])->name('googleanalytics.store');

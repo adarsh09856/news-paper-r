@@ -39,14 +39,20 @@ class NewsController extends Controller
 
     public function maanNews($newscategory)
     {
-        $newscategorysingle = Newscategory::where('slug', $newscategory)
-            ->orWhere('name', ucfirst($newscategory))
+        $needle = trim(strtolower(urldecode((string) $newscategory)));
+        $newscategorysingle = Newscategory::where('type', 'news')
+            ->where(function ($q) use ($needle, $newscategory) {
+                $q->whereRaw('LOWER(slug) = ?', [$needle])
+                    ->orWhereRaw('LOWER(name) = ?', [$needle])
+                    ->orWhere('slug', $newscategory)
+                    ->orWhere('name', $newscategory);
+            })
             ->firstOrFail();
 
         $allnews = $this->joinedNewsQuery()
             ->select(
-                'news.id', 'news.title', 'news.dzongkha_title', 'news.dzongkha_summary', 'news.location',
-                'news.summary', 'news.description', 'news.image', 'news.date', 'news.viewers',
+                'news.id', 'news.title', 'news.dzongkha_title', 'news.dzongkha_summary', 'news.dzongkha_description', 'news.location',
+                'news.summary', 'news.description', 'news.image', 'news.date', 'news.viewers', 'news.translation_reviewed',
                 'newssubcategories.name as news_subcategory', 'newscategories.name as news_category',
                 'newscategories.dzongkha_name as news_category_dz', 'newscategories.slug as news_categoryslug',
                 DB::raw("CONCAT(users.first_name,' ',users.last_name) AS reporter_name")
@@ -54,7 +60,7 @@ class NewsController extends Controller
             ->where('newscategories.id', $newscategorysingle->id)
             ->orderByDesc('news.date')
             ->orderByDesc('news.id')
-            ->paginate(10);
+            ->paginate(12);
 
         $popularallnews = $this->joinedNewsQuery()
             ->select(
