@@ -1188,7 +1188,6 @@ class BhutanNewsroomSeeder extends Seeder
                     'target_url' => $adSeed['target_url'],
                     'sort_order' => $adSeed['sort_order'],
                     'status' => 1,
-                    'user_id' => 1,
                 ]);
             }
         }
