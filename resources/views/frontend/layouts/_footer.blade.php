@@ -86,7 +86,6 @@
                         </a>
                     </li>
                 @endforeach
-                <li><a href="{{ route('photogallery') }}" data-en="Photo Gallery" data-dz="པར་རིགས།">{{ $lang === 'dz' ? 'པར་རིགས།' : 'Photo Gallery' }}</a></li>
                 <li><a href="{{ route('aboutus') }}" data-en="About Us" data-dz="ང་བཅས་ཀྱི་སྐོར།">{{ $lang === 'dz' ? 'ང་བཅས་ཀྱི་སྐོར།' : 'About Us' }}</a></li>
             </ul>
         </div>

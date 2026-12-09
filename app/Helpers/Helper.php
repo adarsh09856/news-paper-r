@@ -40,6 +40,7 @@ function breakingnews(){
         ->select('news.id','news.title','news.dzongkha_title','news.date','news.created_at','newscategories.name as news_category','newscategories.dzongkha_name as news_category_dz','newscategories.slug as news_categoryslug')
         ->where('news.breaking_news',1)
         ->where('news.status',1)
+        ->orderByRaw("CASE WHEN newscategories.slug = 'english-news' THEN 1 ELSE 0 END ASC")
         ->orderByDesc('news.date')
         ->orderByDesc('news.id')
         ->limit(10)
@@ -63,13 +64,12 @@ function newscategories(){
             return collect();
         }
 
-        $q = Newscategory::where('type', 'news');
+        $q = Newscategory::where('type', 'news')
+            ->where('menu_publish', 1);
         if (Schema::hasColumn('newscategories', 'sort_order')) {
             $q->orderBy('sort_order');
         }
-        return $q->orderByDesc('menu_publish')
-            ->orderBy('id')
-            ->get();
+        return $q->orderBy('id')->get();
     } catch (Throwable) {
         return collect();
     }

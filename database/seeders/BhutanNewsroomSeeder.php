@@ -818,7 +818,7 @@ class BhutanNewsroomSeeder extends Seeder
 
             // NEWS IN ENGLISH (Pure English Desk — Bhutan Sports, Heritage & Civic Briefs)
             [
-                'cat' => 'News in English', 'loc' => 'Thimphu', 'date' => '2026-12-06', 'breaking' => 1, 'views' => 68400, 'rep' => 0,
+                'cat' => 'News in English', 'loc' => 'Thimphu', 'date' => '2026-12-05', 'breaking' => 0, 'views' => 68400, 'rep' => 0,
                 'img' => 'public/uploads/images/bhutan/mask-dance.webp',
                 'title' => 'National Archery Tournament enters semi-finals at Changlimithang Range',
                 'dz' => 'National Archery Tournament enters semi-finals at Changlimithang Range',
