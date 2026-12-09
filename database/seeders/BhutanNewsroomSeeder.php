@@ -1139,13 +1139,17 @@ class BhutanNewsroomSeeder extends Seeder
             ]);
         }
 
-        // Sync accurate post_counter per category & seed default Landscape Advertisers
+        // Sync accurate post_counter & clean missing legacy icons per category
         foreach (Newscategory::all() as $categoryItem) {
             $catSubIds = Newssubcategory::where('category_id', $categoryItem->id)->pluck('id');
             $count = $catSubIds->isNotEmpty()
                 ? News::whereIn('subcategory_id', $catSubIds)->where('status', 1)->count()
                 : 0;
-            $categoryItem->update(['post_counter' => $count]);
+            $updates = ['post_counter' => $count];
+            if (empty($categoryItem->image) || ! file_exists(base_path($categoryItem->image))) {
+                $updates['image'] = 'public/uploads/images/bhutan/hero-dzong.webp';
+            }
+            $categoryItem->update($updates);
         }
 
         if (Advertisement::where('ad_type', 'landscape')->count() === 0) {

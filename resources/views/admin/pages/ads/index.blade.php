@@ -13,6 +13,18 @@
             margin-left: 10px;
             margin-right: 10px;
         }
+        .card-primary.card-tabs .card-header {
+            background: #5c1313 !important;
+        }
+        .card-primary.card-tabs .nav-tabs .nav-link {
+            color: rgba(255, 255, 255, 0.88) !important;
+            font-weight: 600;
+        }
+        .card-primary.card-tabs .nav-tabs .nav-link.active {
+            background: #ffffff !important;
+            color: #5c1313 !important;
+            font-weight: 700;
+        }
     </style>
 @endsection
 

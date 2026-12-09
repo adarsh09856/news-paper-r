@@ -631,7 +631,7 @@
             <div class="druk-social-panel">
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;font-weight:800;margin-bottom:0.85rem;">
                     <span style="color:var(--gold-light);font-size:0.78rem;letter-spacing:0.12em;" data-en="FEATURED VIDEOS" data-dz="བརྙན་འཕྲིན་བཞི།">{{ $lang === 'dz' ? 'བརྙན་འཕྲིན་བཞི།' : 'FEATURED VIDEOS' }}</span>
-                    <a href="{{ route('videogallery') }}" style="font-size:0.72rem;color:rgba(255,255,255,0.75);text-decoration:underline;" data-en="All Videos →" data-dz="ཆ་ཚང་། →">{{ $lang === 'dz' ? 'ཆ་ཚང་། →' : 'All Videos →' }}</a>
+                    <span style="font-size:0.7rem;color:rgba(255,255,255,0.68);" data-en="Tap to watch" data-dz="ལྟ་བར་ཨེབས།">{{ $lang === 'dz' ? 'ལྟ་བར་ཨེབས།' : 'Tap to watch' }}</span>
                 </div>
                 <div class="druk-video-grid-4">
                     @foreach($fourVideos as $vid)
