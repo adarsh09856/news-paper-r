@@ -159,9 +159,9 @@
             @foreach($epapers as $epaper)
                 @php $epOpen = hasActiveEpaperAccess($epaper); @endphp
                 <article class="druk-card">
-                    <div class="druk-epaper-cover" style="height:14.5rem;padding:0;overflow:hidden;position:relative;background:#1B1210;">
+                    <div class="druk-epaper-cover" style="height:auto;padding:0;overflow:hidden;position:relative;border-radius:var(--radius-card) var(--radius-card) 0 0;">
                         @if(!empty($epaper->cover_image))
-                            <img src="{{ asset($epaper->cover_image) }}" alt="{{ $epaper->title }}" loading="lazy" style="width:100%;height:100%;object-fit:contain;object-position:center;background:#1B1210;">
+                            <img src="{{ asset($epaper->cover_image) }}" alt="{{ $epaper->title }}" loading="lazy" style="display:block;width:100%;height:auto;">
                         @endif
                         <div style="position:absolute;top:0.5rem;right:0.5rem;">
                             @if($epOpen)
