@@ -191,29 +191,59 @@ class GyalchiFiveEditionsSeeder extends Seeder
             );
         }
 
-        // 4. Upsert Complete Date-Wise Bilingual News Corpus from all 5 Gyalchi Sarshog Editions
+        // 4. Deactivate stale synthetic BhutanNewsroomSeeder demo posts and outdated Nov digests,
+        //    then upsert all individual dated stories across all 5 Gyalchi Sarshog PDF editions.
         $articles = require __DIR__ . '/data/gyalchi_editions_data.php';
+
+        News::where('image', 'like', '%uploads/images/bhutan/%')
+            ->where('image', 'not like', '%newsimages/%')
+            ->update(['status' => 0]);
+
+        $seededTitles = array_values(array_unique(array_map(
+            fn ($row) => mb_substr(trim($row['title']), 0, 250),
+            $articles
+        )));
+        $editionDates = ['2026-11-01', '2026-11-08', '2026-11-15', '2026-11-29', '2026-12-06'];
+
+        News::whereIn('date', $editionDates)
+            ->where('image', 'like', '%uploads/images/gyalchi/%')
+            ->where('image', 'not like', '%newsimages/%')
+            ->whereNotIn('title', $seededTitles)
+            ->update(['status' => 0]);
 
         foreach ($articles as $idx => $item) {
             $subId = $resolveSub($item['cat']);
-            $existing = News::where('title', $item['title'])
-                ->orWhere(function ($q) use ($item) {
-                    if (! empty($item['dzongkha_title'])) {
-                        $q->where('dzongkha_title', $item['dzongkha_title']);
+            $cleanDzTitle = mb_substr(drukSanitizeDzongkhaText($item['dzongkha_title']), 0, 250);
+            $cleanTitle = mb_substr(trim($item['title']), 0, 250);
+            $cleanSummary = mb_substr(trim($item['summary']), 0, 250);
+            $cleanTags = rtrim(mb_substr(trim($item['tags']), 0, 240), ', ');
+
+            $matches = News::where('title', $cleanTitle)
+                ->orWhere(function ($q) use ($cleanDzTitle) {
+                    if ($cleanDzTitle !== '') {
+                        $q->where('dzongkha_title', $cleanDzTitle);
                     }
                 })
-                ->first();
+                ->orderByDesc('id')
+                ->get();
+
+            // Prefer preserving custom user-uploaded newsimages/* rows if present (e.g. #149-#151)
+            $existing = $matches->first(fn ($m) => ! empty($m->image) && str_contains($m->image, 'newsimages/'))
+                ?? $matches->first();
+
+            if ($matches->count() > 1 && $existing) {
+                foreach ($matches as $dup) {
+                    if ($dup->id !== $existing->id) {
+                        $dup->update(['status' => 0]);
+                    }
+                }
+            }
 
             // Preserve custom user-uploaded news images (public/uploads/images/newsimages/...) if already present on VPS
             $imageValue = json_encode([$item['image']]);
             if ($existing && ! empty($existing->image) && str_contains($existing->image, 'newsimages/')) {
                 $imageValue = $existing->image;
             }
-
-            $cleanDzTitle = mb_substr(drukSanitizeDzongkhaText($item['dzongkha_title']), 0, 250);
-            $cleanTitle = mb_substr(trim($item['title']), 0, 250);
-            $cleanSummary = mb_substr(trim($item['summary']), 0, 250);
-            $cleanTags = rtrim(mb_substr(trim($item['tags']), 0, 48), ', ');
 
             $payload = [
                 'subcategory_id' => $subId,
@@ -265,11 +295,12 @@ class GyalchiFiveEditionsSeeder extends Seeder
         // 6. Seed default 100% dynamic Homepage Builder settings
         $hpDefaults = [
             'edition_volume' => ['ལོ་ངོ་ ༡༦ པའི་ཐོན་རིམ་ ༤༧ པ། • Vol. 16, Issue 47', 'masthead'],
-            'masthead_dz' => ['རྒྱལ་སྤྱི་གསར་ཤོག། • འབྲུག་གི་གནས་ཚུལ།', 'masthead'],
-            'masthead_en' => ['GYALCHI SARSHOG • DRUK GI KHABAR', 'masthead'],
+            'masthead_dz' => ['རྒྱལ་སྤྱི་གསར་ཤོག།', 'masthead'],
+            'masthead_en' => ['GYALCHI SARSHOG', 'masthead'],
             'enable_hero_command' => ['1', 'features'],
             'enable_markets_box' => ['1', 'features'],
             'enable_today_news' => ['1', 'features'],
+            'enable_edition_pills' => ['1', 'features'],
             'enable_desks_showcase' => ['1', 'features'],
             'enable_opinion_poll' => ['1', 'features'],
             'enable_valley_weather' => ['1', 'features'],
@@ -281,6 +312,9 @@ class GyalchiFiveEditionsSeeder extends Seeder
             'nav_show_live' => ['1', 'features'],
             'home_sections_order' => ['hero_command,advertisers,today_news,desks,opinion_poll,video_cinema,epaper,archive', 'homepage'],
             'home_today_filter_slugs' => ['special-news,national-news,world-news,english-news', 'homepage'],
+            'home_today_count' => ['15', 'homepage'],
+            'home_edition_dates_count' => ['5', 'homepage'],
+            'home_per_edition_count' => ['12', 'homepage'],
             'archive_quick_dates' => ['auto', 'homepage'],
             'archive_months' => ['December,November,October', 'homepage'],
             'archive_years' => ['2026,2025', 'homepage'],
@@ -289,5 +323,12 @@ class GyalchiFiveEditionsSeeder extends Seeder
             NewsroomSetting::firstOrCreate(['key' => $k], ['value' => $val, 'group_name' => $grp]);
         }
         NewsroomSetting::where('key', 'edition_volume')->update(['value' => 'ལོ་ངོ་ ༡༦ པའི་ཐོན་རིམ་ ༤༧ པ། • Vol. 16, Issue 47']);
+        NewsroomSetting::where('key', 'home_today_count')->update(['value' => '15']);
+        NewsroomSetting::where('key', 'masthead_dz')
+            ->whereIn('value', ['འབྲུག་གི་གནས་ཚུལ།', 'རྒྱལ་སྤྱི་གསར་ཤོག། • འབྲུག་གི་གནས་ཚུལ།'])
+            ->update(['value' => 'རྒྱལ་སྤྱི་གསར་ཤོག།']);
+        NewsroomSetting::where('key', 'masthead_en')
+            ->whereIn('value', ['DRUK GI KHABAR', 'GYALCHI SARSHOG • DRUK GI KHABAR'])
+            ->update(['value' => 'GYALCHI SARSHOG']);
     }
 }

@@ -44,7 +44,7 @@
     $wireCount = max(3, min(14, (int) newsroomSetting('home_wire_count', 8)));
     $updCount = max(3, min(10, (int) newsroomSetting('home_updates_count', 5)));
     $popCount = max(3, min(10, (int) newsroomSetting('home_popular_count', 5)));
-    $todayCount = max(4, min(24, (int) newsroomSetting('home_today_count', 12)));
+    $todayCount = max(4, min(30, (int) newsroomSetting('home_today_count', 15)));
     $videoCount = max(2, min(8, (int) newsroomSetting('home_video_grid_count', 4)));
     $epaperCount = max(1, min(10, (int) newsroomSetting('home_epaper_count', 5)));
     $deskStackLimit = max(1, min(7, ((int) ($deskItemLimit ?? 5)) - 1));
@@ -67,8 +67,10 @@
         $todayFilterCats = $newscategories->filter(fn($c) => stripos($c->name, 'opinion') === false)->take(4)->values();
     }
 
-    // Include primary recent stories + guarantee each Today's News tab has stories ready
-    $todayStories = $latestnews->take($todayCount);
+    // Include edition-balanced feed across all 5 dated issues so every edition date is accessible on homepage
+    $todayStories = ($editionFeedStories ?? collect())->isNotEmpty()
+        ? $editionFeedStories->values()
+        : $latestnews->take($todayCount);
     foreach ([$latestspecial ?? collect(), $latestnewsnational ?? collect(), $latestnewsworld ?? collect(), $latestnewsenglish ?? collect()] as $catFeed) {
         foreach ($catFeed->take(4) as $cf) {
             if (! $todayStories->contains('id', $cf->id)) {
@@ -235,7 +237,11 @@
                             {{ ($lang === 'dz' && !$heroEnOnly && !empty($heroLead->dzongkha_summary)) ? \Illuminate\Support\Str::limit($heroLead->dzongkha_summary, 115) : \Illuminate\Support\Str::limit($heroLead->summary, 115) }}
                         </p>
                         <div class="druk-hero-cta">
-                            <a href="{{ $heroHref }}" class="druk-cta-solid" data-en="Read the story" data-dz="གསར་འགྱུར་ཆ་ཚང་ལྷག">{{ $lang === 'dz' ? 'གསར་འགྱུར་ཆ་ཚང་ལྷག' : 'Read the story' }}</a>
+                            @php
+                                $heroReadEn = newsroomSetting('label_hero_read_en', 'Read the story');
+                                $heroReadDz = newsroomSetting('label_hero_read_dz', 'གསར་འགྱུར་ཆ་ཚང་ལྷག');
+                            @endphp
+                            <a href="{{ $heroHref }}" class="druk-cta-solid" data-en="{{ $heroReadEn }}" data-dz="{{ $heroReadDz }}">{{ $lang === 'dz' ? $heroReadDz : $heroReadEn }}</a>
                             <a href="{{ $heroCatUrl }}" class="druk-cta-outline" data-en="More in {{ $heroLead->news_category ?: 'Special News' }}" data-dz="{{ $heroLead->news_category_dz ?: 'ཁྱད་འཕགས་གནས་ཚུལ།' }} གནས་ཚུལ་གཞན།">{{ $lang === 'dz' ? (($heroLead->news_category_dz ?: 'ཁྱད་འཕགས་གནས་ཚུལ།') . ' གནས་ཚུལ་གཞན།') : ('More in ' . ($heroLead->news_category ?: 'Special News')) }}</a>
                         </div>
                     </div>
@@ -423,15 +429,50 @@
                     $todayKickerDz = newsroomSetting('label_today_kicker_dz', 'ཉིན་ལྟར་གནས་ཚུལ།');
                     $todayTitleEn = newsroomSetting('label_today_title_en', 'Today’s News');
                     $todayTitleDz = newsroomSetting('label_today_title_dz', 'དེ་རིང་གི་གནས་ཚུལ།');
+                    $allStoriesEn = newsroomSetting('label_all_stories_en', 'All stories →');
+                    $allStoriesDz = newsroomSetting('label_all_stories_dz', 'གསར་འགྱུར་ཆ་ཚང་། →');
+                    $allEditionsEn = newsroomSetting('label_all_editions_en', 'All 5 Editions');
+                    $allEditionsDz = newsroomSetting('label_all_editions_dz', 'པར་སྐྲུན་ཚང་མ།');
+                    $allCatsEn = newsroomSetting('label_all_categories_en', 'All Desks');
+                    $allCatsDz = newsroomSetting('label_all_categories_dz', 'སྡེ་ཚན་ཚང་མ།');
+                    $dzDigits = ['0'=>'༠','1'=>'༡','2'=>'༢','3'=>'༣','4'=>'༤','5'=>'༥','6'=>'༦','7'=>'༧','8'=>'༨','9'=>'༩'];
+                    $toDzDate = function ($dateStr) use ($dzDigits) {
+                        $ts = strtotime((string) $dateStr);
+                        if (!$ts) return (string) $dateStr;
+                        $m = strtr(date('n', $ts), $dzDigits);
+                        $d = strtr(date('j', $ts), $dzDigits);
+                        return 'སྤྱི་ཟླ་ ' . $m . ' ཚེས་ ' . $d;
+                    };
                 @endphp
                 <div class="druk-kicker" data-en="{{ $todayKickerEn }}" data-dz="{{ $todayKickerDz }}">{{ $lang === 'dz' ? $todayKickerDz : $todayKickerEn }}</div>
                 <h2 class="druk-sec-title" data-en="{{ $todayTitleEn }}" data-dz="{{ $todayTitleDz }}">{{ $lang === 'dz' ? $todayTitleDz : $todayTitleEn }}</h2>
             </div>
-            <a href="{{ route('search') }}" class="druk-head-action" data-en="All stories →" data-dz="གསར་འགྱུར་ཆ་ཚང་། →">{{ $lang === 'dz' ? 'གསར་འགྱུར་ཆ་ཚང་། →' : 'All stories →' }}</a>
+            <a href="{{ route('search') }}" class="druk-head-action" data-en="{{ $allStoriesEn }}" data-dz="{{ $allStoriesDz }}">{{ $lang === 'dz' ? $allStoriesDz : $allStoriesEn }}</a>
         </div>
 
+        @if(newsroomFeature('enable_edition_pills', true) && ($editionDates ?? collect())->isNotEmpty())
+        <div class="druk-pills-row" role="group" aria-label="Filter stories by dated newspaper edition" style="margin-bottom:0.55rem;">
+            <button type="button" class="druk-pill is-active" data-filter-date="All" aria-pressed="true" data-en="{{ $allEditionsEn }}" data-dz="{{ $allEditionsDz }}">{{ $lang === 'dz' ? $allEditionsDz : $allEditionsEn }}</button>
+            @foreach($editionDates as $edDate)
+                @php
+                    $edTs = strtotime((string) $edDate);
+                    $edEn = $edTs ? date('d M', $edTs) : $edDate;
+                    $edDz = $toDzDate($edDate);
+                @endphp
+                <button type="button"
+                        class="druk-pill"
+                        data-filter-date="{{ $edDate }}"
+                        aria-pressed="false"
+                        data-en="{{ $edEn }}"
+                        data-dz="{{ $edDz }}">
+                    {{ $lang === 'dz' ? $edDz : $edEn }}
+                </button>
+            @endforeach
+        </div>
+        @endif
+
         <div class="druk-pills-row" role="group" aria-label="Filter stories by category">
-            <button type="button" class="druk-pill is-active" data-filter-cat="All" aria-pressed="true" data-en="All Editions" data-dz="ཚང་མ།">{{ $lang === 'dz' ? 'ཚང་མ།' : 'All Editions' }}</button>
+            <button type="button" class="druk-pill is-active" data-filter-cat="All" aria-pressed="true" data-en="{{ $allCatsEn }}" data-dz="{{ $allCatsDz }}">{{ $lang === 'dz' ? $allCatsDz : $allCatsEn }}</button>
             @foreach($todayFilterCats as $tCat)
                 <button type="button"
                         class="druk-pill"
@@ -444,7 +485,7 @@
             @endforeach
         </div>
 
-        <div class="druk-grid-cards">
+        <div id="druk-today-grid" class="druk-grid-cards" data-today-limit="{{ $todayCount }}">
             @foreach($todayStories as $story)
                 @php
                     $cardImg = asset(primaryArticleImage($story->image, 'public/uploads/images/bhutan/hero-dzong.webp'));
@@ -454,8 +495,9 @@
                 <article class="druk-card"
                          data-story-card
                          data-story-cat="{{ $story->news_category }}"
+                         data-story-date="{{ $story->date }}"
                          data-story-title="{{ $story->title }}"
-                         data-search-text="{{ $story->title }} {{ $story->dzongkha_title }} {{ $story->news_category }} {{ $story->location }}">
+                         data-search-text="{{ $story->title }} {{ $story->dzongkha_title }} {{ $story->news_category }} {{ $story->location }} {{ $story->date }}">
                     <div class="druk-card-media">
                         <a href="{{ $storyHref }}">
                             <img src="{{ $cardImg }}" alt="{{ $story->title }}" loading="lazy" width="420" height="240">
@@ -492,7 +534,18 @@
                 </article>
             @endforeach
         </div>
-        <div id="druk-today-empty" class="druk-status-msg" hidden data-en="No stories published in this category yet." data-dz="སྡེ་ཚན་འདི་ནང་ ད་ལྟོ་གནས་ཚུལ་སྤེལ་མེད།">No stories published in this category yet.</div>
+        <div style="margin-top:1.15rem;text-align:center;">
+            <button type="button"
+                    id="druk-today-show-all"
+                    class="druk-btn-outline"
+                    style="padding:0.55rem 1.25rem;border:1px solid var(--maroon);color:var(--maroon);background:transparent;border-radius:9999px;font-weight:800;font-size:0.8rem;cursor:pointer;"
+                    hidden
+                    data-en="Show All {{ $todayStories->count() }} Dated Stories ↓"
+                    data-dz="གསར་འགྱུར་ཚང་མ་ ({{ $todayStories->count() }}) ལྟ་བ། ↓">
+                {{ $lang === 'dz' ? ('གསར་འགྱུར་ཚང་མ་ (' . $todayStories->count() . ') ལྟ་བ། ↓') : ('Show All ' . $todayStories->count() . ' Dated Stories ↓') }}
+            </button>
+        </div>
+        <div id="druk-today-empty" class="druk-status-msg" hidden data-en="No stories match this edition and category combination." data-dz="སྡེ་ཚན་འདི་ནང་ གསར་འགྱུར་མིན་འདུག">No stories match this edition and category combination.</div>
     </section>
 
     @elseif($sectionKey === 'desks' && newsroomFeature('enable_desks_showcase', true))
@@ -724,8 +777,12 @@
             </div>
 
             <div class="druk-social-panel">
+                @php
+                    $vidBadgeEn = newsroomSetting('label_video_badge_en', 'FEATURED VIDEOS');
+                    $vidBadgeDz = newsroomSetting('label_video_badge_dz', 'བརྙན་འཕྲིན་བཞི།');
+                @endphp
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;font-weight:800;margin-bottom:0.85rem;">
-                    <span style="color:var(--gold-light);font-size:0.78rem;letter-spacing:0.12em;" data-en="FEATURED VIDEOS" data-dz="བརྙན་འཕྲིན་བཞི།">{{ $lang === 'dz' ? 'བརྙན་འཕྲིན་བཞི།' : 'FEATURED VIDEOS' }}</span>
+                    <span style="color:var(--gold-light);font-size:0.78rem;letter-spacing:0.12em;" data-en="{{ $vidBadgeEn }}" data-dz="{{ $vidBadgeDz }}">{{ $lang === 'dz' ? $vidBadgeDz : $vidBadgeEn }}</span>
                     <span style="font-size:0.7rem;color:rgba(255,255,255,0.68);" data-en="Tap to watch" data-dz="ལྟ་བར་ཨེབས།">{{ $lang === 'dz' ? 'ལྟ་བར་ཨེབས།' : 'Tap to watch' }}</span>
                 </div>
                 <div class="druk-video-grid-4">
@@ -869,7 +926,11 @@
                 </select>
             </div>
             <div style="display:flex;align-items:flex-end;">
-                <button type="submit" class="druk-btn-maroon" style="width:100%;" data-en="Search Archive" data-dz="མཛོད་ཁང་འཚོལ་ཞིབ།">{{ $lang === 'dz' ? 'མཛོད་ཁང་འཚོལ་ཞིབ།' : 'Search Archive' }}</button>
+                @php
+                    $arcBtnEn = newsroomSetting('label_archive_btn_en', 'Search Archive');
+                    $arcBtnDz = newsroomSetting('label_archive_btn_dz', 'མཛོད་ཁང་འཚོལ་ཞིབ།');
+                @endphp
+                <button type="submit" class="druk-btn-maroon" style="width:100%;" data-en="{{ $arcBtnEn }}" data-dz="{{ $arcBtnDz }}">{{ $lang === 'dz' ? $arcBtnDz : $arcBtnEn }}</button>
             </div>
         </form>
 

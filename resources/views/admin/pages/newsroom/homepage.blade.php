@@ -104,6 +104,12 @@
                                             <label class="custom-control-label font-weight-bold" for="hp_weather">Valley Weather Card</label>
                                         </div>
                                     </div>
+                                    <div class="col-sm-6 mb-2">
+                                        <div class="custom-control custom-switch">
+                                            <input type="checkbox" class="custom-control-input" id="hp_edition_pills" name="enable_edition_pills" value="1" {{ (($settingsMap['enable_edition_pills'] ?? '1') === '1') ? 'checked' : '' }}>
+                                            <label class="custom-control-label font-weight-bold" for="hp_edition_pills">5-Edition Date Filter Pills</label>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -147,7 +153,15 @@
                                     </div>
                                     <div class="col-4 form-group">
                                         <label>Today's News Grid</label>
-                                        <input type="number" min="4" max="24" name="home_today_count" class="form-control" value="{{ $settingsMap['home_today_count'] ?? '12' }}">
+                                        <input type="number" min="4" max="30" name="home_today_count" class="form-control" value="{{ $settingsMap['home_today_count'] ?? '15' }}">
+                                    </div>
+                                    <div class="col-4 form-group">
+                                        <label>Dated Editions Shown</label>
+                                        <input type="number" min="1" max="10" name="home_edition_dates_count" class="form-control" value="{{ $settingsMap['home_edition_dates_count'] ?? '5' }}">
+                                    </div>
+                                    <div class="col-4 form-group">
+                                        <label>Max Stories / Edition</label>
+                                        <input type="number" min="4" max="25" name="home_per_edition_count" class="form-control" value="{{ $settingsMap['home_per_edition_count'] ?? '12' }}">
                                     </div>
                                     <div class="col-4 form-group">
                                         <label>Per Desk Stories</label>
@@ -295,6 +309,7 @@
                                 @php
                                     $labelPairs = [
                                         ['label_breaking_en', 'label_breaking_dz', 'Breaking Ticker Badge', 'BREAKING', 'གསར་འགྱུར་གལ་ཆེན།'],
+                                        ['label_hero_read_en', 'label_hero_read_dz', 'Hero Lead Read Button', 'Read the story', 'གསར་འགྱུར་ཆ་ཚང་ལྷག'],
                                         ['label_wire_en', 'label_wire_dz', 'News Wire Heading', 'THE LATEST NEWS WIRE', 'གསར་ཤོས་ཐད་སྟོན་གནས་ཚུལ།'],
                                         ['label_updates_en', 'label_updates_dz', 'Right Updates Sidebar Heading', 'LATEST UPDATES', 'གསར་ཤོས་གནས་ཚུལ།'],
                                         ['label_markets_en', 'label_markets_dz', 'Markets Box Heading', 'MARKETS & RATES', 'དངུལ་ཀྲམ་ཚད་གཞི།'],
@@ -302,13 +317,18 @@
                                         ['label_advertisers_title_en', 'label_advertisers_title_dz', 'Advertisers Title', 'Featured Advertisers', 'ཚོང་བསྒྲགས་ངོ་སྤྲོད།'],
                                         ['label_today_kicker_en', 'label_today_kicker_dz', 'Today’s News Kicker', 'EVERYDAY POST', 'ཉིན་ལྟར་གནས་ཚུལ།'],
                                         ['label_today_title_en', 'label_today_title_dz', 'Today’s News Title', 'Today’s News', 'དེ་རིང་གི་གནས་ཚུལ།'],
+                                        ['label_all_stories_en', 'label_all_stories_dz', 'All Stories Link', 'All stories →', 'གསར་འགྱུར་ཆ་ཚང་། →'],
+                                        ['label_all_editions_en', 'label_all_editions_dz', 'All Editions Filter Pill', 'All 5 Editions', 'པར་སྐྲུན་ཚང་མ།'],
+                                        ['label_all_categories_en', 'label_all_categories_dz', 'All Desks Filter Pill', 'All Desks', 'སྡེ་ཚན་ཚང་མ།'],
                                         ['label_weather_title_en', 'label_weather_title_dz', 'Valley Weather Title', 'Weather today across the valleys', 'དེ་རིང་འབྲུག་ལུང་གཤོང་གི་གནམ་གཤིས།'],
                                         ['label_video_kicker_en', 'label_video_kicker_dz', 'Video Section Kicker', 'LIVE • VIDEO', 'ཐད་སྟོན་གློག་བརྙན།'],
                                         ['label_video_title_en', 'label_video_title_dz', 'Video Section Title', 'Watch Bhutan, as the day unfolds', 'འབྲུག་གི་གནས་སྟངས་ཐད་སྟོན་གཟིགས།'],
+                                        ['label_video_badge_en', 'label_video_badge_dz', 'Featured Videos Badge', 'FEATURED VIDEOS', 'བརྙན་འཕྲིན་བཞི།'],
                                         ['label_epaper_kicker_en', 'label_epaper_kicker_dz', 'e-Paper Kicker', 'PDF PUBLICATIONS', 'པི་ཌི་ཨེཕ་པར་སྐྲུན།'],
                                         ['label_epaper_title_en', 'label_epaper_title_dz', 'e-Paper Title', 'e-Paper', 'གློག་རིག་ཚགས་པར།'],
                                         ['label_archive_kicker_en', 'label_archive_kicker_dz', 'Archive Kicker', 'PAST EDITIONS', 'ཚགས་པར་མཛོད་ཁང་།'],
                                         ['label_archive_title_en', 'label_archive_title_dz', 'Archive Title', 'Explore Archive', 'མཛོད་ཁང་འཚོལ་ཞིབ།'],
+                                        ['label_archive_btn_en', 'label_archive_btn_dz', 'Archive Search Button', 'Search Archive', 'མཛོད་ཁང་འཚོལ་ཞིབ།'],
                                         ['footer_newsletter_title_en', 'footer_newsletter_title_dz', 'Footer Newsletter Heading', 'Morning Newsletter', 'དྲོ་པའི་གསར་འཕྲིན།'],
                                     ];
                                 @endphp

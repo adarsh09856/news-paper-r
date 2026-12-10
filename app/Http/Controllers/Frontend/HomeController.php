@@ -113,14 +113,58 @@ class HomeController extends Controller
         $latestdesk5 = $desk5Name !== '' ? $this->categoryLatest($desk5Name, $deskItemLimit + 2) : collect();
         $latestdesk6 = $desk6Name !== '' ? $this->categoryLatest($desk6Name, $deskItemLimit + 2) : collect();
 
+        $editionDatesLimit = max(1, min(10, (int) newsroomSetting('home_edition_dates_count', 5)));
+        $perEditionLimit = max(4, min(25, (int) newsroomSetting('home_per_edition_count', 12)));
+
         $archiveEditionDates = News::where('status', 1)
             ->whereNotNull('date')
             ->select('date')
             ->distinct()
             ->orderByDesc('date')
-            ->limit(7)
+            ->limit(max(7, $editionDatesLimit))
             ->pluck('date')
             ->values();
+
+        $editionDates = $archiveEditionDates->take($editionDatesLimit)->values();
+
+        $editionBuckets = [];
+        foreach ($editionDates as $edDate) {
+            $editionBuckets[] = News::join('newssubcategories', 'news.subcategory_id', '=', 'newssubcategories.id')
+                ->join('newscategories', 'newssubcategories.category_id', '=', 'newscategories.id')
+                ->join('users', 'news.reporter_id', '=', 'users.id')
+                ->select(
+                    'news.id', 'news.title', 'news.dzongkha_title', 'news.dzongkha_summary', 'news.dzongkha_description', 'news.summary',
+                    'news.image', 'news.date', 'news.location', 'news.created_at', 'news.viewers', 'news.translation_reviewed',
+                    'newssubcategories.name as news_subcategory',
+                    'newscategories.name as news_category',
+                    'newscategories.dzongkha_name as news_category_dz',
+                    'newscategories.slug as news_categoryslug',
+                    DB::raw("CONCAT(users.first_name,' ',users.last_name) AS reporter_name")
+                )
+                ->where('news.status', 1)
+                ->where('news.date', $edDate)
+                ->orderByRaw("CASE WHEN newscategories.slug = 'special-news' THEN 0 WHEN newscategories.slug = 'national-news' THEN 1 WHEN newscategories.slug = 'world-news' THEN 2 WHEN newscategories.slug = 'english-news' THEN 3 ELSE 4 END ASC")
+                ->orderByDesc('news.id')
+                ->take($perEditionLimit)
+                ->get()
+                ->values();
+        }
+
+        // Round-robin interleave stories across all active editions so All Editions showcases every date
+        $editionFeedStories = collect();
+        $seenFeedIds = [];
+        $maxBucketLen = 0;
+        foreach ($editionBuckets as $bucket) {
+            $maxBucketLen = max($maxBucketLen, $bucket->count());
+        }
+        for ($slot = 0; $slot < $maxBucketLen; $slot++) {
+            foreach ($editionBuckets as $bucket) {
+                if (isset($bucket[$slot]) && ! isset($seenFeedIds[$bucket[$slot]->id])) {
+                    $seenFeedIds[$bucket[$slot]->id] = true;
+                    $editionFeedStories->push($bucket[$slot]);
+                }
+            }
+        }
         $latestnewspolitics = $this->categoryLatest('Dzongkhag', 6);
         $latestnewslifestyle = $this->categoryLatest('Culture', 6);
         $latestnewsentertainment = $this->categoryLatest('Entertainment', 4);
@@ -215,6 +259,7 @@ class HomeController extends Controller
             'latestnewseducation', 'latestVideoGalleries', 'landscapeAdsList',
             'desk1Name', 'desk2Name', 'desk3Name', 'desk4Name', 'desk5Name', 'desk6Name',
             'latestdesk5', 'latestdesk6', 'deskItemLimit', 'archiveEditionDates',
+            'editionDates', 'editionFeedStories',
             'latestReviewNews', 'features', 'recentComments', 'latestBlogs',
             'bhutanReporters', 'bhutanEventsList', 'bhutanEpapersList',
             'activePoll', 'newsroomSettings', 'breakingList'

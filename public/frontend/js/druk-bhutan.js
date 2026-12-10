@@ -453,23 +453,72 @@
     list.appendChild(wrap);
   }
 
+  var activeTodayCat = 'All';
+  var activeTodayDate = 'All';
+  var todayExpandedAll = false;
+
+  function applyTodayFilters() {
+    var grid = document.getElementById('druk-today-grid');
+    var cards = document.querySelectorAll('[data-story-card]');
+    if (!cards.length) return;
+    var limit = parseInt((grid && grid.getAttribute('data-today-limit')) || '15', 10);
+    var useLimit = (activeTodayCat === 'All' && activeTodayDate === 'All' && !todayExpandedAll);
+    var totalMatched = 0;
+    var shown = 0;
+    cards.forEach(function (card) {
+      var cCat = card.getAttribute('data-story-cat') || '';
+      var cDate = card.getAttribute('data-story-date') || '';
+      var match = (activeTodayCat === 'All' || cCat === activeTodayCat)
+        && (activeTodayDate === 'All' || cDate === activeTodayDate);
+      if (match) {
+        totalMatched++;
+        if (!useLimit || shown < limit) {
+          card.style.display = '';
+          shown++;
+        } else {
+          card.style.display = 'none';
+        }
+      } else {
+        card.style.display = 'none';
+      }
+    });
+    var emptyMsg = document.getElementById('druk-today-empty');
+    if (emptyMsg) emptyMsg.hidden = totalMatched > 0;
+    var moreBtn = document.getElementById('druk-today-show-all');
+    if (moreBtn) {
+      moreBtn.hidden = !(useLimit && totalMatched > shown);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', applyTodayFilters);
+
   document.addEventListener('click', function (e) {
     var pill = e.target.closest('[data-filter-cat]');
     if (pill) {
-      var cat = pill.getAttribute('data-filter-cat');
+      activeTodayCat = pill.getAttribute('data-filter-cat') || 'All';
       document.querySelectorAll('[data-filter-cat]').forEach(function (p) {
         var on = p === pill;
         p.classList.toggle('is-active', on);
         p.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
-      var shown = 0;
-      document.querySelectorAll('[data-story-card]').forEach(function (card) {
-        var match = cat === 'All' || card.getAttribute('data-story-cat') === cat;
-        card.style.display = match ? '' : 'none';
-        if (match) shown++;
+      applyTodayFilters();
+    }
+
+    var datePill = e.target.closest('[data-filter-date]');
+    if (datePill) {
+      activeTodayDate = datePill.getAttribute('data-filter-date') || 'All';
+      document.querySelectorAll('[data-filter-date]').forEach(function (p) {
+        var on = p === datePill;
+        p.classList.toggle('is-active', on);
+        p.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
-      var emptyMsg = document.getElementById('druk-today-empty');
-      if (emptyMsg) emptyMsg.hidden = shown > 0;
+      applyTodayFilters();
+    }
+
+    var moreTrigger = e.target.closest('#druk-today-show-all');
+    if (moreTrigger) {
+      todayExpandedAll = true;
+      applyTodayFilters();
     }
 
     var dzPill = e.target.closest('[data-filter-dzongkhag]');
