@@ -48,8 +48,8 @@
                         <div class="druk-grid-cards">
                             @foreach($deskAds as $dAd)
                                 <a href="{{ route('advertisements.show', $dAd->id) }}" class="druk-card">
-                                    <div class="druk-card-media" style="background:#1B1210;aspect-ratio:16/9;">
-                                        <img src="{{ asset($dAd->landscape_image ?: 'public/uploads/images/bhutan/hero-dzong.webp') }}" alt="{{ $dAd->title }}" style="object-fit:contain;background:#1B1210;" loading="lazy">
+                                    <div class="druk-card-media">
+                                        <img src="{{ asset($dAd->landscape_image ?: 'public/uploads/images/bhutan/hero-dzong.webp') }}" alt="{{ $dAd->title }}" style="display:block;width:100%;height:auto;" loading="lazy">
                                     </div>
                                     <div class="druk-card-body">
                                         <span class="druk-badge-gold" style="margin-bottom:0.4rem;" data-en="SPONSOR • OPEN" data-dz="ཁ་ཕྱེ་ལྟ་བ།">SPONSOR • OPEN</span>

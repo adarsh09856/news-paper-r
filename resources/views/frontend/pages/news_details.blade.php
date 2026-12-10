@@ -78,9 +78,9 @@
                 'readMinutes' => $readMinutes,
             ])
 
-            {{-- Lead Article Photo (Auto-Fit Uncropped) --}}
-            <figure style="margin:0 0 1.35rem;border-radius:0.5rem;overflow:hidden;border:1px solid var(--line);background:#F4EFE4;">
-                <img src="{{ $leadImg }}" alt="{{ $getnews->title }}" fetchpriority="high" loading="eager" style="width:100%;height:auto;max-height:540px;object-fit:contain;object-position:center;margin-inline:auto;">
+            {{-- Lead Article Photo (Full Natural Proportion with Rounded Corners) --}}
+            <figure style="margin:0 0 1.35rem;border-radius:0.65rem;overflow:hidden;border:1px solid var(--line);">
+                <img src="{{ $leadImg }}" alt="{{ $getnews->title }}" fetchpriority="high" loading="eager" style="display:block;width:100%;height:auto;border-radius:0.65rem;">
             </figure>
 
             {{-- Bilingual Key Takeaways Card --}}

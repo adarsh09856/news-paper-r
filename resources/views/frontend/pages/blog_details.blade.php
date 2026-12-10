@@ -41,8 +41,8 @@
                 'readMinutes' => $readMinutes ?? 3,
             ])
 
-            <figure style="margin:0 0 1.25rem;border-radius:0.5rem;overflow:hidden;border:1px solid var(--line);background:#F4EFE4;">
-                <img src="{{ $blogImg }}" alt="{{ $blog->title }}" fetchpriority="high" loading="eager" style="width:100%;height:auto;max-height:540px;object-fit:contain;object-position:center;margin-inline:auto;">
+            <figure style="margin:0 0 1.25rem;border-radius:0.65rem;overflow:hidden;border:1px solid var(--line);">
+                <img src="{{ $blogImg }}" alt="{{ $blog->title }}" fetchpriority="high" loading="eager" style="display:block;width:100%;height:auto;border-radius:0.65rem;">
             </figure>
 
             @if(newsroomFeature('enable_article_reading_tools', true) && (!empty($blog->summary) || !empty($blog->dzongkha_summary)))
@@ -106,7 +106,7 @@
                     <div class="druk-grid-cards">
                         @foreach($relatedBlogs as $relBlog)
                             <a href="{{ route('blog.details', ['id' => $relBlog->id, 'slug' => \Illuminate\Support\Str::slug($relBlog->title)]) }}" class="druk-card">
-                                <div class="druk-card-media" style="height:8.5rem;">
+                                <div class="druk-card-media">
                                     <img src="{{ asset(primaryArticleImage($relBlog->image, 'public/uploads/images/bhutan/mask-dance.webp')) }}" alt="{{ $relBlog->title }}" loading="lazy" width="380" height="200">
                                 </div>
                                 <div class="druk-card-body" style="padding:0.85rem;">

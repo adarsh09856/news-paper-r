@@ -38,10 +38,10 @@
             {{ $lang === 'dz' && !empty($ad->dzongkha_title) ? $ad->dzongkha_title : ($ad->title ?: 'Partner Advertisement') }}
         </h1>
 
-        <figure style="margin:0 0 1.5rem;border:1px solid var(--line);border-radius:0.55rem;overflow:hidden;background:#1B1210;">
+        <figure style="margin:0 0 1.5rem;border:1px solid var(--line);border-radius:0.65rem;overflow:hidden;">
             <img src="{{ $imgUrl }}"
                  alt="{{ $ad->title ?: 'Advertisement Banner' }}"
-                 style="width:100%;height:auto;max-height:760px;object-fit:contain;object-position:center;margin-inline:auto;">
+                 style="display:block;width:100%;height:auto;border-radius:0.65rem;">
         </figure>
 
         @if(!empty($ad->description) || !empty($ad->dzongkha_description))
@@ -83,8 +83,8 @@
             <div class="druk-grid-cards">
                 @foreach($otherAds as $oAd)
                     <a href="{{ route('advertisements.show', $oAd->id) }}" class="druk-card">
-                        <div class="druk-card-media" style="background:#1B1210;">
-                            <img src="{{ asset($oAd->landscape_image ?: 'public/uploads/images/bhutan/hero-dzong.webp') }}" alt="{{ $oAd->title }}" style="object-fit:contain;background:#1B1210;">
+                        <div class="druk-card-media">
+                            <img src="{{ asset($oAd->landscape_image ?: 'public/uploads/images/bhutan/hero-dzong.webp') }}" alt="{{ $oAd->title }}" style="display:block;width:100%;height:auto;">
                         </div>
                         <div class="druk-card-body">
                             <strong class="font-display" style="font-size:0.94rem;color:var(--ink);" data-en="{{ $oAd->title }}" data-dz="{{ $oAd->dzongkha_title ?: $oAd->title }}">

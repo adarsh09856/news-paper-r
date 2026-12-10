@@ -24,7 +24,7 @@
                 <div style="font-size:0.82rem;color:var(--muted);margin-bottom:1rem;">
                     ✍ {{ $photogallery->reporter_name }} • {{ optional($photogallery->created_at)->format('d M Y') }}
                 </div>
-                <img src="{{ asset($photogallery->image) }}" alt="{{ $photogallery->title }}" fetchpriority="high" loading="eager" style="width:100%;max-height:540px;object-fit:contain;object-position:center;background:#F4EFE4;border-radius:0.45rem;margin-bottom:1rem;">
+                <img src="{{ asset($photogallery->image) }}" alt="{{ $photogallery->title }}" fetchpriority="high" loading="eager" style="display:block;width:100%;height:auto;border-radius:0.65rem;margin-bottom:1rem;">
                 <p class="druk-prose" style="font-size:1.02rem;line-height:1.7;">{{ $photogallery->description }}</p>
             </article>
 

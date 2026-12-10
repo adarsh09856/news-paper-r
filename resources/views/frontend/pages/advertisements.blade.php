@@ -32,10 +32,10 @@
     <div class="druk-grid-cards" style="margin-top:1.25rem;">
         @forelse($ads as $ad)
             <article class="druk-card">
-                <a href="{{ route('advertisements.show', $ad->id) }}" class="druk-card-media" style="display:block;background:#1B1210;aspect-ratio:16/9;">
+                <a href="{{ route('advertisements.show', $ad->id) }}" class="druk-card-media" style="display:block;">
                     <img src="{{ asset($ad->landscape_image ?: 'public/uploads/images/bhutan/hero-dzong.webp') }}"
                          alt="{{ $ad->title ?: 'Partner Advertisement' }}"
-                         style="width:100%;height:100%;object-fit:contain;object-position:center;background:#1B1210;"
+                         style="display:block;width:100%;height:auto;"
                          loading="lazy">
                 </a>
                 <div class="druk-card-body">
