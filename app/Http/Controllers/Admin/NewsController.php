@@ -114,17 +114,17 @@ class NewsController extends Controller
             }
         }
 
-        $data['title']                = $enTitle ?: $dzTitle;
-        $data['dzongkha_title']       = $dzTitle ?: null;
+        $data['title']                = mb_substr($enTitle ?: $dzTitle, 0, 250);
+        $data['dzongkha_title']       = $dzTitle ? mb_substr($dzTitle, 0, 250) : null;
         $data['dzongkha_summary']     = $dzSummary ?: null;
         $data['dzongkha_description'] = $dzDescription ?: null;
         $data['translation_reviewed'] = $request->boolean('translation_reviewed') ? 1 : 0;
-        $data['location']             = $request->input('location') ?: 'Thimphu';
-        $data['summary']              = $enSummary ?: $dzSummary;
+        $data['location']             = mb_substr((string) ($request->input('location') ?: 'Thimphu'), 0, 250);
+        $data['summary']              = mb_substr($enSummary ?: $dzSummary, 0, 250);
         $data['description']          = $enDescription ?: $dzDescription;
         $data['subcategory_id']       = $request->subcategory_id;
         $data['date']                 = $request->filled('date') ? date('Y-m-d', strtotime($request->date)) : date('Y-m-d');
-        $data['tags']                 = $request->input('tags') ?: 'Bhutan,Dzongkha,News,' . $data['location'];
+        $data['tags']                 = rtrim(mb_substr((string) ($request->input('tags') ?: 'Bhutan,Dzongkha,News,' . $data['location']), 0, 48), ', ');
         $data['speciality_id']        = $request->input('speciality_id') ?: (optional(Newsspeciality::first())->id ?? 1);
         $data['reporter_id']          = $request->input('reporter_id') ?: Auth::user()->id;
         $data['meta_keyword']         = $request->input('meta_keyword') ?: $data['title'];
@@ -232,17 +232,17 @@ class NewsController extends Controller
             }
         }
 
-        $data['title']                = $enTitle ?: $dzTitle;
-        $data['dzongkha_title']       = $dzTitle ?: null;
+        $data['title']                = mb_substr($enTitle ?: $dzTitle, 0, 250);
+        $data['dzongkha_title']       = $dzTitle ? mb_substr($dzTitle, 0, 250) : null;
         $data['dzongkha_summary']     = $dzSummary ?: null;
         $data['dzongkha_description'] = $dzDescription ?: null;
         $data['translation_reviewed'] = $request->boolean('translation_reviewed') ? 1 : 0;
-        $data['location']             = $request->input('location', $news->location ?? 'Thimphu');
-        $data['summary']              = $enSummary ?: $dzSummary;
+        $data['location']             = mb_substr((string) $request->input('location', $news->location ?? 'Thimphu'), 0, 250);
+        $data['summary']              = mb_substr($enSummary ?: $dzSummary, 0, 250);
         $data['description']          = $enDescription ?: $dzDescription;
         $data['subcategory_id']     = $request->subcategory_id;
         $data['date']               = date('Y-m-d', strtotime($request->date));
-        $data['tags']               = $request->tags;
+        $data['tags']               = rtrim(mb_substr((string) $request->tags, 0, 48), ', ');
         $data['speciality_id']      = $request->speciality_id;
         $data['reporter_id']        = $request->reporter_id;
         $data['meta_keyword']       = $request->meta_keyword;

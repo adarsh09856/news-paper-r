@@ -210,11 +210,16 @@ class GyalchiFiveEditionsSeeder extends Seeder
                 $imageValue = $existing->image;
             }
 
+            $cleanDzTitle = mb_substr(drukSanitizeDzongkhaText($item['dzongkha_title']), 0, 250);
+            $cleanTitle = mb_substr(trim($item['title']), 0, 250);
+            $cleanSummary = mb_substr(trim($item['summary']), 0, 250);
+            $cleanTags = rtrim(mb_substr(trim($item['tags']), 0, 48), ', ');
+
             $payload = [
                 'subcategory_id' => $subId,
-                'title' => $item['title'],
-                'dzongkha_title' => drukSanitizeDzongkhaText($item['dzongkha_title']),
-                'summary' => $item['summary'],
+                'title' => $cleanTitle,
+                'dzongkha_title' => $cleanDzTitle,
+                'summary' => $cleanSummary,
                 'dzongkha_summary' => drukSanitizeDzongkhaText($item['dzongkha_summary']),
                 'description' => $item['description'],
                 'dzongkha_description' => drukSanitizeDzongkhaText($item['dzongkha_description']),
@@ -222,13 +227,13 @@ class GyalchiFiveEditionsSeeder extends Seeder
                 'translation_reviewed' => 1,
                 'breaking_news' => ! empty($item['breaking']) ? 1 : 0,
                 'date' => $item['date'],
-                'location' => $item['location'],
-                'tags' => $item['tags'],
+                'location' => mb_substr(trim($item['location']), 0, 250),
+                'tags' => $cleanTags,
                 'speciality_id' => $specId,
                 'reporter_id' => $userId,
                 'image' => $imageValue,
                 'user_id' => $userId,
-                'meta_keyword' => $item['tags'],
+                'meta_keyword' => mb_substr(trim($item['tags']), 0, 250),
                 'meta_description' => $item['summary'],
                 'viewers' => $existing ? $existing->viewers : ($item['views'] ?? (2400 + (($idx * 173) % 4500))),
             ];
