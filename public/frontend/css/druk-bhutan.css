@@ -45,6 +45,7 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: calc(3.75rem + env(safe-area-inset-top, 0px));
   -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
 }
 
 body.druk-body {
@@ -54,6 +55,7 @@ body.druk-body {
   font-family: var(--font-sans);
   line-height: 1.55;
   overflow-wrap: break-word;
+  overflow-x: clip;
   padding-top: env(safe-area-inset-top, 0px);
 }
 
@@ -643,17 +645,17 @@ textarea:focus-visible {
 /* Native popover drawer on mobile */
 #druk-mobile-drawer[popover] {
   margin: 0;
-  inset: auto;
-  top: 96px;
-  left: 0;
-  right: 0;
+  inset: env(safe-area-inset-top, 0px) 0 auto 0;
   width: 100%;
   max-width: 100%;
+  max-height: 85dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border: 0;
   border-top: 1px solid rgba(255, 255, 255, 0.2);
   background: var(--maroon-deep);
   color: #FFFFFF;
-  padding: 1rem;
+  padding: 0.9rem;
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
 }
 
@@ -664,15 +666,17 @@ textarea:focus-visible {
 #druk-mobile-drawer.is-fallback-open {
   display: block;
   position: fixed;
-  top: 96px;
+  top: env(safe-area-inset-top, 0px);
   left: 0;
   right: 0;
+  max-height: 85dvh;
+  overflow-y: auto;
   z-index: 60;
 }
 
 .druk-mobile-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
   gap: 0.45rem;
 }
 
@@ -1145,6 +1149,28 @@ textarea:focus-visible {
   color: #FFFFFF;
 }
 
+.druk-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1.2rem;
+  border: 1px solid var(--maroon);
+  color: var(--maroon);
+  background: transparent;
+  border-radius: 9999px;
+  font-weight: 800;
+  font-size: 0.8rem;
+  cursor: pointer;
+  min-height: 40px;
+  transition: background-color 0.16s, color 0.16s;
+}
+
+.druk-btn-outline:hover {
+  background: var(--maroon);
+  color: #FFFFFF;
+}
+
 /* 8. Today's News & Filter Pills */
 .druk-pills-row {
   display: flex;
@@ -1229,6 +1255,23 @@ textarea:focus-visible {
 @media (min-width: 1024px) {
   .druk-broadsheet-split {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+  }
+}
+
+.druk-broadsheet-2 {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.druk-broadsheet-2 > * {
+  min-inline-size: 0;
+}
+
+@media (min-width: 900px) {
+  .druk-broadsheet-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
   }
 }
@@ -2095,6 +2138,11 @@ dialog.druk-dialog::backdrop {
   .druk-command-sidebar {
     grid-column: auto;
   }
+  .druk-hero-lead img {
+    min-height: 330px;
+    object-fit: cover;
+    object-position: center;
+  }
 }
 
 @media (max-width: 639px) {
@@ -2731,6 +2779,79 @@ dialog.druk-dialog::backdrop {
 .druk-prev-next-card:hover {
   border-color: var(--maroon);
   transform: translateY(-1px);
+}
+
+.druk-prose-rich table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.druk-prose-rich img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+}
+
+@media (max-width: 639px) {
+  .druk-container {
+    padding-inline: 0.75rem;
+  }
+  .druk-topbar-inner {
+    padding-block: 0.4rem;
+    gap: 0.45rem;
+  }
+  .druk-topbar-actions {
+    gap: 0.4rem;
+  }
+  .druk-lang-btn {
+    padding: 0.25rem 0.56rem;
+    font-size: 0.68rem;
+  }
+  .druk-ticker-badge {
+    padding: 0.38rem 0.58rem;
+    font-size: 0.66rem;
+  }
+  .druk-ticker-stage {
+    padding: 0.38rem 0.55rem;
+    gap: 0.4rem;
+  }
+  .druk-ticker-text {
+    font-size: 0.8rem;
+  }
+  .druk-sec-title {
+    font-size: clamp(1.24rem, 3.2vw + 0.35rem, 1.85rem);
+  }
+  .druk-panel-white,
+  .druk-panel-maroon,
+  .druk-poll-box,
+  .druk-desk-container {
+    padding: 0.95rem;
+  }
+  .druk-rate-box {
+    padding: 0.85rem;
+  }
+  .druk-live-stage {
+    min-height: 220px;
+  }
+  .druk-play-circle {
+    width: 52px;
+    height: 52px;
+  }
+  .druk-card-body {
+    padding: 0.85rem;
+  }
+  .druk-ad-slide {
+    flex: 0 0 clamp(240px, 84%, 340px);
+  }
+  .druk-back-top {
+    bottom: 0.65rem;
+    right: 0.65rem;
+    padding: 0.42rem 0.72rem;
+    font-size: 0.68rem;
+    opacity: 0.92;
+  }
 }
 
 @media print {

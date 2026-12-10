@@ -206,7 +206,7 @@
                         <div class="druk-grid-cards">
                             @foreach($relatedgetsnews as $rel)
                                 <a href="{{ $articleUrl($rel, $catSlug) }}" class="druk-card">
-                                    <div class="druk-card-media" style="height:8.5rem;">
+                                    <div class="druk-card-media">
                                         <img src="{{ asset(primaryArticleImage($rel->image, 'public/uploads/images/bhutan/mask-dance.webp')) }}" alt="{{ $rel->title }}" loading="lazy" width="380" height="200">
                                         @if(!empty($rel->location))
                                             <span class="druk-card-cat">{{ $rel->location }}</span>
