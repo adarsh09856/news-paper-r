@@ -1613,12 +1613,14 @@ textarea:focus-visible {
   border-radius: 0.35rem;
   border: 1px solid #D9C389;
   background: #FFFFFF;
+  color: var(--ink);
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 0.5rem;
   margin-top: 0.5rem;
 }
 
@@ -2543,10 +2545,9 @@ dialog.druk-dialog::backdrop {
   margin-top: 0.25rem;
 }
 
-/* Below-the-fold Performance Deferral */
+/* Below-the-fold sections render immediately to prevent blank scroll gaps or skipped paints */
 .druk-deferred-band {
-  content-visibility: auto;
-  contain-intrinsic-size: auto none auto 520px;
+  content-visibility: visible;
 }
 
 /* 15. Modern Article & Post View UX, Reading Progress, Toolbar & Copy Feedback */

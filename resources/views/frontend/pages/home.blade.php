@@ -290,7 +290,7 @@
                     @endphp
                     <a href="{{ $articleUrl($wItem) }}" class="druk-wire-item">
                         <div class="druk-wire-thumb">
-                            <img src="{{ $wImg }}" alt="{{ $wItem->title }}" loading="lazy">
+                            <img src="{{ $wImg }}" alt="{{ $wItem->title }}" decoding="async">
                         </div>
                         <div style="min-width:0;">
                             <div class="druk-wire-meta-row">
@@ -505,7 +505,7 @@
                          data-search-text="{{ $story->title }} {{ $story->dzongkha_title }} {{ $story->news_category }} {{ $story->location }} {{ $story->date }}">
                     <div class="druk-card-media">
                         <a href="{{ $storyHref }}">
-                            <img src="{{ $cardImg }}" alt="{{ $story->title }}" loading="lazy" width="420" height="240">
+                            <img src="{{ $cardImg }}" alt="{{ $story->title }}" decoding="async">
                         </a>
                         <span class="druk-card-cat" data-en="{{ strtoupper($story->news_category ?: 'NEWS') }}" data-dz="{{ $storyEnOnly ? strtoupper($story->news_category) : ($story->news_category_dz ?: strtoupper($story->news_category ?: 'NEWS')) }}">
                             {{ ($lang === 'dz' && !$storyEnOnly) ? ($story->news_category_dz ?: $story->news_category) : strtoupper($story->news_category ?: 'NEWS') }}
@@ -579,7 +579,7 @@
                             @php $leadEnOnly = $forceEn || $isEnglishItem($lead); @endphp
                             <article class="druk-desk-lead">
                                 <a href="{{ $articleUrl($lead) }}" class="druk-desk-lead-img">
-                                    <img src="{{ asset(primaryArticleImage($lead->image, $desk['fallback'])) }}" alt="{{ $lead->title }}" loading="lazy" width="460" height="280">
+                                    <img src="{{ asset(primaryArticleImage($lead->image, $desk['fallback'])) }}" alt="{{ $lead->title }}" decoding="async">
                                 </a>
                                 <div style="min-width:0;">
                                     <span class="druk-badge-gold">{{ $lead->location ?: 'Bhutan' }} • {{ $lead->date ? date('d M', strtotime($lead->date)) : 'Today' }}</span>
@@ -848,7 +848,7 @@
                 <article class="druk-card">
                     <div class="druk-epaper-cover" style="height:auto;padding:0;overflow:hidden;position:relative;border-radius:var(--radius-card) var(--radius-card) 0 0;">
                         @if(!empty($epaper->cover_image))
-                            <img src="{{ asset($epaper->cover_image) }}" alt="{{ $epaper->title }}" loading="lazy" style="display:block;width:100%;height:auto;">
+                            <img src="{{ asset($epaper->cover_image) }}" alt="{{ $epaper->title }}" decoding="async" style="display:block;width:100%;height:auto;">
                             <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(26,18,14,0.92) 8%,rgba(26,18,14,0.28) 48%,transparent 100%);padding:0.9rem;display:flex;flex-direction:column;justify-content:flex-end;">
                                 <span style="font-size:0.64rem;letter-spacing:0.12em;color:var(--gold-light);font-weight:900;">
                                     {{ optional($epaper->edition_date)->format('d M Y') }} • {{ $epaper->pages_count }}P
