@@ -1468,7 +1468,6 @@ textarea:focus-visible {
   font-size: 0.85rem;
   color: var(--muted);
   margin: 0.5rem 0 0;
-  flex: 1;
 }
 
 .druk-card-link {
@@ -2454,6 +2453,7 @@ dialog.druk-dialog::backdrop {
 .druk-grid-cards {
   display: grid;
   gap: 1.15rem;
+  align-items: start;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
 }
 
