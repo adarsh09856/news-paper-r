@@ -67,7 +67,17 @@ Route::post('/news-tip',[NewsroomController::class,'submitNewsTip'])->name('news
 Route::post('/poll/vote',[NewsroomController::class,'votePoll'])->name('poll.vote');
 Route::get('/archive/search',[NewsroomController::class,'searchArchive'])->name('archive.search');
 Route::get('/blog/read/{id}/{slug?}',[NewsroomController::class,'blogDetails'])->name('blog.details');
+Route::get('/epaper/subscribe',[NewsroomController::class,'epaperSubscribeIndex'])->name('epaper.subscribe');
+Route::post('/epaper/subscribe-request',[NewsroomController::class,'epaperSubscribeStore'])->name('epaper.subscribe.store');
+Route::post('/epaper/subscriber-access',[NewsroomController::class,'epaperSubscriberVerify'])->name('epaper.subscriber.access');
+Route::post('/epaper/subscriber-signout',[NewsroomController::class,'epaperSubscriberSignout'])->name('epaper.subscriber.signout');
+Route::get('/epaper/read/{epaper}',[NewsroomController::class,'epaperRead'])->name('epaper.read');
+Route::get('/epaper/stream/{epaper}',[NewsroomController::class,'epaperStream'])->name('epaper.stream');
 Route::get('/epaper/download/{epaper}',[NewsroomController::class,'trackEpaperDownload'])->name('epaper.download');
+
+Route::get('/advertisements',[NewsroomController::class,'advertisementsIndex'])->name('advertisements.index');
+Route::get('/advertising',[NewsroomController::class,'advertisementsIndex'])->name('advertisements.directory');
+Route::get('/advertisement/{advertisement}',[NewsroomController::class,'advertisementShow'])->name('advertisements.show');
 //route search
 Route::get('/search',[SearchController::class,'maanSearch'])->name('search');
 
@@ -337,6 +347,10 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function (){
         Route::delete('/polls/{poll}', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'pollsDestroy'])->name('polls.destroy');
 
         Route::get('/epapers', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'epapersIndex'])->name('epapers');
+        Route::post('/epapers/settings', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'epapersSettingsUpdate'])->name('epapers.settings');
+        Route::post('/epapers/subscribers', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'epaperSubscriberStore'])->name('epapers.subscribers.store');
+        Route::put('/epapers/subscribers/{subscription}', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'epaperSubscriberUpdate'])->name('epapers.subscribers.update');
+        Route::delete('/epapers/subscribers/{subscription}', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'epaperSubscriberDestroy'])->name('epapers.subscribers.destroy');
         Route::post('/epapers', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'epapersStore'])->name('epapers.store');
         Route::put('/epapers/{epaper}', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'epapersUpdate'])->name('epapers.update');
         Route::delete('/epapers/{epaper}', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'epapersDestroy'])->name('epapers.destroy');

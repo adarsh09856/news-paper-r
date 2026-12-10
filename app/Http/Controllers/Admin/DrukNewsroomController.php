@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\BhutanEvent;
 use App\Models\Epaper;
+use App\Models\EpaperSubscription;
 use App\Models\News;
 use App\Models\Newscategory;
 use App\Models\Newscomment;
@@ -81,6 +82,26 @@ class DrukNewsroomController extends Controller
                 );
             }
         }
+
+        if ($request->hasFile('masthead_banner_image')) {
+            $request->validate([
+                'masthead_banner_image' => 'image|mimes:jpeg,png,jpg,webp,svg|max:4096',
+            ]);
+            $dir = base_path('public/uploads/images/gyalchi');
+            File::ensureDirectoryExists($dir);
+            $file = $request->file('masthead_banner_image');
+            $name = 'masthead_banner_' . date('YmdHis') . '.' . $file->getClientOriginalExtension();
+            $file->move($dir, $name);
+            NewsroomSetting::updateOrCreate(
+                ['key' => 'masthead_banner_image'],
+                ['value' => 'public/uploads/images/gyalchi/' . $name, 'group_name' => 'masthead']
+            );
+        }
+
+        NewsroomSetting::updateOrCreate(
+            ['key' => 'masthead_use_image_banner'],
+            ['value' => $request->boolean('masthead_use_image_banner') ? '1' : '0', 'group_name' => 'features']
+        );
 
         recordNewsroomAudit('newsroom.settings_updated', 'NewsroomSetting', 'all', 'Updated Druk Gi Khabar masthead, weather & editor content');
         $this->setSuccess('Updated');
@@ -399,7 +420,112 @@ class DrukNewsroomController extends Controller
     public function epapersIndex()
     {
         $epapers = Epaper::orderByDesc('edition_date')->orderByDesc('id')->paginate(12);
-        return view('admin.pages.newsroom.epapers', compact('epapers'));
+        $subscriptions = EpaperSubscription::orderByDesc('id')->paginate(20, ['*'], 'sub_page');
+        $settingsMap = newsroomSettingsAll();
+        return view('admin.pages.newsroom.epapers', compact('epapers', 'subscriptions', 'settingsMap'));
+    }
+
+    public function epapersSettingsUpdate(Request $request)
+    {
+        NewsroomSetting::updateOrCreate(
+            ['key' => 'epaper_require_subscription'],
+            ['value' => $request->boolean('epaper_require_subscription') ? '1' : '0', 'group_name' => 'epaper']
+        );
+
+        foreach (['epaper_plan_price', 'epaper_plan_name_en', 'epaper_plan_name_dz', 'epaper_payment_instructions_en', 'epaper_payment_instructions_dz'] as $k) {
+            if ($request->has($k)) {
+                NewsroomSetting::updateOrCreate(
+                    ['key' => $k],
+                    ['value' => trim((string) $request->input($k, '')), 'group_name' => 'epaper']
+                );
+            }
+        }
+
+        recordNewsroomAudit('epaper.settings_updated', 'NewsroomSetting', 'epaper', 'Updated paid e-Paper subscription gate & pricing');
+        $this->setSuccess('Updated');
+        return redirect()->route('admin.newsroom.epapers');
+    }
+
+    public function epaperSubscriberStore(Request $request)
+    {
+        $validated = $request->validate([
+            'subscriber_name' => 'required|string|max:160',
+            'email' => 'required|email|max:160',
+            'phone' => 'nullable|string|max:60',
+            'plan_name' => 'nullable|string|max:120',
+            'amount_ngultrum' => 'nullable|integer|min:0',
+            'payment_method' => 'nullable|string|max:80',
+            'payment_reference' => 'nullable|string|max:160',
+            'expires_at' => 'nullable|date',
+            'status' => 'required|in:pending,active,expired,rejected',
+        ]);
+
+        $sub = EpaperSubscription::create([
+            'subscriber_name' => trim($validated['subscriber_name']),
+            'email' => strtolower(trim($validated['email'])),
+            'phone' => trim((string) ($validated['phone'] ?? '')) ?: null,
+            'plan_name' => $validated['plan_name'] ?: newsroomSetting('epaper_plan_name_en', 'Annual Digital e-Paper Subscription'),
+            'amount_ngultrum' => (int) ($validated['amount_ngultrum'] ?? 500),
+            'payment_method' => $validated['payment_method'] ?: 'Direct / Admin Added',
+            'payment_reference' => trim((string) ($validated['payment_reference'] ?? '')) ?: ('ADMIN-' . date('YmdHis')),
+            'status' => $validated['status'],
+            'starts_at' => now()->toDateString(),
+            'expires_at' => $validated['expires_at'] ?: now()->addYear()->toDateString(),
+            'approved_by' => trim(auth()->user()->first_name . ' ' . auth()->user()->last_name),
+        ]);
+
+        recordNewsroomAudit('epaper_sub.created', 'EpaperSubscription', $sub->id, 'Added e-Paper subscriber: ' . $sub->email . ' (' . $sub->status . ')');
+        $this->setSuccess('Inserted');
+        return redirect()->route('admin.newsroom.epapers');
+    }
+
+    public function epaperSubscriberUpdate(Request $request, EpaperSubscription $subscription)
+    {
+        $action = $request->input('quick_action', '');
+        if ($action === 'activate') {
+            $subscription->update([
+                'status' => 'active',
+                'starts_at' => $subscription->starts_at ?: now()->toDateString(),
+                'expires_at' => $subscription->expires_at && $subscription->expires_at->isFuture()
+                    ? $subscription->expires_at->toDateString()
+                    : now()->addYear()->toDateString(),
+                'approved_by' => trim(auth()->user()->first_name . ' ' . auth()->user()->last_name),
+            ]);
+        } elseif ($action === 'extend_year') {
+            $base = $subscription->expires_at && $subscription->expires_at->isFuture() ? $subscription->expires_at : now();
+            $subscription->update([
+                'status' => 'active',
+                'starts_at' => $subscription->starts_at ?: now()->toDateString(),
+                'expires_at' => $base->copy()->addYear()->toDateString(),
+                'approved_by' => trim(auth()->user()->first_name . ' ' . auth()->user()->last_name),
+            ]);
+        } elseif ($action === 'suspend') {
+            $subscription->update(['status' => 'expired']);
+        } else {
+            $validated = $request->validate([
+                'status' => 'required|in:pending,active,expired,rejected',
+                'expires_at' => 'nullable|date',
+                'admin_notes' => 'nullable|string|max:1000',
+            ]);
+            $subscription->update([
+                'status' => $validated['status'],
+                'expires_at' => $validated['expires_at'] ?: $subscription->expires_at,
+                'admin_notes' => $validated['admin_notes'] ?? $subscription->admin_notes,
+                'approved_by' => trim(auth()->user()->first_name . ' ' . auth()->user()->last_name),
+            ]);
+        }
+
+        recordNewsroomAudit('epaper_sub.updated', 'EpaperSubscription', $subscription->id, 'Updated e-Paper subscriber #' . $subscription->id . ' status=' . $subscription->status);
+        $this->setSuccess('Updated');
+        return redirect()->route('admin.newsroom.epapers');
+    }
+
+    public function epaperSubscriberDestroy(EpaperSubscription $subscription)
+    {
+        recordNewsroomAudit('epaper_sub.deleted', 'EpaperSubscription', $subscription->id, 'Deleted subscriber: ' . $subscription->email);
+        $subscription->delete();
+        $this->setSuccess('Deleted');
+        return redirect()->route('admin.newsroom.epapers');
     }
 
     public function epapersStore(Request $request)
@@ -445,6 +571,7 @@ class DrukNewsroomController extends Controller
             'pdf_path' => $pdfPath,
             'cover_image' => $coverPath,
             'is_featured' => $request->boolean('is_featured', false),
+            'is_free' => $request->boolean('is_free', false),
             'status' => $request->boolean('status', true),
         ]);
 
@@ -496,6 +623,7 @@ class DrukNewsroomController extends Controller
         $epaper->pages_count = $validated['pages_count'];
         $epaper->language_label = $validated['language_label'] ?: 'Dzongkha & English';
         $epaper->summary = $validated['summary'] ?? $epaper->summary;
+        $epaper->is_free = $request->boolean('is_free', false);
         $epaper->status = $request->boolean('status', true);
         $epaper->save();
 

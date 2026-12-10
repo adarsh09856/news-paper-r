@@ -37,6 +37,33 @@
                 </div>
             </div>
 
+            @if(strtolower((string) $newscategorysingle->slug) === 'announcement')
+                @php $deskAds = landscapeAds(); @endphp
+                @if($deskAds->isNotEmpty())
+                    <section style="margin-bottom:1.75rem;padding-bottom:1.5rem;border-bottom:2px solid var(--line);" aria-label="Featured partner advertisements">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+                            <strong style="font-size:0.85rem;color:var(--maroon);letter-spacing:0.08em;" data-en="PARTNER ADVERTISEMENTS & BANNERS" data-dz="ཚོང་བསྒྲགས་དང་འབོད་བརྡ།">PARTNER ADVERTISEMENTS &amp; BANNERS</strong>
+                            <a href="{{ route('advertisements.index') }}" class="druk-head-action" data-en="Open Ads Directory →" data-dz="ཚོང་བསྒྲགས་ངོས་ལྟ་བ། →">Open Ads Directory →</a>
+                        </div>
+                        <div class="druk-grid-cards">
+                            @foreach($deskAds as $dAd)
+                                <a href="{{ route('advertisements.show', $dAd->id) }}" class="druk-card">
+                                    <div class="druk-card-media" style="background:#1B1210;aspect-ratio:16/9;">
+                                        <img src="{{ asset($dAd->landscape_image ?: 'public/uploads/images/bhutan/hero-dzong.webp') }}" alt="{{ $dAd->title }}" style="object-fit:contain;background:#1B1210;" loading="lazy">
+                                    </div>
+                                    <div class="druk-card-body">
+                                        <span class="druk-badge-gold" style="margin-bottom:0.4rem;" data-en="SPONSOR • OPEN" data-dz="ཁ་ཕྱེ་ལྟ་བ།">SPONSOR • OPEN</span>
+                                        <h3 class="druk-card-title" data-en="{{ $dAd->title }}" data-dz="{{ $dAd->dzongkha_title ?: $dAd->title }}">
+                                            {{ $lang === 'dz' && !empty($dAd->dzongkha_title) ? $dAd->dzongkha_title : $dAd->title }}
+                                        </h3>
+                                    </div>
+                                </a>
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
+            @endif
+
             <div class="druk-grid-cards">
                 @forelse($allnews as $news)
                     @php

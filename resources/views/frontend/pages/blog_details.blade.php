@@ -41,15 +41,8 @@
                 'readMinutes' => $readMinutes ?? 3,
             ])
 
-            @if(newsroomFeature('enable_article_ads', true) && isset($adSlot) && !empty($adSlot->before_post_ads))
-                <div style="margin-bottom:1.25rem;border:1px dashed var(--gold);border-radius:0.45rem;overflow:hidden;background:var(--paper);padding:0.5rem;text-align:center;">
-                    <div class="druk-ad-label" style="margin-bottom:0.35rem;">— SPONSORED —</div>
-                    {!! $adSlot->before_post_ads !!}
-                </div>
-            @endif
-
-            <figure style="margin:0 0 1.25rem;border-radius:0.5rem;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/9;">
-                <img src="{{ $blogImg }}" alt="{{ $blog->title }}" fetchpriority="high" loading="eager" style="width:100%;height:100%;object-fit:cover;">
+            <figure style="margin:0 0 1.25rem;border-radius:0.5rem;overflow:hidden;border:1px solid var(--line);background:#F4EFE4;">
+                <img src="{{ $blogImg }}" alt="{{ $blog->title }}" fetchpriority="high" loading="eager" style="width:100%;height:auto;max-height:540px;object-fit:contain;object-position:center;margin-inline:auto;">
             </figure>
 
             @if(newsroomFeature('enable_article_reading_tools', true) && (!empty($blog->summary) || !empty($blog->dzongkha_summary)))

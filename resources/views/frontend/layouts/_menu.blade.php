@@ -83,21 +83,25 @@
             @endif
 
             @if($showEpaperBtn)
-                @if($latestEpaper)
+                @if($latestEpaper && hasActiveEpaperAccess($latestEpaper))
+                    <a href="{{ route('epaper.read', $latestEpaper->id) }}"
+                       class="druk-btn-white"
+                       data-en="e-Paper"
+                       data-dz="གློག་རིག་ཚགས་པར།">
+                        {{ $lang === 'dz' ? 'གློག་རིག་ཚགས་པར།' : 'e-Paper' }}
+                    </a>
+                @elseif($latestEpaper)
                     <button type="button"
                             class="druk-btn-white"
-                            data-open-dialog="druk-epaper-dialog"
-                            data-epaper-title="{{ $latestEpaper->title }}"
-                            data-epaper-dz="{{ $latestEpaper->dzongkha_title ?: 'འབྲུག་གི་གནས་ཚུལ།' }}"
-                            data-epaper-meta="{{ optional($latestEpaper->edition_date)->format('d F Y') }} • {{ $latestEpaper->pages_count }} pages • {{ $latestEpaper->language_label }}"
-                            data-epaper-summary="{{ $latestEpaper->summary }}"
-                            data-epaper-url="{{ route('epaper.download', $latestEpaper->id) }}"
-                            data-en="e-Paper"
-                            data-dz="གློག་རིག་ཚགས་པར།">
-                        {{ $lang === 'dz' ? 'གློག་རིག་ཚགས་པར།' : 'e-Paper' }}
+                            data-open-dialog="druk-epaper-gate-dialog"
+                            data-gate-title="{{ $latestEpaper->title }}"
+                            data-gate-edition="{{ $latestEpaper->id }}"
+                            data-en="🔒 e-Paper"
+                            data-dz="🔒 གློག་རིག་ཚགས་པར།">
+                        {{ $lang === 'dz' ? '🔒 གློག་རིག་ཚགས་པར།' : '🔒 e-Paper' }}
                     </button>
                 @else
-                    <a href="{{ route('home') }}#epaper" class="druk-btn-white" data-en="e-Paper" data-dz="གློག་རིག་ཚགས་པར།">{{ $lang === 'dz' ? 'གློག་རིག་ཚགས་པར།' : 'e-Paper' }}</a>
+                    <a href="{{ route('epaper.subscribe') }}" class="druk-btn-white" data-en="e-Paper" data-dz="གློག་རིག་ཚགས་པར།">{{ $lang === 'dz' ? 'གློག་རིག་ཚགས་པར།' : 'e-Paper' }}</a>
                 @endif
             @endif
         </div>

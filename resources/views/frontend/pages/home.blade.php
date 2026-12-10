@@ -233,9 +233,6 @@
                                 {{ ($lang === 'dz' && !$heroEnOnly && !empty($heroLead->dzongkha_title)) ? $heroLead->dzongkha_title : $heroLead->title }}
                             </a>
                         </h2>
-                        <p class="druk-hero-summary" data-en="{{ \Illuminate\Support\Str::limit($heroLead->summary, 115) }}" data-dz="{{ $heroEnOnly ? \Illuminate\Support\Str::limit($heroLead->summary, 115) : \Illuminate\Support\Str::limit($heroLead->dzongkha_summary ?: $heroLead->summary, 115) }}">
-                            {{ ($lang === 'dz' && !$heroEnOnly && !empty($heroLead->dzongkha_summary)) ? \Illuminate\Support\Str::limit($heroLead->dzongkha_summary, 115) : \Illuminate\Support\Str::limit($heroLead->summary, 115) }}
-                        </p>
                         <div class="druk-hero-cta">
                             @php
                                 $heroReadEn = newsroomSetting('label_hero_read_en', 'Read the story');
@@ -377,7 +374,10 @@
                 <div class="druk-kicker" data-en="{{ $advKickerEn }}" data-dz="{{ $advKickerDz }}">{{ $lang === 'dz' ? $advKickerDz : $advKickerEn }}</div>
                 <h2 class="druk-sec-title" style="font-size:clamp(1.25rem,2.2vw,1.6rem);" data-en="{{ $advTitleEn }}" data-dz="{{ $advTitleDz }}">{{ $lang === 'dz' ? $advTitleDz : $advTitleEn }}</h2>
             </div>
-            <div style="display:flex;align-items:center;gap:0.45rem;">
+            <div style="display:flex;align-items:center;gap:0.65rem;">
+                <a href="{{ route('advertisements.index') }}" class="druk-head-action" data-en="All Advertisements →" data-dz="ཚོང་བསྒྲགས་ཆ་ཚང་། →">
+                    {{ $lang === 'dz' ? 'ཚོང་བསྒྲགས་ཆ་ཚང་། →' : 'All Advertisements →' }}
+                </a>
                 <span data-carousel-status class="visually-hidden"></span>
                 <button type="button" class="druk-carousel-btn" data-carousel-dir="prev" aria-label="Scroll advertisers left">‹</button>
                 <button type="button" class="druk-carousel-btn" data-carousel-dir="next" aria-label="Scroll advertisers right">›</button>
@@ -388,16 +388,13 @@
             @forelse(($landscapeAdsList ?? collect()) as $adItem)
                 @php
                     $adImg = asset($adItem->landscape_image ?: 'public/uploads/images/bhutan/hero-dzong.webp');
-                    $adUrl = !empty($adItem->target_url) ? $adItem->target_url : route('contactus');
-                    $isExternal = str_starts_with($adUrl, 'http');
+                    $adHref = route('advertisements.show', $adItem->id);
                 @endphp
-                <a href="{{ $adUrl }}"
-                   class="druk-ad-slide"
-                   @if($isExternal) target="_blank" rel="noopener noreferrer" @endif>
+                <a href="{{ $adHref }}" class="druk-ad-slide">
                     <img src="{{ $adImg }}" alt="{{ $adItem->title ?: 'Partner advertisement' }}" loading="lazy" width="384" height="216">
                     <div class="druk-ad-slide-scrim" aria-hidden="true"></div>
                     <div class="druk-ad-slide-body">
-                        <span class="druk-badge-gold" style="font-size:0.56rem;padding:0.14rem 0.42rem;" data-en="SPONSOR" data-dz="ཚོང་བསྒྲགས།">{{ $lang === 'dz' ? 'ཚོང་བསྒྲགས།' : 'SPONSOR' }}</span>
+                        <span class="druk-badge-gold" style="font-size:0.56rem;padding:0.14rem 0.42rem;" data-en="SPONSOR • VIEW" data-dz="ཚོང་བསྒྲགས་ལྟ་བ།">{{ $lang === 'dz' ? 'ཚོང་བསྒྲགས་ལྟ་བ།' : 'SPONSOR • VIEW' }}</span>
                         @if(!empty($adItem->title) || !empty($adItem->dzongkha_title))
                             <p style="font-size:0.8rem;font-weight:800;line-height:1.28;margin:0.3rem 0 0;color:#FFFFFF;"
                                data-en="{{ $adItem->title ?: $adItem->dzongkha_title }}"
@@ -408,7 +405,7 @@
                     </div>
                 </a>
             @empty
-                <a href="{{ route('contactus') }}" class="druk-ad-slide">
+                <a href="{{ route('advertisements.index') }}" class="druk-ad-slide">
                     <img src="{{ asset('public/uploads/images/bhutan/hero-dzong.webp') }}" alt="Advertise with Druk Gi Khabar" loading="lazy" width="384" height="216">
                     <div class="druk-ad-slide-scrim" aria-hidden="true"></div>
                     <div class="druk-ad-slide-body">
@@ -821,53 +818,85 @@
                 <div class="druk-kicker" data-en="{{ $epKickerEn }}" data-dz="{{ $epKickerDz }}">{{ $lang === 'dz' ? $epKickerDz : $epKickerEn }}</div>
                 <h2 class="druk-sec-title" data-en="{{ $epTitleEn }}" data-dz="{{ $epTitleDz }}">{{ $lang === 'dz' ? $epTitleDz : $epTitleEn }}</h2>
             </div>
-            <span class="druk-head-action" data-en="{{ $bhutanEpapersList->count() }} Editions Available" data-dz="པར་སྐྲུན་ {{ $bhutanEpapersList->count() }} ཐོབ་ཚུགས།">{{ $lang === 'dz' ? ('པར་སྐྲུན་ ' . $bhutanEpapersList->count() . ' ཐོབ་ཚུགས།') : ($bhutanEpapersList->count() . ' Editions Available') }}</span>
+            <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+                @if(newsroomFeature('epaper_require_subscription', true))
+                    @if(hasActiveEpaperAccess())
+                        <a href="{{ route('epaper.subscribe') }}" class="druk-badge-gold" style="background:#059669;color:#FFFFFF;" data-en="✓ SUBSCRIBER UNLOCKED" data-dz="✓ མངགས་ཉོ་ཁ་ཕྱེ་ཡོད།">
+                            {{ $lang === 'dz' ? '✓ མངགས་ཉོ་ཁ་ཕྱེ་ཡོད།' : '✓ SUBSCRIBER UNLOCKED' }}
+                        </a>
+                    @else
+                        <a href="{{ route('epaper.subscribe') }}" class="druk-btn-gold" style="min-height:34px;padding:0.35rem 0.85rem;font-size:0.74rem;" data-en="🔒 Subscribe ({{ newsroomSetting('epaper_plan_price', 'Nu. 500/Yr') }})" data-dz="🔒 མངགས་ཉོ་འབད། ({{ newsroomSetting('epaper_plan_price', 'Nu. 500/Yr') }})">
+                            {{ $lang === 'dz' ? ('🔒 མངགས་ཉོ་འབད། (' . newsroomSetting('epaper_plan_price', 'Nu. 500/Yr') . ')') : ('🔒 Subscribe (' . newsroomSetting('epaper_plan_price', 'Nu. 500/Yr') . ')') }}
+                        </a>
+                    @endif
+                @endif
+                <span class="druk-head-action" data-en="{{ $bhutanEpapersList->count() }} Editions Available" data-dz="པར་སྐྲུན་ {{ $bhutanEpapersList->count() }} ཐོབ་ཚུགས།">{{ $lang === 'dz' ? ('པར་སྐྲུན་ ' . $bhutanEpapersList->count() . ' ཐོབ་ཚུགས།') : ($bhutanEpapersList->count() . ' Editions Available') }}</span>
+            </div>
         </div>
 
         <div class="druk-grid-4">
             @foreach($bhutanEpapersList->take($epaperCount) as $idx => $epaper)
+                @php $epUnlocked = hasActiveEpaperAccess($epaper); @endphp
                 <article class="druk-card">
-                    <div class="druk-epaper-cover" style="height:14.5rem;padding:0;overflow:hidden;position:relative;">
+                    <div class="druk-epaper-cover" style="height:14.5rem;padding:0;overflow:hidden;position:relative;background:#1B1210;">
                         @if(!empty($epaper->cover_image))
-                            <img src="{{ asset($epaper->cover_image) }}" alt="{{ $epaper->title }}" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:top center;">
-                            <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(26,18,14,0.92) 8%,rgba(26,18,14,0.35) 55%,rgba(26,18,14,0.08) 100%);padding:0.9rem;display:flex;flex-direction:column;justify-content:flex-end;">
+                            <img src="{{ asset($epaper->cover_image) }}" alt="{{ $epaper->title }}" loading="lazy" style="width:100%;height:100%;object-fit:contain;object-position:center;background:#1B1210;">
+                            <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(26,18,14,0.92) 8%,rgba(26,18,14,0.28) 48%,transparent 100%);padding:0.9rem;display:flex;flex-direction:column;justify-content:flex-end;">
                                 <span style="font-size:0.64rem;letter-spacing:0.12em;color:var(--gold-light);font-weight:900;">
                                     {{ optional($epaper->edition_date)->format('d M Y') }} • {{ $epaper->pages_count }}P
+                                    @if(!$epUnlocked) • 🔒 PAID @elseif(!empty($epaper->is_free)) • FREE @endif
                                 </span>
-                                <div class="font-display" style="font-size:0.98rem;color:#FFFFFF;font-weight:800;line-height:1.25;margin-top:0.2rem;"
+                                <div class="font-display" style="font-size:0.92rem;color:#FFFFFF;font-weight:800;line-height:1.25;margin-top:0.2rem;"
                                      data-en="{{ $epaper->title }}"
                                      data-dz="{{ $epaper->dzongkha_title ?: $epaper->title }}">
                                     {{ ($lang === 'dz' && !empty($epaper->dzongkha_title)) ? $epaper->dzongkha_title : $epaper->title }}
                                 </div>
                             </div>
                         @else
-                            <div style="padding:1rem;height:100%;display:flex;flex-direction:column;justify-content:space-between;">
+                            <div style="padding:1rem;height:100%;display:flex;flex-direction:column;justify-content:space-between;background:var(--paper);">
                                 <span style="font-size:0.65rem;letter-spacing:0.12em;color:var(--maroon);font-weight:900;">
                                     GYALCHI SARSHOG • {{ optional($epaper->edition_date)->format('d M Y') }}
                                 </span>
-                                <div class="font-display" style="font-size:1.1rem;color:var(--maroon-deep);font-weight:800;">{{ $epaper->title }}</div>
+                                <div class="font-display" style="font-size:1.05rem;color:var(--maroon-deep);font-weight:800;">{{ $epaper->title }}</div>
                                 <div style="display:flex;justify-content:space-between;font-size:0.72rem;font-weight:700;color:var(--muted);">
                                     <span>{{ $epaper->pages_count }} pages</span>
-                                    <span>{{ $epaper->downloads_count }} reads</span>
+                                    <span>{{ $epUnlocked ? ($epaper->downloads_count . ' reads') : '🔒 Paid Only' }}</span>
                                 </div>
                             </div>
                         @endif
                     </div>
                     <div style="padding:0.85rem;display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
-                        <button type="button"
-                                class="druk-btn-maroon"
-                                style="min-height:38px;padding:0.4rem 0.6rem;font-size:0.74rem;"
-                                data-open-dialog="druk-epaper-dialog"
-                                data-epaper-title="{{ $epaper->title }}"
-                                data-epaper-dz="{{ $epaper->dzongkha_title ?: 'རྒྱལ་སྤྱི་གསར་ཤོག།' }}"
-                                data-epaper-meta="{{ optional($epaper->edition_date)->format('d F Y') }} • {{ $epaper->pages_count }} pages • {{ $epaper->language_label }}"
-                                data-epaper-summary="{{ $epaper->summary }}"
-                                data-epaper-url="{{ route('epaper.download', $epaper->id) }}"
-                                data-en="Read PDF"
-                                data-dz="ལྷག་ནི།">
-                            {{ $lang === 'dz' ? 'ལྷག་ནི།' : 'Read PDF' }}
-                        </button>
-                        <a href="{{ route('epaper.download', $epaper->id) }}" class="druk-btn-gold" style="min-height:38px;padding:0.4rem 0.6rem;font-size:0.74rem;" data-en="Download PDF" data-dz="ཕབ་ལེན།">{{ $lang === 'dz' ? 'ཕབ་ལེན།' : 'Download PDF' }}</a>
+                        @if($epUnlocked)
+                            <a href="{{ route('epaper.read', $epaper->id) }}"
+                               class="druk-btn-maroon"
+                               style="min-height:38px;padding:0.4rem 0.6rem;font-size:0.74rem;text-align:center;"
+                               data-en="Read PDF"
+                               data-dz="ལྷག་ནི།">
+                                {{ $lang === 'dz' ? 'ལྷག་ནི།' : 'Read PDF' }}
+                            </a>
+                            <a href="{{ route('epaper.download', $epaper->id) }}" class="druk-btn-gold" style="min-height:38px;padding:0.4rem 0.6rem;font-size:0.74rem;text-align:center;" data-en="Download PDF" data-dz="ཕབ་ལེན།">{{ $lang === 'dz' ? 'ཕབ་ལེན།' : 'Download PDF' }}</a>
+                        @else
+                            <button type="button"
+                                    class="druk-btn-maroon"
+                                    style="min-height:38px;padding:0.4rem 0.6rem;font-size:0.74rem;"
+                                    data-open-dialog="druk-epaper-gate-dialog"
+                                    data-gate-title="{{ $epaper->title }}"
+                                    data-gate-edition="{{ $epaper->id }}"
+                                    data-en="🔒 Read PDF"
+                                    data-dz="🔒 ལྷག་ནི།">
+                                {{ $lang === 'dz' ? '🔒 ལྷག་ནི།' : '🔒 Read PDF' }}
+                            </button>
+                            <button type="button"
+                                    class="druk-btn-gold"
+                                    style="min-height:38px;padding:0.4rem 0.6rem;font-size:0.74rem;"
+                                    data-open-dialog="druk-epaper-gate-dialog"
+                                    data-gate-title="{{ $epaper->title }}"
+                                    data-gate-edition="{{ $epaper->id }}"
+                                    data-en="🔒 Download"
+                                    data-dz="🔒 ཕབ་ལེན།">
+                                {{ $lang === 'dz' ? '🔒 ཕབ་ལེན།' : '🔒 Download' }}
+                            </button>
+                        @endif
                     </div>
                 </article>
             @endforeach

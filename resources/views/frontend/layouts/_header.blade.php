@@ -1,7 +1,9 @@
 @php
     $lang = session('druk_locale', 'dz');
-    $mastheadDz = newsroomSetting('masthead_dz', 'རྒྱལ་སྤྱི་གསར་ཤོག། • འབྲུག་གི་གནས་ཚུལ།');
-    $mastheadEn = newsroomSetting('masthead_en', 'GYALCHI SARSHOG • DRUK GI KHABAR');
+    $useImageBanner = newsroomFeature('masthead_use_image_banner', true);
+    $bannerImage = newsroomSetting('masthead_banner_image', 'public/uploads/images/gyalchi/gyalchi-header-banner.jpg');
+    $mastheadDz = newsroomSetting('masthead_dz', 'རྒྱལ་སྤྱི་གསར་ཤོག།');
+    $mastheadEn = newsroomSetting('masthead_en', 'GYALCHI SARSHOG');
     $taglineEn = newsroomSetting('tagline_en', 'Truth • Culture • Gross National Happiness');
     $taglineDz = newsroomSetting('tagline_dz', 'བདེན་པ། ལམ་སྲོལ། དགའ་སྐྱིད།');
     $mastheadLocation = newsroomSetting('masthead_location', 'THIMPHU • BHUTAN');
@@ -16,37 +18,50 @@
 @endphp
 <header class="druk-masthead">
     <div class="pattern" aria-hidden="true"></div>
-    <div class="druk-container druk-masthead-inner">
-        <div class="druk-masthead-side-left">
-            <span style="font-weight:800;color:var(--maroon);">{{ $mastheadLocation }}</span>
-            <span>{{ $mastheadDate }}</span>
-            <span>{{ $editionVolume }}</span>
+    @if($useImageBanner && !empty($bannerImage))
+        <div class="druk-masthead-banner">
+            <a href="{{ route('home') }}" class="druk-masthead-banner-link" aria-label="{{ $mastheadEn }} — Home">
+                <img src="{{ asset($bannerImage) }}"
+                     alt="{{ $mastheadEn }} • {{ $mastheadDz }}"
+                     class="druk-masthead-banner-img"
+                     fetchpriority="high"
+                     width="1240"
+                     height="145">
+            </a>
         </div>
-
-        <div class="druk-masthead-center">
-            <div class="druk-masthead-est">
-                <span class="rule" aria-hidden="true"></span>
-                <span>EST. • {{ $mastheadLocation }}</span>
-                <span class="rule" aria-hidden="true"></span>
+    @else
+        <div class="druk-container druk-masthead-inner">
+            <div class="druk-masthead-side-left">
+                <span style="font-weight:800;color:var(--maroon);">{{ $mastheadLocation }}</span>
+                <span>{{ $mastheadDate }}</span>
+                <span>{{ $editionVolume }}</span>
             </div>
 
-            <a href="{{ route('home') }}" style="display:inline-block;">
-                <p class="druk-masthead-dz" data-no-translate>{{ $mastheadDz }}</p>
-                <h1 class="druk-masthead-en">{{ $mastheadEn }}</h1>
-            </a>
+            <div class="druk-masthead-center">
+                <div class="druk-masthead-est">
+                    <span class="rule" aria-hidden="true"></span>
+                    <span>EST. • {{ $mastheadLocation }}</span>
+                    <span class="rule" aria-hidden="true"></span>
+                </div>
 
-            <p class="druk-masthead-tagline">
-                {{ $taglineEn }}
-                <span style="color:var(--gold);margin-inline:0.3rem;">•</span>
-                <span class="font-dz" data-no-translate>{{ $taglineDz }}</span>
-            </p>
-        </div>
+                <a href="{{ route('home') }}" style="display:inline-block;">
+                    <p class="druk-masthead-dz" data-no-translate>{{ $mastheadDz }}</p>
+                    <h1 class="druk-masthead-en">{{ $mastheadEn }}</h1>
+                </a>
 
-        <div class="druk-masthead-side-right">
-            <span style="font-weight:800;color:var(--maroon);">☀ {{ $weatherThimphu }} • {{ $weatherCondition }}</span>
-            <span>{{ $sunriseTime }}</span>
-            <span data-en="{{ $langBadgeEn }}" data-dz="{{ $langBadgeDz }}">{{ $lang === 'dz' ? $langBadgeDz : $langBadgeEn }}</span>
+                <p class="druk-masthead-tagline">
+                    {{ $taglineEn }}
+                    <span style="color:var(--gold);margin-inline:0.3rem;">•</span>
+                    <span class="font-dz" data-no-translate>{{ $taglineDz }}</span>
+                </p>
+            </div>
+
+            <div class="druk-masthead-side-right">
+                <span style="font-weight:800;color:var(--maroon);">☀ {{ $weatherThimphu }} • {{ $weatherCondition }}</span>
+                <span>{{ $sunriseTime }}</span>
+                <span data-en="{{ $langBadgeEn }}" data-dz="{{ $langBadgeDz }}">{{ $lang === 'dz' ? $langBadgeDz : $langBadgeEn }}</span>
+            </div>
         </div>
-    </div>
+    @endif
     <div class="pattern-thin" aria-hidden="true"></div>
 </header>

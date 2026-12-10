@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Models\Advertisement;
 use App\Models\Blog;
 use App\Models\Epaper;
+use App\Models\EpaperSubscription;
 use App\Models\News;
 use App\Models\NewsTip;
 use App\Models\Poll;
@@ -279,8 +281,156 @@ class NewsroomController extends Controller
         ));
     }
 
-    public function trackEpaperDownload(Epaper $epaper)
+    public function advertisementsIndex()
     {
+        $ads = Advertisement::where('status', 1)
+            ->where('ad_type', 'landscape')
+            ->orderBy('sort_order')
+            ->orderByDesc('id')
+            ->get();
+
+        return view('frontend.pages.advertisements', compact('ads'));
+    }
+
+    public function advertisementShow(Advertisement $advertisement)
+    {
+        if (! $advertisement->status) {
+            abort(404);
+        }
+
+        $otherAds = Advertisement::where('status', 1)
+            ->where('ad_type', 'landscape')
+            ->where('id', '!=', $advertisement->id)
+            ->orderBy('sort_order')
+            ->orderByDesc('id')
+            ->limit(6)
+            ->get();
+
+        return view('frontend.pages.advertisement_details', [
+            'ad' => $advertisement,
+            'otherAds' => $otherAds,
+        ]);
+    }
+
+    public function epaperSubscribeIndex(Request $request)
+    {
+        $hasAccess = hasActiveEpaperAccess();
+        $activeSub = currentEpaperSubscription();
+        $epapers = bhutanEpapers();
+        $requestedEditionId = $request->query('edition');
+
+        return view('frontend.pages.epaper_subscribe', compact('hasAccess', 'activeSub', 'epapers', 'requestedEditionId'));
+    }
+
+    public function epaperSubscribeStore(Request $request)
+    {
+        $validated = $request->validate([
+            'subscriber_name' => 'required|string|max:160',
+            'email' => 'required|email|max:160',
+            'phone' => 'required|string|max:60',
+            'payment_method' => 'nullable|string|max:80',
+            'payment_reference' => 'required|string|max:160',
+        ]);
+
+        EpaperSubscription::create([
+            'subscriber_name' => trim($validated['subscriber_name']),
+            'email' => strtolower(trim($validated['email'])),
+            'phone' => trim($validated['phone']),
+            'plan_name' => newsroomSetting('epaper_plan_name_en', 'Annual Digital e-Paper Subscription'),
+            'amount_ngultrum' => (int) preg_replace('/\D+/', '', (string) newsroomSetting('epaper_plan_price', '500')) ?: 500,
+            'payment_method' => $validated['payment_method'] ?: 'BoB mBoB',
+            'payment_reference' => trim($validated['payment_reference']),
+            'status' => 'pending',
+        ]);
+
+        return redirect()->route('epaper.subscribe')
+            ->with('epaper_success', 'Your paid subscription request has been received! Administration will verify your payment reference (' . $validated['payment_reference'] . ') and activate Read & Download access shortly.');
+    }
+
+    public function epaperSubscriberVerify(Request $request)
+    {
+        $validated = $request->validate([
+            'email' => 'required|email|max:160',
+            'phone' => 'nullable|string|max:60',
+        ]);
+
+        $email = strtolower(trim($validated['email']));
+        $phone = preg_replace('/\s+/', '', trim((string) ($validated['phone'] ?? '')));
+
+        $sub = EpaperSubscription::activeUnexpired()
+            ->whereRaw('LOWER(email) = ?', [$email])
+            ->orderByDesc('expires_at')
+            ->orderByDesc('id')
+            ->first();
+
+        if (! $sub) {
+            return redirect()->route('epaper.subscribe')
+                ->with('epaper_error', 'No active paid e-Paper subscription found for ' . $email . '. Please subscribe or wait for admin approval.');
+        }
+
+        if (! empty($sub->phone) && $phone !== '') {
+            $dbPhone = preg_replace('/\s+/', '', (string) $sub->phone);
+            if ($dbPhone !== '' && $dbPhone !== $phone) {
+                return redirect()->route('epaper.subscribe')
+                    ->with('epaper_error', 'Phone number does not match the registered subscription record for ' . $email . '.');
+            }
+        }
+
+        Session::put('druk_epaper_subscriber_email', $email);
+
+        return redirect()->route('epaper.subscribe')
+            ->with('epaper_success', 'Subscriber verified! All PDF Read & Download editions are now unlocked for this session.');
+    }
+
+    public function epaperSubscriberSignout()
+    {
+        Session::forget('druk_epaper_subscriber_email');
+        return redirect()->route('epaper.subscribe')
+            ->with('epaper_success', 'Signed out from subscriber e-Paper access.');
+    }
+
+    public function epaperRead(Epaper $epaper)
+    {
+        if (! hasActiveEpaperAccess($epaper)) {
+            return redirect()->route('epaper.subscribe', ['edition' => $epaper->id])
+                ->with('epaper_error', 'Paid subscription required to read e-Paper PDF editions. Sign in with an active subscription or subscribe below.');
+        }
+
+        return view('frontend.pages.epaper_reader', compact('epaper'));
+    }
+
+    public function epaperStream(Epaper $epaper)
+    {
+        if (! hasActiveEpaperAccess($epaper)) {
+            abort(403, 'Active paid e-Paper subscription required.');
+        }
+
+        if ($epaper->pdf_path && file_exists(base_path($epaper->pdf_path))) {
+            return response()->file(base_path($epaper->pdf_path), [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'inline; filename="' . \Illuminate\Support\Str::slug($epaper->title) . '.pdf"',
+            ]);
+        }
+
+        abort(404, 'PDF edition file not found.');
+    }
+
+    public function trackEpaperDownload(Request $request, Epaper $epaper)
+    {
+        if (! hasActiveEpaperAccess($epaper)) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'ok' => false,
+                    'requires_subscription' => true,
+                    'subscribe_url' => route('epaper.subscribe', ['edition' => $epaper->id]),
+                    'message' => 'Active paid subscription required to download e-Paper PDF.',
+                ], 403);
+            }
+
+            return redirect()->route('epaper.subscribe', ['edition' => $epaper->id])
+                ->with('epaper_error', 'Paid subscription required to download e-Paper PDF editions.');
+        }
+
         $epaper->increment('downloads_count');
 
         if ($epaper->pdf_path && file_exists(base_path($epaper->pdf_path))) {

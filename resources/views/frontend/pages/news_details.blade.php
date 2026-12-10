@@ -78,16 +78,9 @@
                 'readMinutes' => $readMinutes,
             ])
 
-            {{-- Admin Dynamic Before-Post Sponsor Slot --}}
-            @if(newsroomFeature('enable_article_ads', true) && $adSlot && !empty($adSlot->before_post_ads))
-                <div style="margin-bottom:1.25rem;border:1px dashed var(--gold);border-radius:0.45rem;overflow:hidden;background:var(--paper);padding:0.5rem;text-align:center;">
-                    <div class="druk-ad-label" style="margin-bottom:0.35rem;" data-en="— SPONSORED —" data-dz="— ཚོང་བསྒྲགས། —">— SPONSORED —</div>
-                    {!! $adSlot->before_post_ads !!}
-                </div>
-            @endif
-
-            <figure style="margin:0 0 1.35rem;border-radius:0.5rem;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/9;">
-                <img src="{{ $leadImg }}" alt="{{ $getnews->title }}" fetchpriority="high" loading="eager" style="width:100%;height:100%;object-fit:cover;">
+            {{-- Lead Article Photo (Auto-Fit Uncropped) --}}
+            <figure style="margin:0 0 1.35rem;border-radius:0.5rem;overflow:hidden;border:1px solid var(--line);background:#F4EFE4;">
+                <img src="{{ $leadImg }}" alt="{{ $getnews->title }}" fetchpriority="high" loading="eager" style="width:100%;height:auto;max-height:540px;object-fit:contain;object-position:center;margin-inline:auto;">
             </figure>
 
             {{-- Bilingual Key Takeaways Card --}}
@@ -172,14 +165,6 @@
                         </p>
                     </div>
                 </section>
-            @endif
-
-            {{-- Admin Dynamic After-Post Sponsor Slot --}}
-            @if(newsroomFeature('enable_article_ads', true) && $adSlot && !empty($adSlot->after_post_ads))
-                <div style="margin-top:1.5rem;border:1px dashed var(--gold);border-radius:0.45rem;overflow:hidden;background:var(--paper);padding:0.5rem;text-align:center;">
-                    <div class="druk-ad-label" style="margin-bottom:0.35rem;" data-en="— ADVERTISEMENT —" data-dz="— ཚོང་བསྒྲགས། —">— ADVERTISEMENT —</div>
-                    {!! $adSlot->after_post_ads !!}
-                </div>
             @endif
 
             {{-- Previous & Next Dispatch Navigation --}}

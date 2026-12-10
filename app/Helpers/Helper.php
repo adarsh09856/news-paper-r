@@ -293,6 +293,56 @@ function bhutanEpapers()
     return collect();
 }
 
+function currentEpaperSubscription()
+{
+    try {
+        if (! Schema::hasTable('epaper_subscriptions')) {
+            return null;
+        }
+        $emails = [];
+        if (\Illuminate\Support\Facades\Auth::guard('maanuser')->check()) {
+            $uEmail = strtolower(trim((string) \Illuminate\Support\Facades\Auth::guard('maanuser')->user()->email));
+            if ($uEmail !== '') {
+                $emails[] = $uEmail;
+            }
+        }
+        $sessEmail = strtolower(trim((string) session('druk_epaper_subscriber_email', '')));
+        if ($sessEmail !== '') {
+            $emails[] = $sessEmail;
+        }
+        $emails = array_values(array_unique(array_filter($emails)));
+        if (empty($emails)) {
+            return null;
+        }
+
+        return \App\Models\EpaperSubscription::activeUnexpired()
+            ->whereIn(\Illuminate\Support\Facades\DB::raw('LOWER(email)'), $emails)
+            ->orderByDesc('expires_at')
+            ->orderByDesc('id')
+            ->first();
+    } catch (Throwable) {
+        return null;
+    }
+}
+
+function hasActiveEpaperAccess($epaper = null): bool
+{
+    try {
+        if (! newsroomFeature('epaper_require_subscription', true)) {
+            return true;
+        }
+        if ($epaper && ! empty($epaper->is_free)) {
+            return true;
+        }
+        if (\Illuminate\Support\Facades\Auth::check()) {
+            return true;
+        }
+        return currentEpaperSubscription() !== null;
+    } catch (Throwable) {
+        return false;
+    }
+}
+
 function activePoll()
 {
     try {

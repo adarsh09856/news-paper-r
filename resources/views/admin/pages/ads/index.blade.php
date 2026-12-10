@@ -110,7 +110,7 @@
                                                                     <tr>
                                                                         <td>{{ $loop->iteration }}</td>
                                                                         <td><span class="badge badge-light border">{{ $lAd->sort_order ?? 0 }}</span></td>
-                                                                        <td><img src="{{ asset($lAd->landscape_image) }}" style="width:180px;height:100px;object-fit:cover;border-radius:4px;"></td>
+                                                                        <td><img src="{{ asset($lAd->landscape_image) }}" style="width:180px;height:100px;object-fit:contain;background:#1B1210;border-radius:4px;"></td>
                                                                         <td>
                                                                             <strong>{{ $lAd->title }}</strong>
                                                                             @if($lAd->dzongkha_title)
@@ -128,6 +128,9 @@
                                                                                        data-id="{{ $lAd->id }}"
                                                                                        data-title="{{ $lAd->title }}"
                                                                                        data-dztitle="{{ $lAd->dzongkha_title }}"
+                                                                                       data-desc="{{ $lAd->description }}"
+                                                                                       data-dzdesc="{{ $lAd->dzongkha_description }}"
+                                                                                       data-contact="{{ $lAd->contact_info }}"
                                                                                        data-url="{{ $lAd->target_url }}"
                                                                                        data-order="{{ $lAd->sort_order ?? 0 }}"
                                                                                        data-status="{{ $lAd->status ? 1 : 0 }}">
@@ -542,6 +545,18 @@
                             <input type="text" name="dzongkha_title" class="form-control" placeholder="e.g. འབྲུག་མཁའ་འགྲུལ་ལས་འཛིན།">
                         </div>
                         <div class="form-group">
+                            <label>{{ __('Full Notice / Ad Details (English)') }}</label>
+                            <textarea name="description" rows="2" class="form-control" placeholder="Full tender / campaign details displayed on the separate Ad page..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>{{ __('Dzongkha Details (optional)') }}</label>
+                            <textarea name="dzongkha_description" rows="2" class="form-control"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>{{ __('Contact / Reference Info') }}</label>
+                            <input type="text" name="contact_info" class="form-control" placeholder="Phone / Email / Office reference">
+                        </div>
+                        <div class="form-group">
                             <label>{{ __('Landscape Banner Image (16:9 Recommended)') }}</label>
                             <input type="file" name="landscape_image" class="form-control" required accept="image/*">
                         </div>
@@ -589,6 +604,18 @@
                             <input type="text" name="dzongkha_title" id="edit_l_dztitle" class="form-control">
                         </div>
                         <div class="form-group">
+                            <label>{{ __('Full Notice / Ad Details (English)') }}</label>
+                            <textarea name="description" id="edit_l_desc" rows="2" class="form-control"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>{{ __('Dzongkha Details (optional)') }}</label>
+                            <textarea name="dzongkha_description" id="edit_l_dzdesc" rows="2" class="form-control"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>{{ __('Contact / Reference Info') }}</label>
+                            <input type="text" name="contact_info" id="edit_l_contact" class="form-control">
+                        </div>
+                        <div class="form-group">
                             <label>{{ __('Replace Landscape Image (optional)') }}</label>
                             <input type="file" name="landscape_image" class="form-control" accept="image/*">
                         </div>
@@ -624,6 +651,9 @@
                 var id = $(this).data('id');
                 $('#edit_l_title').val($(this).data('title'));
                 $('#edit_l_dztitle').val($(this).data('dztitle'));
+                $('#edit_l_desc').val($(this).data('desc') || '');
+                $('#edit_l_dzdesc').val($(this).data('dzdesc') || '');
+                $('#edit_l_contact').val($(this).data('contact') || '');
                 $('#edit_l_url').val($(this).data('url'));
                 $('#edit_l_order').val($(this).data('order') || 0);
                 $('#edit_l_status').prop('checked', String($(this).data('status')) === '1');

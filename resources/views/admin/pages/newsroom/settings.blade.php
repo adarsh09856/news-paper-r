@@ -19,13 +19,26 @@
 
     <section class="content">
         <div class="container-fluid">
-            <form action="{{ route('admin.newsroom.settings.update') }}" method="POST">
+            <form action="{{ route('admin.newsroom.settings.update') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 <div class="row">
                     <div class="col-lg-6 mb-4">
                         <div class="card druk-glass-card h-100">
                             <div class="card-header"><h3 class="card-title font-weight-bold" style="color:#7A1C1C;">Masthead Identity &amp; Banner</h3></div>
                             <div class="card-body">
+                                <div class="form-group">
+                                    <label>Header Banner Logo Image (Official Graphic)</label>
+                                    @if(!empty($settingsMap['masthead_banner_image']))
+                                        <div class="mb-2 p-2 border rounded bg-light text-center">
+                                            <img src="{{ asset($settingsMap['masthead_banner_image']) }}" alt="Masthead Banner" style="max-height:78px;width:auto;max-width:100%;object-fit:contain;">
+                                        </div>
+                                    @endif
+                                    <input type="file" name="masthead_banner_image" accept="image/*" class="form-control mb-2">
+                                    <div class="custom-control custom-switch">
+                                        <input type="checkbox" class="custom-control-input" id="masthead_use_image_banner" name="masthead_use_image_banner" value="1" {{ (($settingsMap['masthead_use_image_banner'] ?? '1') === '1') ? 'checked' : '' }}>
+                                        <label class="custom-control-label font-weight-bold" for="masthead_use_image_banner">Use Full-Width Graphic Header Logo (replaces text masthead)</label>
+                                    </div>
+                                </div>
                                 <div class="form-group">
                                     <label>Dzongkha Masthead Title</label>
                                     <input type="text" name="masthead_dz" class="form-control" value="{{ $settingsMap['masthead_dz'] ?? 'འབྲུག་གི་གནས་ཚུལ།' }}">

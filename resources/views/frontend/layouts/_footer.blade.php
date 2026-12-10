@@ -156,8 +156,43 @@
     <div id="druk-saved-list" class="druk-dialog-body"></div>
 </dialog>
 
-{{-- Global e-Paper Modal Dialog --}}
-<dialog id="druk-epaper-dialog" class="druk-dialog" aria-labelledby="druk-epaper-dialog-title">
+{{-- Global Paid e-Paper Subscription Gate <dialog> --}}
+<dialog id="druk-epaper-gate-dialog" class="druk-dialog" closedby="any" aria-labelledby="druk-epaper-gate-title">
+    <div class="druk-dialog-head">
+        <div>
+            <div style="font-size:0.68rem;letter-spacing:0.2em;color:var(--gold-light);font-weight:800;">SUBSCRIBER ACCESS ONLY • མངགས་ཉོ་བ་རྐྱང་པ།</div>
+            <h1 id="druk-epaper-gate-title" class="font-display" data-gate-title style="margin:0.2rem 0 0;font-size:1.22rem;">e-Paper Paid Subscription Required</h1>
+        </div>
+        <button type="button" data-close-dialog style="background:rgba(255,255,255,0.15);color:#FFFFFF;border:0;width:36px;height:36px;border-radius:999px;cursor:pointer;font-size:1.1rem;" aria-label="Close subscription gate">✕</button>
+    </div>
+    <div class="druk-dialog-body">
+        <p style="margin:0 0 0.9rem;font-size:0.9rem;color:var(--ink);" data-en="Reading and downloading full Gyalchi Sarshog e-Paper PDFs requires an active Paid Subscription ({{ newsroomSetting('epaper_plan_price', 'Nu. 500 / Year') }})." data-dz="རྒྱལ་སྤྱི་གསར་ཤོག་གློག་རིག་ཚགས་པར་ལྷག་ནི་དང་ཕབ་ལེན་འབད་ནིའི་དོན་ལུ་ དངུལ་ཀྲམ་མངགས་ཉོ་དགོཔ་ཡོད།">
+            {{ $lang === 'dz'
+                ? 'རྒྱལ་སྤྱི་གསར་ཤོག་གློག་རིག་ཚགས་པར་ལྷག་ནི་དང་ཕབ་ལེན་འབད་ནིའི་དོན་ལུ་ དངུལ་ཀྲམ་མངགས་ཉོ་དགོཔ་ཡོད།'
+                : ('Reading and downloading full Gyalchi Sarshog e-Paper PDFs requires an active Paid Subscription (' . newsroomSetting('epaper_plan_price', 'Nu. 500 / Year') . ').') }}
+        </p>
+
+        <form action="{{ route('epaper.subscriber.access') }}" method="POST" style="background:var(--paper);border:1px solid var(--line);border-radius:0.45rem;padding:1rem;display:grid;gap:0.65rem;">
+            @csrf
+            <strong style="font-size:0.84rem;color:var(--maroon);" data-en="Already Paid? Unlock with Subscriber Email" data-dz="མངགས་ཉོ་ཟིན་ཡོད་ན་ གློག་འཕྲིན་ཁ་བྱང་བཙུགས་གནང་།">
+                {{ $lang === 'dz' ? 'མངགས་ཉོ་ཟིན་ཡོད་ན་ གློག་འཕྲིན་ཁ་བྱང་བཙུགས་གནང་།' : 'Already Paid? Unlock with Subscriber Email' }}
+            </strong>
+            <input type="email" name="email" required autofocus class="druk-input" placeholder="Subscribed Email Address">
+            <input type="text" name="phone" class="druk-input" placeholder="Phone Number (if registered)">
+            <button type="submit" class="druk-btn-maroon" data-en="Verify &amp; Unlock Access →" data-dz="ངོ་སྤྲོད་དང་ཁ་ཕྱེ། →">Verify &amp; Unlock Access →</button>
+        </form>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-top:1.15rem;">
+            <a href="{{ route('epaper.subscribe') }}" class="druk-btn-gold" data-en="Buy Annual Plan ({{ newsroomSetting('epaper_plan_price', 'Nu. 500 / Year') }}) →" data-dz="ལོ་བསྟར་མངགས་ཉོ་འབད། →">
+                {{ $lang === 'dz' ? 'ལོ་བསྟར་མངགས་ཉོ་འབད། →' : ('Buy Annual Plan (' . newsroomSetting('epaper_plan_price', 'Nu. 500 / Year') . ') →') }}
+            </a>
+            <button type="button" data-close-dialog class="druk-pill" data-en="Close" data-dz="སྒོ་རྒྱག">Close</button>
+        </div>
+    </div>
+</dialog>
+
+{{-- Global e-Paper Modal Dialog (Subscribers / Free Sample) --}}
+<dialog id="druk-epaper-dialog" class="druk-dialog" closedby="any" aria-labelledby="druk-epaper-dialog-title">
     <div class="druk-dialog-head">
         <div>
             <div style="font-size:0.68rem;letter-spacing:0.2em;color:var(--gold-light);font-weight:800;">DRUK GI KHABAR • E-PAPER EDITION</div>

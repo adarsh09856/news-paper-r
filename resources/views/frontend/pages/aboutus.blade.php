@@ -21,8 +21,8 @@
             <h2 class="druk-sec-title">{{ newsroomSetting('about_headline', 'Druk Gi Khabar • འབྲུག་གི་གནས་ཚུལ།') }}</h2>
             <div class="druk-sec-dz">{{ newsroomSetting('tagline_dz', 'བདེན་པ། ལམ་སྲོལ། དགའ་སྐྱིད།') }}</div>
 
-            <figure style="margin:1.5rem 0;border-radius:0.5rem;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/9;">
-                <img src="{{ asset('public/uploads/images/bhutan/hero-dzong.webp') }}" alt="Tashichho Dzong in Thimphu" fetchpriority="high" loading="eager" style="width:100%;height:100%;object-fit:cover;">
+            <figure style="margin:1.5rem 0;border-radius:0.5rem;overflow:hidden;border:1px solid var(--line);background:#F4EFE4;">
+                <img src="{{ asset('public/uploads/images/bhutan/hero-dzong.webp') }}" alt="Tashichho Dzong in Thimphu" fetchpriority="high" loading="eager" style="width:100%;height:auto;max-height:520px;object-fit:contain;object-position:center;margin-inline:auto;">
             </figure>
 
             <div class="druk-prose-rich">

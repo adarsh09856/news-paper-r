@@ -758,6 +758,10 @@
         if (dlgId === 'druk-saved-dialog') {
           renderSavedModal();
         }
+        if (openBtn.hasAttribute('data-gate-title')) {
+          var gt = dlg.querySelector('[data-gate-title]');
+          if (gt) gt.textContent = openBtn.getAttribute('data-gate-title') || 'e-Paper Paid Subscription Required';
+        }
         if (openBtn.hasAttribute('data-epaper-title')) {
           var t = dlg.querySelector('[data-modal-title]');
           var d = dlg.querySelector('[data-modal-date]');
@@ -808,6 +812,18 @@
       }
     }
   });
+
+  if (typeof HTMLDialogElement !== 'undefined' && !('closedBy' in HTMLDialogElement.prototype)) {
+    var outside = function (e, dialog) {
+      var r = dialog.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    document.querySelectorAll('dialog[closedby="any"]').forEach(function (dialog) {
+      var pressedOutside = false;
+      dialog.addEventListener('pointerdown', function (e) { pressedOutside = outside(e, dialog); });
+      dialog.addEventListener('pointerup', function (e) { if (pressedOutside && outside(e, dialog)) dialog.close(); });
+    });
+  }
 
   /* 12. Live Video Toggle Preview */
   var livePlayBtn = document.getElementById('druk-live-play-btn');

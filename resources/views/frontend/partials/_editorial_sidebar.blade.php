@@ -81,30 +81,20 @@
         </div>
     @endif
 
-    {{-- 4. Admin Dynamic Sponsor Ad Slot --}}
-    @if(newsroomFeature('enable_article_ads', true))
-        @if($sideAd && !empty($sideAd->sidebar_ads))
-            <div class="druk-panel-white" style="padding:0.9rem;">
-                <div class="druk-ad-label" style="margin-bottom:0.5rem;" data-en="— ADVERTISEMENT —" data-dz="— ཚོང་བསྒྲགས། —">— ADVERTISEMENT —</div>
-                <div style="border-radius:0.35rem;overflow:hidden;">{!! $sideAd->sidebar_ads !!}</div>
-            </div>
-        @else
-            <div class="druk-sponsor-sand" style="min-height:140px;">
-                <span style="font-size:0.64rem;letter-spacing:0.22em;color:var(--maroon);font-weight:800;">ADVERTISEMENT</span>
-                <h3 class="font-display" style="font-size:1.25rem;margin:0.35rem 0;">{{ newsroomSetting('top_sponsor_title', 'Fly with the colours of home.') }}</h3>
-                <a href="{{ route('contactus') }}" class="druk-btn-maroon" style="width:fit-content;min-height:36px;font-size:0.74rem;" data-en="Advertise Here" data-dz="ཚོང་བསྒྲགས་འཇོག">Advertise Here</a>
-            </div>
-        @endif
-    @endif
-
-    {{-- 5. Print & Digital e-Paper Card --}}
+    {{-- 4. Print & Digital e-Paper Card --}}
     @if(newsroomFeature('enable_epaper_section', true) && $sideEpaper)
+        @php $sideUnlocked = hasActiveEpaperAccess($sideEpaper); @endphp
         <div class="druk-panel-maroon">
             <div style="font-size:0.68rem;color:var(--gold-light);font-weight:800;letter-spacing:0.16em;">PRINT EDITION • PDF</div>
             <h3 class="font-display" style="font-size:1.3rem;margin:0.35rem 0;color:#FFFFFF;" data-en="{{ $sideEpaper->title }}" data-dz="{{ $sideEpaper->dzongkha_title ?: $sideEpaper->title }}">{{ $lang === 'dz' && !empty($sideEpaper->dzongkha_title) ? $sideEpaper->dzongkha_title : $sideEpaper->title }}</h3>
             <p style="font-size:0.82rem;color:rgba(255,255,255,0.8);margin:0 0 0.85rem;">{{ $sideEpaper->pages_count }} pages • {{ $sideEpaper->language_label }}</p>
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-                <a href="{{ route('epaper.download', $sideEpaper->id) }}" target="_blank" rel="noopener noreferrer" class="druk-btn-gold" data-en="Download PDF ↓" data-dz="PDF ཕབ་ལེན། ↓">{{ $lang === 'dz' ? 'PDF ཕབ་ལེན། ↓' : 'Download PDF ↓' }}</a>
+                @if($sideUnlocked)
+                    <a href="{{ route('epaper.read', $sideEpaper->id) }}" class="druk-btn-gold" data-en="Read PDF" data-dz="ལྷག་ནི།">{{ $lang === 'dz' ? 'ལྷག་ནི།' : 'Read PDF' }}</a>
+                    <a href="{{ route('epaper.download', $sideEpaper->id) }}" class="druk-cta-outline" style="font-size:0.75rem;padding:0.45rem 0.75rem;" data-en="Download ↓" data-dz="ཕབ་ལེན། ↓">{{ $lang === 'dz' ? 'ཕབ་ལེན། ↓' : 'Download ↓' }}</a>
+                @else
+                    <a href="{{ route('epaper.subscribe', ['edition' => $sideEpaper->id]) }}" class="druk-btn-gold" data-en="🔒 Subscribe to Read PDF" data-dz="🔒 ལྷག་དོན་མངགས་ཉོ་འབད།">{{ $lang === 'dz' ? '🔒 ལྷག་དོན་མངགས་ཉོ་འབད།' : '🔒 Subscribe to Read PDF' }}</a>
+                @endif
                 <a href="{{ route('home') }}#epaper" class="druk-cta-outline" style="font-size:0.75rem;padding:0.45rem 0.75rem;" data-en="All Editions" data-dz="ཚགས་པར་ཆ་ཚང་།">{{ $lang === 'dz' ? 'ཚགས་པར་ཆ་ཚང་།' : 'All Editions' }}</a>
             </div>
         </div>
