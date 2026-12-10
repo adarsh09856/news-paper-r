@@ -399,12 +399,13 @@
                     $adHref = route('advertisements.show', $adItem->id);
                 @endphp
                 <a href="{{ $adHref }}" class="druk-ad-slide">
-                    <img src="{{ $adImg }}" alt="{{ $adItem->title ?: 'Partner advertisement' }}" loading="lazy" width="384" height="216">
-                    <div class="druk-ad-slide-scrim" aria-hidden="true"></div>
+                    <div class="druk-ad-slide-media">
+                        <img src="{{ $adImg }}" alt="{{ $adItem->title ?: 'Partner advertisement' }}" decoding="async">
+                    </div>
                     <div class="druk-ad-slide-body">
                         <span class="druk-badge-gold" style="font-size:0.56rem;padding:0.14rem 0.42rem;" data-en="SPONSOR • VIEW" data-dz="ཚོང་བསྒྲགས་ལྟ་བ།">{{ $lang === 'dz' ? 'ཚོང་བསྒྲགས་ལྟ་བ།' : 'SPONSOR • VIEW' }}</span>
                         @if(!empty($adItem->title) || !empty($adItem->dzongkha_title))
-                            <p style="font-size:0.8rem;font-weight:800;line-height:1.28;margin:0.3rem 0 0;color:#FFFFFF;"
+                            <p style="font-size:0.8rem;font-weight:800;line-height:1.28;margin:0;"
                                data-en="{{ $adItem->title ?: $adItem->dzongkha_title }}"
                                data-dz="{{ $adItem->dzongkha_title ?: $adItem->title }}">
                                 {{ $lang === 'dz' && !empty($adItem->dzongkha_title) ? $adItem->dzongkha_title : ($adItem->title ?: $adItem->dzongkha_title) }}
@@ -414,11 +415,12 @@
                 </a>
             @empty
                 <a href="{{ route('advertisements.index') }}" class="druk-ad-slide">
-                    <img src="{{ asset('public/uploads/images/bhutan/hero-dzong.webp') }}" alt="Advertise with Druk Gi Khabar" loading="lazy" width="384" height="216">
-                    <div class="druk-ad-slide-scrim" aria-hidden="true"></div>
+                    <div class="druk-ad-slide-media">
+                        <img src="{{ asset('public/uploads/images/bhutan/hero-dzong.webp') }}" alt="Advertise with Druk Gi Khabar" decoding="async">
+                    </div>
                     <div class="druk-ad-slide-body">
                         <span class="druk-badge-gold" style="font-size:0.56rem;">ADVERTISE</span>
-                        <p style="font-size:0.82rem;font-weight:800;margin:0.3rem 0 0;color:#FFFFFF;" data-en="Showcase your brand across Bhutan" data-dz="འབྲུག་ཡུལ་ནང་ཚོང་བསྒྲགས་འཇོག་གནང་།">{{ $lang === 'dz' ? 'འབྲུག་ཡུལ་ནང་ཚོང་བསྒྲགས་འཇོག་གནང་།' : 'Showcase your brand across Bhutan' }}</p>
+                        <p style="font-size:0.82rem;font-weight:800;margin:0;" data-en="Showcase your brand across Bhutan" data-dz="འབྲུག་ཡུལ་ནང་ཚོང་བསྒྲགས་འཇོག་གནང་།">{{ $lang === 'dz' ? 'འབྲུག་ཡུལ་ནང་ཚོང་བསྒྲགས་འཇོག་གནང་།' : 'Showcase your brand across Bhutan' }}</p>
                     </div>
                 </a>
             @endforelse
@@ -599,7 +601,7 @@
                                     @php $itEnOnly = $forceEn || $isEnglishItem($item); @endphp
                                     <a href="{{ $articleUrl($item) }}" class="druk-bullet-item">
                                         <div class="druk-bullet-thumb">
-                                            <img src="{{ asset(primaryArticleImage($item->image, $desk['fallback'])) }}" alt="{{ $item->title }}" loading="lazy" width="120" height="90">
+                                            <img src="{{ asset(primaryArticleImage($item->image, $desk['fallback'])) }}" alt="{{ $item->title }}" decoding="async">
                                         </div>
                                         <div style="min-width:0;">
                                             <div style="font-size:0.66rem;font-weight:800;color:var(--maroon);">{{ $item->location ?: 'Bhutan' }} • {{ $item->date ? date('d M', strtotime($item->date)) : '' }}</div>
@@ -757,7 +759,7 @@
 
         <div class="druk-cinema-grid">
             <div class="druk-live-stage">
-                <img src="{{ asset(optional($leadVideo)->image ?: 'public/uploads/images/bhutan/thimphu-dusk.webp') }}" alt="{{ optional($leadVideo)->title ?: 'Thimphu at dusk live newsroom feed' }}" loading="lazy" width="700" height="360">
+                <img src="{{ asset(optional($leadVideo)->image ?: 'public/uploads/images/bhutan/thimphu-dusk.webp') }}" alt="{{ optional($leadVideo)->title ?: 'Thimphu at dusk live newsroom feed' }}" decoding="async">
                 <div style="position:relative;text-align:center;padding:1.5rem;">
                     <button type="button"
                             id="druk-live-play-btn"
@@ -800,7 +802,7 @@
                                 data-video-src="{{ $vid->video }}"
                                 data-video-option="{{ $vid->video_option }}">
                             <div class="druk-video-mini-thumb">
-                                <img src="{{ asset($vid->image ?: 'public/uploads/images/bhutan/rice-terraces.webp') }}" alt="{{ $vid->title }}" loading="lazy" width="280" height="158">
+                                <img src="{{ asset($vid->image ?: 'public/uploads/images/bhutan/rice-terraces.webp') }}" alt="{{ $vid->title }}" decoding="async">
                                 <span style="position:absolute;top:0.4rem;left:0.4rem;background:#DC2626;color:#FFFFFF;padding:0.12rem 0.4rem;font-size:0.58rem;font-weight:900;border-radius:0.18rem;">▶ VIDEO</span>
                             </div>
                             <div style="padding:0.55rem 0.65rem;">

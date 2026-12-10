@@ -1746,7 +1746,7 @@ textarea:focus-visible {
   gap: 0.65rem;
 }
 
-@media (min-width: 520px) {
+@media (min-width: 360px) {
   .druk-video-grid-4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2365,7 +2365,7 @@ dialog.druk-dialog::backdrop {
 
 .druk-carousel-track {
   display: flex;
-  align-items: flex-start;
+  align-items: stretch;
   gap: 0.85rem;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -2387,50 +2387,67 @@ dialog.druk-dialog::backdrop {
 
 .druk-ad-slide {
   position: relative;
-  flex: 0 0 clamp(275px, 78%, 350px);
+  flex: 0 0 clamp(245px, 78%, 340px);
   scroll-snap-align: start;
-  height: auto;
   border-radius: 0.55rem;
   overflow: hidden;
   border: 1px solid var(--line);
+  background: var(--surface);
   box-shadow: var(--shadow-card);
-  display: block;
+  display: flex;
+  flex-direction: column;
 }
 
 @media (min-width: 768px) {
   .druk-ad-slide {
-    flex-basis: clamp(320px, 31.5%, 390px);
+    flex-basis: clamp(290px, 31.5%, 380px);
   }
+}
+
+.druk-ad-slide-media {
+  height: 185px;
+  background: #F5EFE1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0.35rem;
 }
 
 .druk-ad-slide img {
   display: block;
-  width: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
   height: auto;
-  border-radius: 0.55rem;
-  transition: transform 0.45s ease;
+  object-fit: contain;
+  border-radius: 0.35rem;
+  transition: transform 0.4s ease;
 }
 
 .druk-ad-slide:hover img {
-  transform: scale(1.04);
-}
-
-.druk-ad-slide-scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(18, 10, 9, 0.86) 0%, rgba(18, 10, 9, 0.16) 52%, transparent 100%);
-  pointer-events: none;
+  transform: scale(1.03);
 }
 
 .druk-ad-slide-body {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
   padding: 0.65rem 0.85rem;
-  color: #FFFFFF;
-  width: 100%;
-  z-index: 1;
+  color: var(--ink);
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.32rem;
+}
+
+.druk-ad-slide-body p {
+  color: var(--ink) !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  overflow: clip;
 }
 
 /* Adaptive Card Grids + Container Query Desk Panels */
