@@ -71,8 +71,8 @@ class NewsroomController extends Controller
         ]);
 
         $tip = NewsTip::create([
-            'sender_name' => $validated['sender_name'] ?: 'Reader Correspondent',
-            'location' => $validated['location'] ?: 'Thimphu',
+            'sender_name' => ($validated['sender_name'] ?? '') ?: 'Reader Correspondent',
+            'location' => ($validated['location'] ?? '') ?: 'Thimphu',
             'contact_info' => $validated['contact_info'] ?? null,
             'tip_content' => trim($validated['tip_content']),
             'status' => 'new',
@@ -338,7 +338,7 @@ class NewsroomController extends Controller
             'phone' => trim($validated['phone']),
             'plan_name' => newsroomSetting('epaper_plan_name_en', 'Annual Digital e-Paper Subscription'),
             'amount_ngultrum' => (int) preg_replace('/\D+/', '', (string) newsroomSetting('epaper_plan_price', '500')) ?: 500,
-            'payment_method' => $validated['payment_method'] ?: 'BoB mBoB',
+            'payment_method' => ($validated['payment_method'] ?? '') ?: 'BoB mBoB',
             'payment_reference' => trim($validated['payment_reference']),
             'status' => 'pending',
         ]);

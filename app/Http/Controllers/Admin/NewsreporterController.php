@@ -20,7 +20,7 @@ class NewsreporterController extends Controller
      */
     public function maanReporterIndex()
     {
-        $reporters = User::where('user_type','0')->paginate(10);
+        $reporters = User::where('user_type','0')->orderByDesc('id')->paginate(10);
 
         return view('admin.pages.reporter.index',compact('reporters'));
     }
@@ -197,13 +197,18 @@ class NewsreporterController extends Controller
      */
     public function maanReporterDestroy($reporter)
     {
-        $reporterfiend = User::find($reporter);
+        $reporterfiend = User::findOrFail($reporter);
+        if (\App\Models\News::where('reporter_id', $reporterfiend->id)->exists()) {
+            $this->setError('Cannot delete reporter while articles remain assigned to them.');
+            return redirect()->route('admin.reporter');
+        }
         if ($reporterfiend->image && ! str_starts_with($reporterfiend->image, 'public/uploads/images/bhutan/') && File::exists($reporterfiend->image)){
             unlink($reporterfiend->image);
         }
         $reporterfiend->roles()->detach();
         $reporterfiend->permissions()->detach();
         $reporterfiend->delete();
+        $this->setSuccess('Deleted');
         return redirect()->route('admin.reporter');
     }
 }

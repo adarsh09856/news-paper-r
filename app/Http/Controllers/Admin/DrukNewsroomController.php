@@ -464,13 +464,13 @@ class DrukNewsroomController extends Controller
             'subscriber_name' => trim($validated['subscriber_name']),
             'email' => strtolower(trim($validated['email'])),
             'phone' => trim((string) ($validated['phone'] ?? '')) ?: null,
-            'plan_name' => $validated['plan_name'] ?: newsroomSetting('epaper_plan_name_en', 'Annual Digital e-Paper Subscription'),
+            'plan_name' => ($validated['plan_name'] ?? '') ?: newsroomSetting('epaper_plan_name_en', 'Annual Digital e-Paper Subscription'),
             'amount_ngultrum' => (int) ($validated['amount_ngultrum'] ?? 500),
-            'payment_method' => $validated['payment_method'] ?: 'Direct / Admin Added',
+            'payment_method' => ($validated['payment_method'] ?? '') ?: 'Direct / Admin Added',
             'payment_reference' => trim((string) ($validated['payment_reference'] ?? '')) ?: ('ADMIN-' . date('YmdHis')),
             'status' => $validated['status'],
             'starts_at' => now()->toDateString(),
-            'expires_at' => $validated['expires_at'] ?: now()->addYear()->toDateString(),
+            'expires_at' => ($validated['expires_at'] ?? '') ?: now()->addYear()->toDateString(),
             'approved_by' => trim(auth()->user()->first_name . ' ' . auth()->user()->last_name),
         ]);
 
@@ -509,7 +509,7 @@ class DrukNewsroomController extends Controller
             ]);
             $subscription->update([
                 'status' => $validated['status'],
-                'expires_at' => $validated['expires_at'] ?: $subscription->expires_at,
+                'expires_at' => ($validated['expires_at'] ?? '') ?: $subscription->expires_at,
                 'admin_notes' => $validated['admin_notes'] ?? $subscription->admin_notes,
                 'approved_by' => trim(auth()->user()->first_name . ' ' . auth()->user()->last_name),
             ]);
@@ -562,11 +562,11 @@ class DrukNewsroomController extends Controller
 
         $epaper = Epaper::create([
             'title' => $validated['title'],
-            'dzongkha_title' => $validated['dzongkha_title'] ?? 'འབྲུག་གི་གནས་ཚུལ།',
+            'dzongkha_title' => ($validated['dzongkha_title'] ?? '') ?: 'འབྲུག་གི་གནས་ཚུལ།',
             'edition_date' => $validated['edition_date'],
-            'edition_label' => $validated['edition_label'] ?: 'TODAY',
+            'edition_label' => ($validated['edition_label'] ?? '') ?: 'TODAY',
             'pages_count' => $validated['pages_count'],
-            'language_label' => $validated['language_label'] ?: 'Dzongkha & English',
+            'language_label' => ($validated['language_label'] ?? '') ?: 'Dzongkha & English',
             'summary' => $validated['summary'] ?? null,
             'pdf_path' => $pdfPath,
             'cover_image' => $coverPath,
@@ -617,11 +617,11 @@ class DrukNewsroomController extends Controller
         }
 
         $epaper->title = $validated['title'];
-        $epaper->dzongkha_title = $validated['dzongkha_title'] ?: 'འབྲུག་གི་གནས་ཚུལ།';
+        $epaper->dzongkha_title = ($validated['dzongkha_title'] ?? '') ?: 'འབྲུག་གི་གནས་ཚུལ།';
         $epaper->edition_date = $validated['edition_date'];
-        $epaper->edition_label = $validated['edition_label'] ?: 'ARCHIVE';
+        $epaper->edition_label = ($validated['edition_label'] ?? '') ?: 'ARCHIVE';
         $epaper->pages_count = $validated['pages_count'];
-        $epaper->language_label = $validated['language_label'] ?: 'Dzongkha & English';
+        $epaper->language_label = ($validated['language_label'] ?? '') ?: 'Dzongkha & English';
         $epaper->summary = $validated['summary'] ?? $epaper->summary;
         $epaper->is_free = $request->boolean('is_free', false);
         $epaper->status = $request->boolean('status', true);
@@ -648,8 +648,9 @@ class DrukNewsroomController extends Controller
             'editor_reply' => 'nullable|string|max:2000',
         ]);
 
+        $reply = trim((string) ($validated['editor_reply'] ?? ''));
         $comment->status = (int) $validated['status'];
-        $comment->editor_reply = $validated['editor_reply'] ? trim($validated['editor_reply']) : null;
+        $comment->editor_reply = $reply !== '' ? $reply : null;
         $comment->replied_by = $comment->editor_reply
             ? (trim(auth()->user()->first_name . ' ' . auth()->user()->last_name) . ' • ' . auth()->user()->roleLabel())
             : null;
@@ -795,8 +796,8 @@ class DrukNewsroomController extends Controller
 
         $user->user_type = $validated['user_type'];
         $user->is_active = (int) $validated['is_active'];
-        $user->bureau_location = $validated['bureau_location'] ?: 'Thimphu';
-        $user->beat_title = $validated['beat_title'] ?: 'Staff';
+        $user->bureau_location = ($validated['bureau_location'] ?? '') ?: 'Thimphu';
+        $user->beat_title = ($validated['beat_title'] ?? '') ?: 'Staff';
         $user->save();
 
         $slugMap = [

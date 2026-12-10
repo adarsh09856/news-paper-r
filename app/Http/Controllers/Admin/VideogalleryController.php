@@ -13,7 +13,7 @@ class VideogalleryController extends Controller
 {
     public function maanVideogalleryIndex()
     {
-        $videogalleries = Videogallery::paginate(10);
+        $videogalleries = Videogallery::orderByDesc('id')->paginate(10);
         return view('admin.pages.media.video.index',compact('videogalleries'));
     }
 
@@ -50,14 +50,14 @@ class VideogalleryController extends Controller
             $video_urls         = '' ;
         }
 
-        if ($request->video_option=='Share Link'){
-            $video_urls =$request->share_link;
+        if ($request->video_option == 'Share Link') {
+            $video_urls = (string) ($request->input('share_link') ?? $request->input('video_link') ?? '');
         }
         $videogalleries = new Videogallery();
         $videogalleries->title = $request->title;
         $videogalleries->description = $request->description;
         $videogalleries->video_option = $request->video_option;
-        $videogalleries->video = $video_urls;
+        $videogalleries->video = (string) ($video_urls ?? '');
         if ($request->status){
             $videogalleries->status = 1;
         }else{
@@ -113,14 +113,14 @@ class VideogalleryController extends Controller
         }else{
             $video_urls     = $videogallery->video ;
         }
-        if ($request->video_option=='Share Link'){
-            $video_urls =$request->share_link;
+        if ($request->video_option == 'Share Link') {
+            $video_urls = (string) ($request->input('share_link') ?? $request->input('video_link') ?? $videogallery->video ?? '');
         }
 
         $videogallery->title = $request->title;
         $videogallery->description = $request->description;
         $videogallery->video_option = $request->video_option;
-        $videogallery->video = $video_urls;
+        $videogallery->video = (string) ($video_urls ?? '');
         if ($request->status){
             $videogallery->status = 1;
         }else{

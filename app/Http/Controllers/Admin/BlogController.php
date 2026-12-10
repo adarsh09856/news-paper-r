@@ -16,7 +16,7 @@ class BlogController extends Controller
     public function maanBlogIndex()
     {
 
-        $blogs = Blog::paginate(10);
+        $blogs = Blog::orderByDesc('id')->paginate(10);
        return view('admin.pages.blog.blog.index',compact('blogs'));
     }
     public function maanBlogCreate(Request $request)

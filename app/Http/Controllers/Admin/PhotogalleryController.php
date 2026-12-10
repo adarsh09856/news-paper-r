@@ -12,7 +12,7 @@ class PhotogalleryController extends Controller
 {
     public function maanPhotogalleryIndex()
     {
-        $photogalleries = Photogallery::paginate(10);
+        $photogalleries = Photogallery::orderByDesc('id')->paginate(10);
         return view('admin.pages.media.photo.index',compact('photogalleries'));
     }
 
