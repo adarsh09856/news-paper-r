@@ -37,8 +37,11 @@ class NewsController extends Controller
         return redirect()->back()->with('comment_success', 'Thank you! Your comment has been published.');
     }
 
-    public function maanNews($newscategory)
+    public function maanNews($newscategory = null)
     {
+        if (empty($newscategory)) {
+            $newscategory = trim((string) request()->segment(1));
+        }
         $needle = trim(strtolower(urldecode((string) $newscategory)));
         if (in_array($needle, ['atrs-news', 'photo-gallery', 'photo gallery'], true)) {
             return redirect()->route('photogallery');
