@@ -141,7 +141,8 @@ textarea:focus-visible {
 }
 
 [data-druk-lang="dz"] .druk-hero-title {
-  font-size: clamp(0.95rem, 1.02vw + 0.32rem, 1.22rem);
+  font-size: clamp(0.84rem, 0.48vw + 0.58rem, 0.98rem);
+  line-height: 1.32;
 }
 
 [data-druk-lang="dz"] .druk-hero-title a,
@@ -876,7 +877,7 @@ textarea:focus-visible {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(to top, rgba(16, 8, 7, 0.88) 0%, rgba(16, 8, 7, 0.36) 40%, transparent 68%);
+  background: linear-gradient(to top, rgba(16, 8, 7, 0.84) 0%, rgba(16, 8, 7, 0.34) 28%, transparent 50%);
 }
 
 .druk-hero-content {
@@ -885,7 +886,7 @@ textarea:focus-visible {
   right: 0;
   bottom: 0;
   z-index: 2;
-  padding: 0.72rem 1rem;
+  padding: 0.55rem 0.85rem;
   color: #FFFFFF;
   width: 100%;
 }
@@ -894,20 +895,20 @@ textarea:focus-visible {
   display: inline-block;
   background-color: var(--gold);
   color: #1A120E;
-  font-size: 0.64rem;
+  font-size: 0.56rem;
   font-weight: 900;
-  padding: 0.2rem 0.46rem;
-  letter-spacing: 0.08em;
+  padding: 0.14rem 0.42rem;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
 }
 
 .druk-hero-title {
   font-family: var(--font-display);
-  font-size: clamp(0.92rem, 0.96vw + 0.32rem, 1.16rem);
-  line-height: 1.26;
-  margin: 0.32rem 0 0;
+  font-size: clamp(0.8rem, 0.45vw + 0.56rem, 0.94rem);
+  line-height: 1.22;
+  margin: 0.24rem 0 0;
   color: #FFFFFF;
-  max-width: 58ch;
+  max-width: 62ch;
 }
 
 .druk-hero-dz {
@@ -927,16 +928,16 @@ textarea:focus-visible {
 .druk-hero-cta {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.65rem;
-  margin-top: 0.65rem;
-  font-size: 0.74rem;
+  gap: 0.45rem;
+  margin-top: 0.42rem;
+  font-size: 0.68rem;
   font-weight: 800;
 }
 
 .druk-cta-solid {
   background: #FFFFFF;
   color: #1A120E;
-  padding: 0.62rem 1rem;
+  padding: 0.36rem 0.75rem;
   border-radius: 0.2rem;
   display: inline-flex;
   align-items: center;
@@ -950,7 +951,7 @@ textarea:focus-visible {
 .druk-cta-outline {
   border: 1px solid rgba(255, 255, 255, 0.55);
   color: #FFFFFF;
-  padding: 0.62rem 1rem;
+  padding: 0.36rem 0.75rem;
   border-radius: 0.2rem;
   backdrop-filter: blur(6px);
   background: rgba(255, 255, 255, 0.08);
@@ -2084,11 +2085,26 @@ dialog.druk-dialog::backdrop {
 
 @media (min-width: 1024px) {
   .druk-command-grid {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.05fr) minmax(0, 0.9fr);
+    grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr) minmax(0, 0.85fr);
     align-items: start;
   }
   .druk-command-sidebar {
     grid-column: auto;
+  }
+}
+
+@media (max-width: 639px) {
+  .druk-hero-content {
+    position: relative;
+    background: #1A100E;
+    padding: 0.65rem 0.8rem;
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
+  }
+  .druk-hero-lead img {
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+  }
+  .druk-hero-scrim {
+    display: none;
   }
 }
 
