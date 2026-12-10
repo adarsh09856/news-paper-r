@@ -193,11 +193,8 @@ class GyalchiFiveEditionsSeeder extends Seeder
 
         // 4. Deactivate stale synthetic BhutanNewsroomSeeder demo posts and outdated Nov digests,
         //    then upsert all individual dated stories across all 5 Gyalchi Sarshog PDF editions.
+        //    Note: JSON-encoded image paths escape slashes (\/), so inspect decoded paths in PHP.
         $articles = require __DIR__ . '/data/gyalchi_editions_data.php';
-
-        News::where('image', 'like', '%uploads/images/bhutan/%')
-            ->where('image', 'not like', '%newsimages/%')
-            ->update(['status' => 0]);
 
         $seededTitles = array_values(array_unique(array_map(
             fn ($row) => mb_substr(trim($row['title']), 0, 250),
@@ -205,11 +202,27 @@ class GyalchiFiveEditionsSeeder extends Seeder
         )));
         $editionDates = ['2026-11-01', '2026-11-08', '2026-11-15', '2026-11-29', '2026-12-06'];
 
-        News::whereIn('date', $editionDates)
-            ->where('image', 'like', '%uploads/images/gyalchi/%')
-            ->where('image', 'not like', '%newsimages/%')
-            ->whereNotIn('title', $seededTitles)
-            ->update(['status' => 0]);
+        $staleIds = [];
+        foreach (News::where('status', 1)->select('id', 'date', 'title', 'image')->get() as $existingRow) {
+            $rawImg = (string) ($existingRow->image ?? '');
+            $decoded = json_decode($rawImg, true);
+            $imgPath = is_array($decoded) && ! empty($decoded) ? (string) $decoded[0] : stripslashes($rawImg);
+
+            if (str_contains($imgPath, 'newsimages/')) {
+                continue;
+            }
+            $isFakeBhutanDemo = str_contains($imgPath, 'uploads/images/bhutan/');
+            $isOldMergedDigest = str_contains($imgPath, 'uploads/images/gyalchi/')
+                && in_array($existingRow->date, $editionDates, true)
+                && ! in_array($existingRow->title, $seededTitles, true);
+
+            if ($isFakeBhutanDemo || $isOldMergedDigest) {
+                $staleIds[] = $existingRow->id;
+            }
+        }
+        if (! empty($staleIds)) {
+            News::whereIn('id', $staleIds)->update(['status' => 0]);
+        }
 
         foreach ($articles as $idx => $item) {
             $subId = $resolveSub($item['cat']);
