@@ -22,6 +22,7 @@ class HomeController extends Controller
 {
     public function maanIndex()
     {
+        $pinnedId = trim((string) newsroomSetting('home_pinned_hero_id', ''));
         $latestnews = News::join('newssubcategories', 'news.subcategory_id', '=', 'newssubcategories.id')
             ->join('newscategories', 'newssubcategories.category_id', '=', 'newscategories.id')
             ->join('users', 'news.reporter_id', '=', 'users.id')
@@ -38,12 +39,37 @@ class HomeController extends Controller
             ->orderByDesc('news.date')
             ->orderByRaw("CASE WHEN newscategories.slug = 'special-news' THEN 0 WHEN newscategories.slug = 'national-news' THEN 1 WHEN newscategories.slug = 'world-news' THEN 2 WHEN newscategories.slug = 'english-news' THEN 4 ELSE 3 END ASC")
             ->orderByDesc('news.id')
-            ->take(36)
+            ->take(60)
             ->get();
+
+        $pinnedHero = null;
+        if ($pinnedId !== '' && is_numeric($pinnedId)) {
+            $pinnedHero = $latestnews->firstWhere('id', (int) $pinnedId);
+            if (! $pinnedHero) {
+                $pinnedHero = News::join('newssubcategories', 'news.subcategory_id', '=', 'newssubcategories.id')
+                    ->join('newscategories', 'newssubcategories.category_id', '=', 'newscategories.id')
+                    ->join('users', 'news.reporter_id', '=', 'users.id')
+                    ->select(
+                        'news.id', 'news.title', 'news.dzongkha_title', 'news.dzongkha_summary', 'news.dzongkha_description', 'news.summary',
+                        'news.image', 'news.date', 'news.location', 'news.created_at', 'news.viewers', 'news.translation_reviewed',
+                        'newssubcategories.name as news_subcategory',
+                        'newscategories.name as news_category',
+                        'newscategories.dzongkha_name as news_category_dz',
+                        'newscategories.slug as news_categoryslug',
+                        DB::raw("CONCAT(users.first_name,' ',users.last_name) AS reporter_name")
+                    )
+                    ->where('news.id', (int) $pinnedId)
+                    ->where('news.status', 1)
+                    ->first();
+            }
+            if ($pinnedHero) {
+                $latestnews = collect([$pinnedHero])->merge($latestnews->reject(fn ($item) => (int) $item->id === (int) $pinnedHero->id))->values();
+            }
+        }
 
         $newscategories = Newscategory::with('news')
             ->where('type', 'news')
-            ->whereNotIn('type', ['home', 'contact'])
+            ->whereNotIn('slug', ['home', 'contact-us'])
             ->orderBy('sort_order')
             ->orderByDesc('menu_publish')
             ->orderBy('id')
@@ -69,6 +95,9 @@ class HomeController extends Controller
         $desk2Name = newsroomSetting('home_desk_2_cat', 'National News');
         $desk3Name = newsroomSetting('home_desk_3_cat', 'World News');
         $desk4Name = newsroomSetting('home_desk_4_cat', 'News in English');
+        $desk5Name = trim((string) newsroomSetting('home_desk_5_cat', ''));
+        $desk6Name = trim((string) newsroomSetting('home_desk_6_cat', ''));
+        $deskItemLimit = max(2, min(8, (int) newsroomSetting('home_desk_items_count', 5)));
 
         $popularsnewsall = $popularsnews->take(4);
         $popularsnewsworld = $this->categoryPopular($desk3Name);
@@ -77,10 +106,21 @@ class HomeController extends Controller
         $popularsnewssports = $this->categoryPopular('Sports');
         $popularsnewstechnology = $this->categoryPopular('Education');
 
-        $latestspecial = $this->categoryLatest($desk1Name, 6);
-        $latestnewsnational = $this->categoryLatest($desk2Name, 6);
-        $latestnewsworld = $this->categoryLatest($desk3Name, 6);
-        $latestnewsenglish = $this->categoryLatest($desk4Name, 6);
+        $latestspecial = $this->categoryLatest($desk1Name, $deskItemLimit + 2);
+        $latestnewsnational = $this->categoryLatest($desk2Name, $deskItemLimit + 2);
+        $latestnewsworld = $this->categoryLatest($desk3Name, $deskItemLimit + 2);
+        $latestnewsenglish = $this->categoryLatest($desk4Name, $deskItemLimit + 2);
+        $latestdesk5 = $desk5Name !== '' ? $this->categoryLatest($desk5Name, $deskItemLimit + 2) : collect();
+        $latestdesk6 = $desk6Name !== '' ? $this->categoryLatest($desk6Name, $deskItemLimit + 2) : collect();
+
+        $archiveEditionDates = News::where('status', 1)
+            ->whereNotNull('date')
+            ->select('date')
+            ->distinct()
+            ->orderByDesc('date')
+            ->limit(7)
+            ->pluck('date')
+            ->values();
         $latestnewspolitics = $this->categoryLatest('Dzongkhag', 6);
         $latestnewslifestyle = $this->categoryLatest('Culture', 6);
         $latestnewsentertainment = $this->categoryLatest('Entertainment', 4);
@@ -173,7 +213,8 @@ class HomeController extends Controller
             'latestphotogalleries', 'latestnewsentertainment', 'latestnewssports',
             'latestnewstechnology', 'latestnewsbusiness', 'latestnewsopinion',
             'latestnewseducation', 'latestVideoGalleries', 'landscapeAdsList',
-            'desk1Name', 'desk2Name', 'desk3Name', 'desk4Name',
+            'desk1Name', 'desk2Name', 'desk3Name', 'desk4Name', 'desk5Name', 'desk6Name',
+            'latestdesk5', 'latestdesk6', 'deskItemLimit', 'archiveEditionDates',
             'latestReviewNews', 'features', 'recentComments', 'latestBlogs',
             'bhutanReporters', 'bhutanEventsList', 'bhutanEpapersList',
             'activePoll', 'newsroomSettings', 'breakingList'

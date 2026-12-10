@@ -69,9 +69,9 @@
     return false;
   }
 
-  // Collect only authentic Dzongkha/Tibetan script nodes to translate Dzongkha -> English
+  // Collect authentic Dzongkha/Tibetan script nodes across header, nav, ticker, main, footer & dialogs to translate Dzongkha -> English
   function collectAutoTranslatableDzNodes() {
-    var roots = document.querySelectorAll('nav.druk-breadcrumb, main.druk-container');
+    var roots = document.querySelectorAll('header.druk-masthead, nav.druk-nav, .druk-ticker-bar, nav.druk-breadcrumb, main.druk-container, footer.druk-footer, dialog.druk-dialog');
     var nodes = [];
     roots.forEach(function (root) {
       var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
@@ -113,6 +113,8 @@
 
   function restorePrimaryDzongkhaNodes() {
     trackedNodes.forEach(function (node) {
+      if (!node || !node.parentElement || !node.isConnected) return;
+      if (node.parentElement.closest('[data-en][data-dz]')) return;
       var orig = nodeOriginalDz.get(node);
       if (typeof orig === 'string') {
         node.nodeValue = orig;
@@ -599,21 +601,52 @@
       .then(function (data) {
         if (!archiveResults) return;
         archiveResults.hidden = false;
+        archiveResults.innerHTML = '';
         if (!data.items || !data.items.length) {
-          archiveResults.innerHTML = '<div class="druk-status-msg">No archived stories matched ' + (data.label || 'that date') + '.</div>';
+          var noRes = document.createElement('div');
+          noRes.className = 'druk-status-msg';
+          noRes.textContent = activeLang === 'dz' ? 'ཚེས་གྲངས་འདི་ནང་གསར་འགྱུར་མིན་འདུག།' : 'No archived stories matched ' + (data.label || 'that date') + '.';
+          archiveResults.appendChild(noRes);
           return;
         }
-        var html = '<div class="druk-status-msg" style="margin-bottom:0.85rem;">Showing ' + data.items.length + ' edition stories for <strong>' + data.label + '</strong></div>';
-        html += '<div class="druk-grid-3">';
+        var banner = document.createElement('div');
+        banner.className = 'druk-status-msg';
+        banner.style.marginBottom = '0.85rem';
+        banner.setAttribute('data-en', 'Showing ' + data.items.length + ' edition stories for ' + data.label);
+        banner.setAttribute('data-dz', 'ཚེས་ ' + data.label + ' གི་གསར་འགྱུར་ ' + data.items.length + ' སྟོན་དོ།');
+        banner.textContent = activeLang === 'dz' ? ('ཚེས་ ' + data.label + ' གི་གསར་འགྱུར་ ' + data.items.length + ' སྟོན་དོ།') : ('Showing ' + data.items.length + ' edition stories for ' + data.label);
+        archiveResults.appendChild(banner);
+
+        var grid = document.createElement('div');
+        grid.className = 'druk-grid-3';
         data.items.forEach(function (item) {
-          html += '<a href="' + item.url + '" style="border:1px solid var(--line);border-radius:0.35rem;padding:0.85rem;background:var(--surface);display:flex;flex-direction:column;gap:0.25rem;">' +
-            '<span style="font-size:0.7rem;font-weight:800;color:var(--maroon);">' + item.date + ' • ' + item.category + '</span>' +
-            '<strong style="font-size:0.9rem;">' + item.title + '</strong>' +
-            '<span style="font-size:0.76rem;color:var(--muted);">' + item.location + '</span>' +
-            '</a>';
+          var card = document.createElement('a');
+          card.setAttribute('href', item.url || '#');
+          card.style.cssText = 'border:1px solid var(--line);border-radius:0.35rem;padding:0.85rem;background:var(--surface);display:flex;flex-direction:column;gap:0.25rem;';
+          var meta = document.createElement('span');
+          meta.style.cssText = 'font-size:0.7rem;font-weight:800;color:var(--maroon);';
+          var catEn = item.date + ' • ' + (item.category || '');
+          var catDz = item.date + ' • ' + (item.category_dz || item.category || '');
+          meta.setAttribute('data-en', catEn);
+          meta.setAttribute('data-dz', catDz);
+          meta.textContent = activeLang === 'dz' ? catDz : catEn;
+          var titleEl = document.createElement('strong');
+          titleEl.style.fontSize = '0.9rem';
+          titleEl.setAttribute('data-en', item.title || '');
+          titleEl.setAttribute('data-dz', item.dzongkha_title || item.title || '');
+          titleEl.textContent = (activeLang === 'dz' && item.dzongkha_title) ? item.dzongkha_title : (item.title || '');
+          var loc = document.createElement('span');
+          loc.style.cssText = 'font-size:0.76rem;color:var(--muted);';
+          loc.textContent = item.location || 'Bhutan';
+          card.appendChild(meta);
+          card.appendChild(titleEl);
+          card.appendChild(loc);
+          grid.appendChild(card);
         });
-        html += '</div>';
-        archiveResults.innerHTML = html;
+        archiveResults.appendChild(grid);
+        if (activeLang === 'en') {
+          runAutoTranslateDzToEn(langGen);
+        }
       })
       .catch(function () {});
   }

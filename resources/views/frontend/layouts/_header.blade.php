@@ -1,20 +1,25 @@
 @php
-    $mastheadDz = newsroomSetting('masthead_dz', 'འབྲུག་གི་གནས་ཚུལ།');
-    $mastheadEn = newsroomSetting('masthead_en', 'DRUK GI KHABAR');
+    $lang = session('druk_locale', 'dz');
+    $mastheadDz = newsroomSetting('masthead_dz', 'རྒྱལ་སྤྱི་གསར་ཤོག། • འབྲུག་གི་གནས་ཚུལ།');
+    $mastheadEn = newsroomSetting('masthead_en', 'GYALCHI SARSHOG • DRUK GI KHABAR');
     $taglineEn = newsroomSetting('tagline_en', 'Truth • Culture • Gross National Happiness');
     $taglineDz = newsroomSetting('tagline_dz', 'བདེན་པ། ལམ་སྲོལ། དགའ་སྐྱིད།');
     $mastheadLocation = newsroomSetting('masthead_location', 'THIMPHU • BHUTAN');
-    $editionVolume = newsroomSetting('edition_volume', 'Vol. 12 • Issue 214');
+    $editionVolume = newsroomSetting('edition_volume', 'ལོ་ངོ་ ༡༦ པའི་ཐོན་རིམ་ ༤༧ པ། • Vol. 16, Issue 47');
     $sunriseTime = newsroomSetting('sunrise_time', 'Sunrise 6:42 AM');
     $weatherThimphu = newsroomSetting('weather_thimphu', '8°C');
     $weatherCondition = newsroomSetting('weather_condition', 'Clear morning');
+    $dateOverride = trim((string) newsroomSetting('masthead_date_override', ''));
+    $mastheadDate = $dateOverride !== '' ? $dateOverride : \Carbon\Carbon::now()->format('l, d F Y');
+    $langBadgeEn = newsroomSetting('masthead_lang_badge_en', 'Dzongkha & English');
+    $langBadgeDz = newsroomSetting('masthead_lang_badge_dz', 'རྫོང་ཁ་དང་ཨིང་སྐད།');
 @endphp
 <header class="druk-masthead">
     <div class="pattern" aria-hidden="true"></div>
     <div class="druk-container druk-masthead-inner">
         <div class="druk-masthead-side-left">
             <span style="font-weight:800;color:var(--maroon);">{{ $mastheadLocation }}</span>
-            <span>{{ \Carbon\Carbon::now()->format('l, d F Y') }}</span>
+            <span>{{ $mastheadDate }}</span>
             <span>{{ $editionVolume }}</span>
         </div>
 
@@ -26,21 +31,21 @@
             </div>
 
             <a href="{{ route('home') }}" style="display:inline-block;">
-                <p class="druk-masthead-dz">{{ $mastheadDz }}</p>
+                <p class="druk-masthead-dz" data-no-translate>{{ $mastheadDz }}</p>
                 <h1 class="druk-masthead-en">{{ $mastheadEn }}</h1>
             </a>
 
             <p class="druk-masthead-tagline">
                 {{ $taglineEn }}
                 <span style="color:var(--gold);margin-inline:0.3rem;">•</span>
-                <span class="font-dz">{{ $taglineDz }}</span>
+                <span class="font-dz" data-no-translate>{{ $taglineDz }}</span>
             </p>
         </div>
 
         <div class="druk-masthead-side-right">
             <span style="font-weight:800;color:var(--maroon);">☀ {{ $weatherThimphu }} • {{ $weatherCondition }}</span>
             <span>{{ $sunriseTime }}</span>
-            <span>Dzongkha &amp; English</span>
+            <span data-en="{{ $langBadgeEn }}" data-dz="{{ $langBadgeDz }}">{{ $lang === 'dz' ? $langBadgeDz : $langBadgeEn }}</span>
         </div>
     </div>
     <div class="pattern-thin" aria-hidden="true"></div>

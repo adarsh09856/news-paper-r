@@ -93,9 +93,9 @@ class NewsController extends Controller
             $news_image_urls = ['public/uploads/images/bhutan/hero-dzong.webp'];
         }
 
-        $dzTitle = trim((string) $request->input('dzongkha_title', ''));
-        $dzSummary = trim((string) $request->input('dzongkha_summary', ''));
-        $dzDescription = trim((string) $request->input('dzongkha_description', ''));
+        $dzTitle = drukSanitizeDzongkhaText((string) $request->input('dzongkha_title', ''));
+        $dzSummary = drukSanitizeDzongkhaText((string) $request->input('dzongkha_summary', ''));
+        $dzDescription = drukSanitizeDzongkhaText((string) $request->input('dzongkha_description', ''));
 
         $enTitle = trim((string) $request->input('title', ''));
         $enSummary = trim((string) $request->input('summary', ''));
@@ -103,13 +103,13 @@ class NewsController extends Controller
 
         // Corrected translation direction: Dzongkha -> English only (never overwrite Dzongkha with MT)
         if (newsroomFeature('enable_auto_translate', true)) {
-            if ($enTitle === '' && $dzTitle !== '') {
+            if (($enTitle === '' || preg_match('/[\x{0F00}-\x{0FFF}]/u', $enTitle)) && $dzTitle !== '') {
                 $enTitle = drukTranslateDzToEn($dzTitle);
             }
-            if ($enSummary === '' && $dzSummary !== '') {
+            if (($enSummary === '' || preg_match('/[\x{0F00}-\x{0FFF}]/u', $enSummary)) && $dzSummary !== '') {
                 $enSummary = drukTranslateDzToEn($dzSummary);
             }
-            if ($enDescription === '' && $dzDescription !== '') {
+            if (($enDescription === '' || preg_match('/[\x{0F00}-\x{0FFF}]/u', $enDescription)) && $dzDescription !== '') {
                 $enDescription = drukTranslateHtmlDzToEn($dzDescription);
             }
         }
@@ -212,22 +212,22 @@ class NewsController extends Controller
      }else{
          $news_image_urls = $news->image ;
      }
-        $dzTitle = trim((string) $request->input('dzongkha_title', $news->dzongkha_title ?? ''));
-        $dzSummary = trim((string) $request->input('dzongkha_summary', $news->dzongkha_summary ?? ''));
-        $dzDescription = trim((string) $request->input('dzongkha_description', $news->dzongkha_description ?? ''));
+        $dzTitle = drukSanitizeDzongkhaText((string) $request->input('dzongkha_title', $news->dzongkha_title ?? ''));
+        $dzSummary = drukSanitizeDzongkhaText((string) $request->input('dzongkha_summary', $news->dzongkha_summary ?? ''));
+        $dzDescription = drukSanitizeDzongkhaText((string) $request->input('dzongkha_description', $news->dzongkha_description ?? ''));
 
         $enTitle = trim((string) $request->input('title', ''));
         $enSummary = trim((string) $request->input('summary', ''));
         $enDescription = trim((string) $request->input('description', ''));
 
         if (newsroomFeature('enable_auto_translate', true)) {
-            if ($enTitle === '' && $dzTitle !== '') {
+            if (($enTitle === '' || preg_match('/[\x{0F00}-\x{0FFF}]/u', $enTitle)) && $dzTitle !== '') {
                 $enTitle = drukTranslateDzToEn($dzTitle);
             }
-            if ($enSummary === '' && $dzSummary !== '') {
+            if (($enSummary === '' || preg_match('/[\x{0F00}-\x{0FFF}]/u', $enSummary)) && $dzSummary !== '') {
                 $enSummary = drukTranslateDzToEn($dzSummary);
             }
-            if ($enDescription === '' && $dzDescription !== '') {
+            if (($enDescription === '' || preg_match('/[\x{0F00}-\x{0FFF}]/u', $enDescription)) && $dzDescription !== '') {
                 $enDescription = drukTranslateHtmlDzToEn($dzDescription);
             }
         }

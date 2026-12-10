@@ -15,8 +15,8 @@
             </div>
             <p style="font-size:0.86rem;color:rgba(255,255,255,0.72);margin-top:0.75rem;line-height:1.75;"
                data-en="{{ optional($footerCompany)->message ?: 'A bilingual Bhutanese newspaper reporting with care, culture and clarity — from Thimphu to every dzongkhag.' }}"
-               data-dz="འབྲུག་རྒྱལ་ཁབ་ཀྱི་རྫོང་ཁག་ཉི་ཤུ་ཆ་མཉམ་ལས་ དྲང་བདེན་དང་ལམ་སྲོལ་ གསལ་ཏོག་ཏོ་སྦེ་གནས་ཚུལ་སྤེལ་མི་ སྐད་གཉིས་ཚགས་པར།">
-                {{ $lang === 'dz' ? 'འབྲུག་རྒྱལ་ཁབ་ཀྱི་རྫོང་ཁག་ཉི་ཤུ་ཆ་མཉམ་ལས་ དྲང་བདེན་དང་ལམ་སྲོལ་ གསལ་ཏོག་ཏོ་སྦེ་གནས་ཚུལ་སྤེལ་མི་ སྐད་གཉིས་ཚགས་པར།' : (optional($footerCompany)->message ?: 'A bilingual Bhutanese newspaper reporting with care, culture and clarity — from Thimphu to every dzongkhag.') }}
+               data-dz="{{ newsroomSetting('footer_desc_dz', 'འབྲུག་རྒྱལ་ཁབ་ཀྱི་རྫོང་ཁག་ཉི་ཤུ་ཆ་མཉམ་ལས་ དྲང་བདེན་དང་ལམ་སྲོལ་ གསལ་ཏོག་ཏོ་སྦེ་གནས་ཚུལ་སྤེལ་མི་ སྐད་གཉིས་ཚགས་པར།') }}">
+                {{ $lang === 'dz' ? newsroomSetting('footer_desc_dz', 'འབྲུག་རྒྱལ་ཁབ་ཀྱི་རྫོང་ཁག་ཉི་ཤུ་ཆ་མཉམ་ལས་ དྲང་བདེན་དང་ལམ་སྲོལ་ གསལ་ཏོག་ཏོ་སྦེ་གནས་ཚུལ་སྤེལ་མི་ སྐད་གཉིས་ཚགས་པར།') : (optional($footerCompany)->message ?: 'A bilingual Bhutanese newspaper reporting with care, culture and clarity — from Thimphu to every dzongkhag.') }}
             </p>
             @php
                 $iconSvgs = [
@@ -101,8 +101,14 @@
         </div>
 
         <div id="newsletter">
-            <h4 style="font-weight:700;color:#FFFFFF;font-size:0.9rem;margin:0;" data-en="Morning Newsletter" data-dz="ཞོགས་པའི་གསར་འཕྲིན།">{{ $lang === 'dz' ? 'ཞོགས་པའི་གསར་འཕྲིན།' : 'Morning Newsletter' }}</h4>
-            <p style="font-size:0.86rem;color:rgba(255,255,255,0.74);margin:0.65rem 0 0;" data-en="A short bilingual briefing, every weekday morning from Thimphu." data-dz="ཐིམ་ཕུག་ལས་ གཟའ་ཟླཝ་ལས་སྤེན་པ་ཚུན་ ཞོགས་པའི་སྐད་གཉིས་གནས་ཚུལ་མདོར་བསྡུས།">{{ $lang === 'dz' ? 'ཐིམ་ཕུག་ལས་ གཟའ་ཟླཝ་ལས་སྤེན་པ་ཚུན་ ཞོགས་པའི་སྐད་གཉིས་གནས་ཚུལ་མདོར་བསྡུས།' : 'A short bilingual briefing, every weekday morning from Thimphu.' }}</p>
+            @php
+                $nlTitleEn = newsroomSetting('footer_newsletter_title_en', 'Morning Newsletter');
+                $nlTitleDz = newsroomSetting('footer_newsletter_title_dz', 'དྲོ་པའི་གསར་འཕྲིན།');
+                $nlDescEn = newsroomSetting('footer_newsletter_desc_en', 'A short bilingual briefing, every weekday morning from Thimphu.');
+                $nlDescDz = newsroomSetting('footer_newsletter_desc_dz', 'ཐིམ་ཕུག་ལས་ བདུན་ཕྲག་ཨ་རྟག་ར་ དྲོ་པ་སྐད་གཉིས་གནས་ཚུལ་མདོར་བསྡུས།');
+            @endphp
+            <h4 style="font-weight:700;color:#FFFFFF;font-size:0.9rem;margin:0;" data-en="{{ $nlTitleEn }}" data-dz="{{ $nlTitleDz }}">{{ $lang === 'dz' ? $nlTitleDz : $nlTitleEn }}</h4>
+            <p style="font-size:0.86rem;color:rgba(255,255,255,0.74);margin:0.65rem 0 0;" data-en="{{ $nlDescEn }}" data-dz="{{ $nlDescDz }}">{{ $lang === 'dz' ? $nlDescDz : $nlDescEn }}</p>
             @if(newsroomFeature('enable_newsletter', true))
                 <form id="druk-newsletter-form" action="{{ route('subscribe.post') }}" method="POST" style="display:flex;margin-top:0.85rem;">
                     @csrf

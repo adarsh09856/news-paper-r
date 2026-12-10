@@ -40,19 +40,43 @@
         return str_contains($catName, 'english') || str_contains($catSlug, 'english');
     };
 
+    $subCount = max(2, min(8, (int) newsroomSetting('home_subtiles_count', 4)));
+    $wireCount = max(3, min(14, (int) newsroomSetting('home_wire_count', 8)));
+    $updCount = max(3, min(10, (int) newsroomSetting('home_updates_count', 5)));
+    $popCount = max(3, min(10, (int) newsroomSetting('home_popular_count', 5)));
+    $todayCount = max(4, min(24, (int) newsroomSetting('home_today_count', 12)));
+    $videoCount = max(2, min(8, (int) newsroomSetting('home_video_grid_count', 4)));
+    $epaperCount = max(1, min(10, (int) newsroomSetting('home_epaper_count', 5)));
+    $deskStackLimit = max(1, min(7, ((int) ($deskItemLimit ?? 5)) - 1));
+
     $heroLead = $latestnews->first();
-    $heroSubTiles = $latestnews->slice(1, 4);
-    $wireStories = $latestnews->slice(5, 8);
-    $todayStories = $latestnews->take(12);
-    $todayFilterSlugs = ['special-news', 'national-news', 'world-news', 'english-news'];
+    $heroSubTiles = $latestnews->slice(1, $subCount);
+    $wireStories = $latestnews->slice(1 + $subCount, $wireCount);
+
+    $todaySlugsRaw = trim((string) newsroomSetting('home_today_filter_slugs', 'special-news,national-news,world-news,english-news'));
+    $todayFilterSlugs = array_values(array_filter(array_map('strtolower', array_map('trim', explode(',', $todaySlugsRaw)))));
+    if (empty($todayFilterSlugs)) {
+        $todayFilterSlugs = ['special-news', 'national-news', 'world-news', 'english-news'];
+    }
     $todayFilterCats = $newscategories->filter(function ($c) use ($todayFilterSlugs) {
         return in_array(strtolower(trim($c->slug)), $todayFilterSlugs, true);
     })->sortBy(function ($c) use ($todayFilterSlugs) {
         return array_search(strtolower(trim($c->slug)), $todayFilterSlugs, true);
     })->values();
     if ($todayFilterCats->isEmpty()) {
-        $todayFilterCats = newscategories()->filter(fn($c) => stripos($c->name, 'opinion') === false)->take(4)->values();
+        $todayFilterCats = $newscategories->filter(fn($c) => stripos($c->name, 'opinion') === false)->take(4)->values();
     }
+
+    // Include primary recent stories + guarantee each Today's News tab has stories ready
+    $todayStories = $latestnews->take($todayCount);
+    foreach ([$latestspecial ?? collect(), $latestnewsnational ?? collect(), $latestnewsworld ?? collect(), $latestnewsenglish ?? collect()] as $catFeed) {
+        foreach ($catFeed->take(4) as $cf) {
+            if (! $todayStories->contains('id', $cf->id)) {
+                $todayStories->push($cf);
+            }
+        }
+    }
+
     $activePollOptions = optional($activePoll)->options ?? collect();
     $totalPollVotes = max(1, (int) $activePollOptions->sum('votes_count'));
 
@@ -131,8 +155,43 @@
         ],
     ];
 
+    if (!empty($desk5Name) || !empty($desk6Name)) {
+        $optPair = [];
+        if (!empty($desk5Name)) {
+            $d5Meta = $catByName($desk5Name, \Illuminate\Support\Str::slug($desk5Name), $desk5Name);
+            $optPair[] = [
+                'id' => 'desk-5',
+                'kicker_en' => strtoupper($d5Meta['name']),
+                'kicker_dz' => $d5Meta['dz'],
+                'title_en' => $d5Meta['name'],
+                'title_dz' => $d5Meta['dz'],
+                'items' => $latestdesk5 ?? collect(),
+                'fallback' => 'public/uploads/images/bhutan/hero-dzong.webp',
+                'url' => $catRoute($d5Meta['slug'], $d5Meta['name']),
+                'force_en' => str_contains(strtolower($d5Meta['name']), 'english'),
+            ];
+        }
+        if (!empty($desk6Name)) {
+            $d6Meta = $catByName($desk6Name, \Illuminate\Support\Str::slug($desk6Name), $desk6Name);
+            $optPair[] = [
+                'id' => 'desk-6',
+                'kicker_en' => strtoupper($d6Meta['name']),
+                'kicker_dz' => $d6Meta['dz'],
+                'title_en' => $d6Meta['name'],
+                'title_dz' => $d6Meta['dz'],
+                'items' => $latestdesk6 ?? collect(),
+                'fallback' => 'public/uploads/images/bhutan/thimphu-dusk.webp',
+                'url' => $catRoute($d6Meta['slug'], $d6Meta['name']),
+                'force_en' => str_contains(strtolower($d6Meta['name']), 'english'),
+            ];
+        }
+        if (!empty($optPair)) {
+            $heavySpreads[] = ['pair' => $optPair];
+        }
+    }
+
     $leadVideo = $latestVideoGalleries->first();
-    $fourVideos = $latestVideoGalleries->take(4);
+    $fourVideos = $latestVideoGalleries->take($videoCount);
     $opinionKickerEn = newsroomSetting('opinion_kicker_en', 'Opinion Message');
     $opinionKickerDz = newsroomSetting('opinion_kicker_dz', 'བསམ་འཆར་གནས་འཕྲིན།');
     $editorTitleEn = newsroomSetting('editor_title', 'A paper that listens first');
@@ -144,6 +203,8 @@
 @endphp
 
 <main class="druk-container">
+@foreach(homeSectionOrder() as $sectionKey)
+    @if($sectionKey === 'hero_command' && newsroomFeature('enable_hero_command', true))
     {{-- 1. HERO LEAD (COMPACT TITLE INSIDE IMAGE BOTTOM + 1-TO-1 CLICKABLE PHOTO & LINKS) --}}
     <section id="top-stories" class="druk-command-grid" aria-label="Top national stories and live wire">
         <div>
@@ -207,11 +268,15 @@
         {{-- Middle Column: THE LATEST WIRE --}}
         <section class="druk-wire-box" aria-label="The latest live newsroom wire">
             <div class="druk-wire-head">
+                @php
+                    $wireTitleEn = newsroomSetting('label_wire_en', 'THE LATEST NEWS WIRE');
+                    $wireTitleDz = newsroomSetting('label_wire_dz', 'གསར་ཤོས་ཐད་སྟོན་གནས་ཚུལ།');
+                @endphp
                 <div style="display:flex;align-items:center;gap:0.45rem;">
                     <span class="druk-dot-red live-dot" aria-hidden="true"></span>
-                    <strong style="font-size:0.78rem;letter-spacing:0.12em;color:var(--maroon);text-transform:uppercase;" data-en="THE LATEST NEWS WIRE" data-dz="གསར་ཤོས་ཐད་སྟོན་གནས་ཚུལ།">{{ $lang === 'dz' ? 'གསར་ཤོས་ཐད་སྟོན་གནས་ཚུལ།' : 'THE LATEST NEWS WIRE' }}</strong>
+                    <strong style="font-size:0.78rem;letter-spacing:0.12em;color:var(--maroon);text-transform:uppercase;" data-en="{{ $wireTitleEn }}" data-dz="{{ $wireTitleDz }}">{{ $lang === 'dz' ? $wireTitleDz : $wireTitleEn }}</strong>
                 </div>
-                <span class="font-dz" style="font-size:0.76rem;color:var(--gold-ink);">གསར་ཤོས།</span>
+                <span class="font-dz" style="font-size:0.76rem;color:var(--gold-ink);" data-no-translate>གསར་ཤོས།</span>
             </div>
 
             <div class="druk-wire-list">
@@ -235,9 +300,15 @@
         {{-- Right Column: Latest / Most Read Tabs + Rates Box --}}
         <div class="druk-command-sidebar" style="display:flex;flex-direction:column;gap:1rem;">
             <aside class="druk-sidebar-box" data-tabs-root aria-label="Newsroom updates" style="flex:1;">
+                @php
+                    $updatesEn = newsroomSetting('label_updates_en', 'LATEST UPDATES');
+                    $updatesDz = newsroomSetting('label_updates_dz', 'གསར་ཤོས་གནས་ཚུལ།');
+                    $marketsEn = newsroomSetting('label_markets_en', 'MARKETS & RATES');
+                    $marketsDz = newsroomSetting('label_markets_dz', 'དངུལ་ཀྲམ་ཚད་གཞི།');
+                @endphp
                 <div class="druk-sidebar-top">
-                    <span style="font-size:0.68rem;font-weight:900;letter-spacing:0.16em;color:var(--maroon);" data-en="LATEST UPDATES" data-dz="གསར་ཤོས་གནས་ཚུལ།">{{ $lang === 'dz' ? 'གསར་ཤོས་གནས་ཚུལ།' : 'LATEST UPDATES' }}</span>
-                    <span class="font-dz" style="font-size:0.74rem;color:var(--muted);">གསར་ཤོས།</span>
+                    <span style="font-size:0.68rem;font-weight:900;letter-spacing:0.16em;color:var(--maroon);" data-en="{{ $updatesEn }}" data-dz="{{ $updatesDz }}">{{ $lang === 'dz' ? $updatesDz : $updatesEn }}</span>
+                    <span class="font-dz" style="font-size:0.74rem;color:var(--muted);" data-no-translate>གསར་ཤོས།</span>
                 </div>
 
                 <div class="druk-tab-row" role="tablist" aria-label="Updates tabs">
@@ -246,7 +317,7 @@
                 </div>
 
                 <div class="druk-tab-panel" data-tab-panel="latest" role="tabpanel">
-                    @foreach($latestnews->slice(13, 5) as $upd)
+                    @foreach($latestnews->slice(1 + $subCount + $wireCount, $updCount) as $upd)
                         @php $uEnOnly = $isEnglishItem($upd); @endphp
                         <a href="{{ $articleUrl($upd) }}" class="druk-update-item">
                             <span class="druk-update-time">{{ $upd->date ? date('d M', strtotime($upd->date)) : 'NOW' }}</span>
@@ -258,7 +329,7 @@
                 </div>
 
                 <div class="druk-tab-panel" data-tab-panel="popular" role="tabpanel" hidden>
-                    @foreach($popularsnews->take(5) as $pop)
+                    @foreach($popularsnews->take($popCount) as $pop)
                         @php $pEnOnly = $isEnglishItem($pop); @endphp
                         <a href="{{ $articleUrl($pop) }}" class="druk-update-item">
                             <span class="druk-update-time">{{ number_format((int) $pop->viewers) }} reads</span>
@@ -272,25 +343,33 @@
                 <a href="#archive" class="druk-sidebar-cta" data-en="View all updates" data-dz="གནས་ཚུལ་ཆ་ཚང་ལྟ་བ།">{{ $lang === 'dz' ? 'གནས་ཚུལ་ཆ་ཚང་ལྟ་བ།' : 'View all updates' }}</a>
             </aside>
 
+            @if(newsroomFeature('enable_markets_box', true))
             <div class="druk-rate-box" style="padding:0.85rem 1rem;">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;">
-                    <strong style="font-size:0.74rem;letter-spacing:0.12em;color:var(--maroon);text-transform:uppercase;" data-en="MARKETS &amp; RATES" data-dz="དངུལ་ཀྲམ་ཚད་གཞི།">{{ $lang === 'dz' ? 'དངུལ་ཀྲམ་ཚད་གཞི།' : 'MARKETS & RATES' }}</strong>
-                    <span class="font-dz" style="font-size:0.74rem;color:var(--gold-ink);">དངུལ་ཀྲམ།</span>
+                    <strong style="font-size:0.74rem;letter-spacing:0.12em;color:var(--maroon);text-transform:uppercase;" data-en="{{ $marketsEn }}" data-dz="{{ $marketsDz }}">{{ $lang === 'dz' ? $marketsDz : $marketsEn }}</strong>
+                    <span class="font-dz" style="font-size:0.74rem;color:var(--gold-ink);" data-no-translate>དངུལ་ཀྲམ།</span>
                 </div>
-                <div class="druk-rate-row"><span>1 USD ⇄ BTN</span><strong>{{ newsroomSetting('rate_usd', 'Nu. 84.40') }}</strong></div>
-                <div class="druk-rate-row"><span>1 INR ⇄ BTN (Pegged)</span><strong>{{ newsroomSetting('rate_inr', 'Nu. 1.00') }}</strong></div>
-                <div class="druk-rate-row"><span>1 EUR ⇄ BTN</span><strong>{{ newsroomSetting('rate_eur', 'Nu. 89.20') }}</strong></div>
+                <div class="druk-rate-row"><span>{{ newsroomSetting('rate_usd_label', '1 USD ⇄ BTN') }}</span><strong>{{ newsroomSetting('rate_usd', 'Nu. 84.40') }}</strong></div>
+                <div class="druk-rate-row"><span>{{ newsroomSetting('rate_inr_label', '1 INR ⇄ BTN (Pegged)') }}</span><strong>{{ newsroomSetting('rate_inr', 'Nu. 1.00') }}</strong></div>
+                <div class="druk-rate-row"><span>{{ newsroomSetting('rate_eur_label', '1 EUR ⇄ BTN') }}</span><strong>{{ newsroomSetting('rate_eur', 'Nu. 89.20') }}</strong></div>
             </div>
+            @endif
         </div>
     </section>
 
+    @elseif($sectionKey === 'advertisers' && newsroomFeature('enable_visual_stories', true))
     {{-- 2. LANDSCAPE ADVERTISERS CAROUSEL (ADMIN-CONTROLLED) --}}
-    @if(newsroomFeature('enable_visual_stories', true))
     <section id="advertisers-carousel" data-carousel style="padding-bottom:2rem;" aria-label="Featured landscape advertisers carousel">
         <div class="druk-section-head" style="margin-bottom:0.85rem;">
             <div>
-                <div class="druk-kicker" data-en="ADVERTISERS • SWIPE" data-dz="ཚོང་བསྒྲགས་པར་རིས།">{{ $lang === 'dz' ? 'ཚོང་བསྒྲགས་པར་རིས།' : 'ADVERTISERS • SWIPE' }}</div>
-                <h2 class="druk-sec-title" style="font-size:clamp(1.25rem,2.2vw,1.6rem);" data-en="Featured Advertisers" data-dz="དམིགས་བསལ་ཚོང་བསྒྲགས།">{{ $lang === 'dz' ? 'དམིགས་བསལ་ཚོང་བསྒྲགས།' : 'Featured Advertisers' }}</h2>
+                @php
+                    $advKickerEn = newsroomSetting('label_advertisers_kicker_en', 'ADVERTISERS • SWIPE');
+                    $advKickerDz = newsroomSetting('label_advertisers_kicker_dz', 'ཚོང་བསྒྲགས་པར་རིས།');
+                    $advTitleEn = newsroomSetting('label_advertisers_title_en', 'Featured Advertisers');
+                    $advTitleDz = newsroomSetting('label_advertisers_title_dz', 'དམིགས་བསལ་ཚོང་བསྒྲགས།');
+                @endphp
+                <div class="druk-kicker" data-en="{{ $advKickerEn }}" data-dz="{{ $advKickerDz }}">{{ $lang === 'dz' ? $advKickerDz : $advKickerEn }}</div>
+                <h2 class="druk-sec-title" style="font-size:clamp(1.25rem,2.2vw,1.6rem);" data-en="{{ $advTitleEn }}" data-dz="{{ $advTitleDz }}">{{ $lang === 'dz' ? $advTitleDz : $advTitleEn }}</h2>
             </div>
             <div style="display:flex;align-items:center;gap:0.45rem;">
                 <span data-carousel-status class="visually-hidden"></span>
@@ -334,14 +413,19 @@
             @endforelse
         </div>
     </section>
-    @endif
-
+    @elseif($sectionKey === 'today_news' && newsroomFeature('enable_today_news', true))
     {{-- 3. TODAY'S NEWS (FILTERED BY ADMIN CATEGORIES INCLUDING EMPTY CATEGORIES) --}}
     <section id="today-news" style="padding-bottom:2.25rem;border-top:2px solid var(--line);padding-top:1.75rem;">
         <div class="druk-section-head">
             <div>
-                <div class="druk-kicker" data-en="EVERYDAY POST" data-dz="ཉིན་ལྟར་གནས་ཚུལ།">{{ $lang === 'dz' ? 'ཉིན་ལྟར་གནས་ཚུལ།' : 'EVERYDAY POST' }}</div>
-                <h2 class="druk-sec-title" data-en="Today’s News" data-dz="དེ་རིང་གི་གནས་ཚུལ།">{{ $lang === 'dz' ? 'དེ་རིང་གི་གནས་ཚུལ།' : 'Today’s News' }}</h2>
+                @php
+                    $todayKickerEn = newsroomSetting('label_today_kicker_en', 'EVERYDAY POST');
+                    $todayKickerDz = newsroomSetting('label_today_kicker_dz', 'ཉིན་ལྟར་གནས་ཚུལ།');
+                    $todayTitleEn = newsroomSetting('label_today_title_en', 'Today’s News');
+                    $todayTitleDz = newsroomSetting('label_today_title_dz', 'དེ་རིང་གི་གནས་ཚུལ།');
+                @endphp
+                <div class="druk-kicker" data-en="{{ $todayKickerEn }}" data-dz="{{ $todayKickerDz }}">{{ $lang === 'dz' ? $todayKickerDz : $todayKickerEn }}</div>
+                <h2 class="druk-sec-title" data-en="{{ $todayTitleEn }}" data-dz="{{ $todayTitleDz }}">{{ $lang === 'dz' ? $todayTitleDz : $todayTitleEn }}</h2>
             </div>
             <a href="{{ route('search') }}" class="druk-head-action" data-en="All stories →" data-dz="གསར་འགྱུར་ཆ་ཚང་། →">{{ $lang === 'dz' ? 'གསར་འགྱུར་ཆ་ཚང་། →' : 'All stories →' }}</a>
         </div>
@@ -411,14 +495,15 @@
         <div id="druk-today-empty" class="druk-status-msg" hidden data-en="No stories published in this category yet." data-dz="སྡེ་ཚན་འདི་ནང་ ད་ལྟོ་གནས་ཚུལ་སྤེལ་མེད།">No stories published in this category yet.</div>
     </section>
 
-    {{-- 4. FOUR CATEGORY DESK SPREADS (2x2 GRID — SPECIAL NEWS / NATIONAL NEWS / WORLD NEWS / NEWS IN ENGLISH) --}}
+    @elseif($sectionKey === 'desks' && newsroomFeature('enable_desks_showcase', true))
+    {{-- 4. CATEGORY DESK SPREADS (2x2 OR 2x3 DYNAMIC GRID) --}}
     <div id="desks-showcase" class="druk-deferred-band">
         @foreach($heavySpreads as $row)
             <section class="druk-broadsheet-2" style="padding-bottom:2rem;border-top:2px solid var(--line);padding-top:1.75rem;" aria-label="Newspaper category desks">
                 @foreach($row['pair'] as $desk)
                     @php
                         $lead = $desk['items']->first();
-                        $stack = $desk['items']->slice(1, 4);
+                        $stack = $desk['items']->slice(1, $deskStackLimit);
                         $forceEn = !empty($desk['force_en']);
                     @endphp
                     <div id="{{ $desk['id'] }}" class="druk-panel-white druk-desk-container">
@@ -480,6 +565,7 @@
         @endforeach
     </div>
 
+    @elseif($sectionKey === 'opinion_poll' && newsroomFeature('enable_opinion_poll', true))
     {{-- 5. OPINION MESSAGE (LEFT) + READER POLL IN FORMER EVENTS SLOT & VALLEY WEATHER (RIGHT) --}}
     <section id="opinion-poll-section" class="druk-grid-2 druk-deferred-band" style="padding-bottom:2.25rem;border-top:2px solid var(--line);padding-top:1.75rem;">
         {{-- Left Column: Opinion Message + Opinion Columns --}}
@@ -543,7 +629,7 @@
                             @php $pct = round(($opt->votes_count / $totalPollVotes) * 100); @endphp
                             <div>
                                 <button type="button" class="druk-poll-opt" data-poll-id="{{ $activePoll->id }}" data-poll-option="{{ $opt->id }}">
-                                    <span>{{ $opt->label }}</span>
+                                    <span data-en="{{ $opt->label }}" data-dz="{{ $opt->dzongkha_label ?: $opt->label }}">{{ ($lang === 'dz' && !empty($opt->dzongkha_label)) ? $opt->dzongkha_label : $opt->label }}</span>
                                     <span data-poll-pct style="font-size:0.76rem;font-weight:800;opacity:0.85;">{{ $pct }}% ({{ $opt->votes_count }})</span>
                                 </button>
                                 <div class="druk-poll-bar"><div class="druk-poll-bar-fill" data-poll-bar="{{ $opt->id }}" style="width:{{ $pct }}%;"></div></div>
@@ -557,35 +643,53 @@
                 </div>
             @endif
 
+            @if(newsroomFeature('enable_valley_weather', true))
+            @php
+                $wTitleEn = newsroomSetting('label_weather_title_en', 'Weather today across the valleys');
+                $wTitleDz = newsroomSetting('label_weather_title_dz', 'དེ་རིང་འབྲུག་ལུང་གཤོང་གི་གནམ་གཤིས།');
+            @endphp
             <div class="druk-weather-card">
                 <div class="druk-weather-icon" aria-hidden="true">☀</div>
                 <div style="min-width:0;flex:1;">
-                    <strong style="font-size:0.95rem;display:block;" data-en="Weather today across the valleys" data-dz="དེ་རིང་འབྲུག་ལུང་གཤོང་གི་གནམ་གཤིས།">{{ $lang === 'dz' ? 'དེ་རིང་འབྲུག་ལུང་གཤོང་གི་གནམ་གཤིས།' : 'Weather today across the valleys' }}</strong>
-                    <p style="font-size:0.84rem;color:var(--muted);margin:0.2rem 0 0;">
-                        Thimphu {{ newsroomSetting('weather_thimphu', '8°C') }} • {{ newsroomSetting('weather_condition', 'Clear') }} •
-                        Paro {{ newsroomSetting('weather_paro', '9°C') }} •
-                        Punakha {{ newsroomSetting('weather_punakha', '14°C') }} •
-                        Bumthang {{ newsroomSetting('weather_bumthang', '5°C') }}
+                    <strong style="font-size:0.95rem;display:block;" data-en="{{ $wTitleEn }}" data-dz="{{ $wTitleDz }}">{{ $lang === 'dz' ? $wTitleDz : $wTitleEn }}</strong>
+                    <p style="font-size:0.84rem;color:var(--muted);margin:0.2rem 0 0;"
+                       data-en="Thimphu {{ newsroomSetting('weather_thimphu', '8°C') }} • {{ newsroomSetting('weather_condition', 'Clear') }} • Paro {{ newsroomSetting('weather_paro', '9°C') }} • Punakha {{ newsroomSetting('weather_punakha', '14°C') }} • Bumthang {{ newsroomSetting('weather_bumthang', '5°C') }}"
+                       data-dz="ཐིམ་ཕུག་ {{ newsroomSetting('weather_thimphu', '8°C') }} • སྤ་རོ་ {{ newsroomSetting('weather_paro', '9°C') }} • སྤུ་ན་ཁ་ {{ newsroomSetting('weather_punakha', '14°C') }} • བུམ་ཐང་ {{ newsroomSetting('weather_bumthang', '5°C') }}">
+                        @if($lang === 'dz')
+                            ཐིམ་ཕུག་ {{ newsroomSetting('weather_thimphu', '8°C') }} • སྤ་རོ་ {{ newsroomSetting('weather_paro', '9°C') }} • སྤུ་ན་ཁ་ {{ newsroomSetting('weather_punakha', '14°C') }} • བུམ་ཐང་ {{ newsroomSetting('weather_bumthang', '5°C') }}
+                        @else
+                            Thimphu {{ newsroomSetting('weather_thimphu', '8°C') }} • {{ newsroomSetting('weather_condition', 'Clear') }} •
+                            Paro {{ newsroomSetting('weather_paro', '9°C') }} •
+                            Punakha {{ newsroomSetting('weather_punakha', '14°C') }} •
+                            Bumthang {{ newsroomSetting('weather_bumthang', '5°C') }}
+                        @endif
                     </p>
                 </div>
                 <span class="font-display" style="font-size:1.7rem;font-weight:800;color:var(--maroon);flex-shrink:0;">
                     {{ str_replace('C', '', newsroomSetting('weather_thimphu', '8°C')) }}
                 </span>
             </div>
+            @endif
         </div>
     </section>
 
+    @elseif($sectionKey === 'video_cinema' && newsroomFeature('enable_live_video', true))
     {{-- 6. DARK LIVE VIDEO STAGE + 4 VIDEOS REPLACING SOCIAL FEED --}}
-    @if(newsroomFeature('enable_live_video', true))
     <section id="cinema-gallery" class="druk-cinema-section druk-deferred-band" aria-label="Live broadcast and four featured videos">
         <div class="druk-cinema-header">
             <div>
+                @php
+                    $vidKickerEn = newsroomSetting('label_video_kicker_en', 'LIVE • VIDEO');
+                    $vidKickerDz = newsroomSetting('label_video_kicker_dz', 'ཐད་སྟོན་གློག་བརྙན།');
+                    $vidTitleEn = newsroomSetting('label_video_title_en', 'Watch Bhutan, as the day unfolds');
+                    $vidTitleDz = newsroomSetting('label_video_title_dz', 'འབྲུག་ཡུལ་ཐད་སྟོན་བརྙན་འཕྲིན་ལྟ་བ།');
+                @endphp
                 <div style="display:flex;align-items:center;gap:0.45rem;color:#F87171;font-weight:900;font-size:0.72rem;letter-spacing:0.14em;">
                     <span class="druk-dot-red live-dot" style="background:#EF4444;" aria-hidden="true"></span>
-                    <span>LIVE • VIDEO</span>
+                    <span data-en="{{ $vidKickerEn }}" data-dz="{{ $vidKickerDz }}">{{ $lang === 'dz' ? $vidKickerDz : $vidKickerEn }}</span>
                 </div>
-                <h2 class="font-display" style="font-size:clamp(1.35rem,2.6vw,1.95rem);margin:0.4rem 0 0;color:#FFFFFF;" data-en="Watch Bhutan, as the day unfolds" data-dz="འབྲུག་ཡུལ་ཐད་སྟོན་བརྙན་འཕྲིན་ལྟ་བ།">
-                    {{ $lang === 'dz' ? 'འབྲུག་ཡུལ་ཐད་སྟོན་བརྙན་འཕྲིན་ལྟ་བ།' : 'Watch Bhutan, as the day unfolds' }}
+                <h2 class="font-display" style="font-size:clamp(1.35rem,2.6vw,1.95rem);margin:0.4rem 0 0;color:#FFFFFF;" data-en="{{ $vidTitleEn }}" data-dz="{{ $vidTitleDz }}">
+                    {{ $lang === 'dz' ? $vidTitleDz : $vidTitleEn }}
                 </h2>
             </div>
             <span class="font-dz" style="font-size:0.78rem;background:rgba(255,255,255,0.12);padding:0.42rem 0.85rem;border-radius:9999px;height:fit-content;">
@@ -646,38 +750,51 @@
             </div>
         </div>
     </section>
-    @endif
-
+    @elseif($sectionKey === 'epaper' && newsroomFeature('enable_epaper_section', true) && $bhutanEpapersList->isNotEmpty())
     {{-- 7. E-PAPER PDF PUBLICATIONS --}}
-    @if(newsroomFeature('enable_epaper_section', true) && $bhutanEpapersList->isNotEmpty())
     <section id="epaper" class="druk-deferred-band" style="padding-bottom:2.25rem;">
         <div class="druk-section-head">
             <div>
-                <div class="druk-kicker" data-en="PDF PUBLICATIONS" data-dz="PDF པར་སྐྲུན།">{{ $lang === 'dz' ? 'PDF པར་སྐྲུན།' : 'PDF PUBLICATIONS' }}</div>
-                <h2 class="druk-sec-title" data-en="e-Paper" data-dz="གློག་རིག་ཚགས་པར།">{{ $lang === 'dz' ? 'གློག་རིག་ཚགས་པར།' : 'e-Paper' }}</h2>
+                @php
+                    $epKickerEn = newsroomSetting('label_epaper_kicker_en', 'PDF PUBLICATIONS');
+                    $epKickerDz = newsroomSetting('label_epaper_kicker_dz', 'པི་ཌི་ཨེཕ་པར་སྐྲུན།');
+                    $epTitleEn = newsroomSetting('label_epaper_title_en', 'e-Paper');
+                    $epTitleDz = newsroomSetting('label_epaper_title_dz', 'གློག་རིག་ཚགས་པར།');
+                @endphp
+                <div class="druk-kicker" data-en="{{ $epKickerEn }}" data-dz="{{ $epKickerDz }}">{{ $lang === 'dz' ? $epKickerDz : $epKickerEn }}</div>
+                <h2 class="druk-sec-title" data-en="{{ $epTitleEn }}" data-dz="{{ $epTitleDz }}">{{ $lang === 'dz' ? $epTitleDz : $epTitleEn }}</h2>
             </div>
-            <span class="druk-head-action">{{ $bhutanEpapersList->count() }} Editions Available</span>
+            <span class="druk-head-action" data-en="{{ $bhutanEpapersList->count() }} Editions Available" data-dz="པར་སྐྲུན་ {{ $bhutanEpapersList->count() }} ཐོབ་ཚུགས།">{{ $lang === 'dz' ? ('པར་སྐྲུན་ ' . $bhutanEpapersList->count() . ' ཐོབ་ཚུགས།') : ($bhutanEpapersList->count() . ' Editions Available') }}</span>
         </div>
 
         <div class="druk-grid-4">
-            @foreach($bhutanEpapersList->take(4) as $idx => $epaper)
+            @foreach($bhutanEpapersList->take($epaperCount) as $idx => $epaper)
                 <article class="druk-card">
-                    <div class="druk-epaper-cover" style="height:14rem;">
-                        <span style="font-size:0.65rem;letter-spacing:0.12em;color:var(--maroon);font-weight:900;">
-                            DRUK GI KHABAR • {{ optional($epaper->edition_date)->format('d M Y') }}
-                        </span>
-                        <div>
-                            <div class="font-display" style="font-size:1.15rem;color:var(--maroon-deep);font-weight:800;">
-                                {{ $epaper->title }}
+                    <div class="druk-epaper-cover" style="height:14.5rem;padding:0;overflow:hidden;position:relative;">
+                        @if(!empty($epaper->cover_image))
+                            <img src="{{ asset($epaper->cover_image) }}" alt="{{ $epaper->title }}" loading="lazy" style="width:100%;height:100%;object-fit:cover;object-position:top center;">
+                            <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(26,18,14,0.92) 8%,rgba(26,18,14,0.35) 55%,rgba(26,18,14,0.08) 100%);padding:0.9rem;display:flex;flex-direction:column;justify-content:flex-end;">
+                                <span style="font-size:0.64rem;letter-spacing:0.12em;color:var(--gold-light);font-weight:900;">
+                                    {{ optional($epaper->edition_date)->format('d M Y') }} • {{ $epaper->pages_count }}P
+                                </span>
+                                <div class="font-display" style="font-size:0.98rem;color:#FFFFFF;font-weight:800;line-height:1.25;margin-top:0.2rem;"
+                                     data-en="{{ $epaper->title }}"
+                                     data-dz="{{ $epaper->dzongkha_title ?: $epaper->title }}">
+                                    {{ ($lang === 'dz' && !empty($epaper->dzongkha_title)) ? $epaper->dzongkha_title : $epaper->title }}
+                                </div>
                             </div>
-                            <p style="font-size:0.76rem;color:var(--muted);margin:0.35rem 0 0;">
-                                {{ \Illuminate\Support\Str::limit($epaper->summary, 70) }}
-                            </p>
-                        </div>
-                        <div style="display:flex;justify-content:space-between;font-size:0.72rem;font-weight:700;color:var(--muted);">
-                            <span>{{ $epaper->pages_count }} pages</span>
-                            <span>{{ $epaper->downloads_count }} reads</span>
-                        </div>
+                        @else
+                            <div style="padding:1rem;height:100%;display:flex;flex-direction:column;justify-content:space-between;">
+                                <span style="font-size:0.65rem;letter-spacing:0.12em;color:var(--maroon);font-weight:900;">
+                                    GYALCHI SARSHOG • {{ optional($epaper->edition_date)->format('d M Y') }}
+                                </span>
+                                <div class="font-display" style="font-size:1.1rem;color:var(--maroon-deep);font-weight:800;">{{ $epaper->title }}</div>
+                                <div style="display:flex;justify-content:space-between;font-size:0.72rem;font-weight:700;color:var(--muted);">
+                                    <span>{{ $epaper->pages_count }} pages</span>
+                                    <span>{{ $epaper->downloads_count }} reads</span>
+                                </div>
+                            </div>
+                        @endif
                     </div>
                     <div style="padding:0.85rem;display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
                         <button type="button"
@@ -685,7 +802,7 @@
                                 style="min-height:38px;padding:0.4rem 0.6rem;font-size:0.74rem;"
                                 data-open-dialog="druk-epaper-dialog"
                                 data-epaper-title="{{ $epaper->title }}"
-                                data-epaper-dz="{{ $epaper->dzongkha_title ?: 'འབྲུག་གི་གནས་ཚུལ།' }}"
+                                data-epaper-dz="{{ $epaper->dzongkha_title ?: 'རྒྱལ་སྤྱི་གསར་ཤོག།' }}"
                                 data-epaper-meta="{{ optional($epaper->edition_date)->format('d F Y') }} • {{ $epaper->pages_count }} pages • {{ $epaper->language_label }}"
                                 data-epaper-summary="{{ $epaper->summary }}"
                                 data-epaper-url="{{ route('epaper.download', $epaper->id) }}"
@@ -699,40 +816,56 @@
             @endforeach
         </div>
     </section>
-    @endif
 
+    @elseif($sectionKey === 'archive' && newsroomFeature('enable_archive_section', true))
     {{-- 8. INTERACTIVE ARCHIVE SEARCH --}}
     <section id="archive" class="druk-panel-white druk-deferred-band" style="margin-bottom:2.25rem;" aria-label="Archive search">
+        @php
+            $arcKickerEn = newsroomSetting('label_archive_kicker_en', 'PAST EDITIONS');
+            $arcKickerDz = newsroomSetting('label_archive_kicker_dz', 'ཚགས་པར་མཛོད་ཁང་།');
+            $arcTitleEn = newsroomSetting('label_archive_title_en', 'Explore Archive');
+            $arcTitleDz = newsroomSetting('label_archive_title_dz', 'མཛོད་ཁང་འཚོལ་ཞིབ།');
+            $arcMonths = array_values(array_filter(array_map('trim', explode(',', newsroomSetting('archive_months', 'December,November,October')))));
+            $arcYears = array_values(array_filter(array_map('trim', explode(',', newsroomSetting('archive_years', '2026,2025')))));
+            $rawQuick = trim((string) newsroomSetting('archive_quick_dates', 'auto'));
+            if ($rawQuick === '' || strtolower($rawQuick) === 'auto') {
+                $quickDatesList = ($archiveEditionDates ?? collect())->map(fn($d) => \Carbon\Carbon::parse($d))->values();
+            } else {
+                $quickDatesList = collect(explode(',', $rawQuick))->map(fn($d) => trim($d))->filter()->map(fn($d) => \Carbon\Carbon::parse($d))->values();
+            }
+            $defaultDay = $quickDatesList->isNotEmpty() ? (int) $quickDatesList->first()->format('j') : 6;
+        @endphp
         <div class="druk-section-head" style="margin-bottom:1rem;">
             <div>
-                <div class="druk-kicker" data-en="PAST EDITIONS" data-dz="ཚགས་པར་མཛོད་ཁང་།">{{ $lang === 'dz' ? 'ཚགས་པར་མཛོད་ཁང་།' : 'PAST EDITIONS' }}</div>
-                <h2 class="druk-sec-title" data-en="Explore Archive" data-dz="མཛོད་ཁང་འཚོལ་ཞིབ།">{{ $lang === 'dz' ? 'མཛོད་ཁང་འཚོལ་ཞིབ།' : 'Explore Archive' }}</h2>
+                <div class="druk-kicker" data-en="{{ $arcKickerEn }}" data-dz="{{ $arcKickerDz }}">{{ $lang === 'dz' ? $arcKickerDz : $arcKickerEn }}</div>
+                <h2 class="druk-sec-title" data-en="{{ $arcTitleEn }}" data-dz="{{ $arcTitleDz }}">{{ $lang === 'dz' ? $arcTitleDz : $arcTitleEn }}</h2>
             </div>
         </div>
 
         <form id="druk-archive-form" action="{{ route('archive.search') }}" method="GET" style="display:grid;gap:0.75rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));">
             <div>
-                <label for="archive-day" style="font-size:0.72rem;font-weight:800;color:var(--muted);display:block;margin-bottom:0.3rem;" data-en="DAY" data-dz="ཚེས་གྲངས།">DAY</label>
+                <label for="archive-day" style="font-size:0.72rem;font-weight:800;color:var(--muted);display:block;margin-bottom:0.3rem;" data-en="DAY" data-dz="ཚེས་གྲངས།">{{ $lang === 'dz' ? 'ཚེས་གྲངས།' : 'DAY' }}</label>
                 <select id="archive-day" name="day" class="druk-input">
                     <option value="">All Days</option>
-                    @for($d = 1; $d <= 30; $d++)
-                        <option value="{{ $d }}" {{ $d === 6 ? 'selected' : '' }}>{{ str_pad((string)$d, 2, '0', STR_PAD_LEFT) }}</option>
+                    @for($d = 1; $d <= 31; $d++)
+                        <option value="{{ $d }}" {{ $d === $defaultDay ? 'selected' : '' }}>{{ str_pad((string)$d, 2, '0', STR_PAD_LEFT) }}</option>
                     @endfor
                 </select>
             </div>
             <div>
-                <label for="archive-month" style="font-size:0.72rem;font-weight:800;color:var(--muted);display:block;margin-bottom:0.3rem;" data-en="MONTH" data-dz="ཟླ་བ།">MONTH</label>
+                <label for="archive-month" style="font-size:0.72rem;font-weight:800;color:var(--muted);display:block;margin-bottom:0.3rem;" data-en="MONTH" data-dz="ཟླ་བ།">{{ $lang === 'dz' ? 'ཟླ་བ།' : 'MONTH' }}</label>
                 <select id="archive-month" name="month" class="druk-input">
-                    <option value="December" selected>December</option>
-                    <option value="November">November</option>
-                    <option value="October">October</option>
+                    @foreach($arcMonths as $mIdx => $mName)
+                        <option value="{{ $mName }}" {{ $mIdx === 0 ? 'selected' : '' }}>{{ $mName }}</option>
+                    @endforeach
                 </select>
             </div>
             <div>
-                <label for="archive-year" style="font-size:0.72rem;font-weight:800;color:var(--muted);display:block;margin-bottom:0.3rem;" data-en="YEAR" data-dz="སྤྱི་ལོ།">YEAR</label>
+                <label for="archive-year" style="font-size:0.72rem;font-weight:800;color:var(--muted);display:block;margin-bottom:0.3rem;" data-en="YEAR" data-dz="སྤྱི་ལོ།">{{ $lang === 'dz' ? 'སྤྱི་ལོ།' : 'YEAR' }}</label>
                 <select id="archive-year" name="year" class="druk-input">
-                    <option value="2026" selected>2026</option>
-                    <option value="2025">2025</option>
+                    @foreach($arcYears as $yIdx => $yVal)
+                        <option value="{{ $yVal }}" {{ $yIdx === 0 ? 'selected' : '' }}>{{ $yVal }}</option>
+                    @endforeach
                 </select>
             </div>
             <div style="display:flex;align-items:flex-end;">
@@ -740,15 +873,15 @@
             </div>
         </form>
 
-        <div class="druk-date-chips" role="group" aria-label="Quick November archive editions">
-            @foreach(['24', '25', '26', '27', '28', '29', '30'] as $chipDay)
+        <div class="druk-date-chips" role="group" aria-label="Quick edition dates">
+            @foreach($quickDatesList as $qIdx => $qDate)
                 <button type="button"
-                        class="druk-date-chip {{ $chipDay === '30' ? 'is-active' : '' }}"
-                        data-archive-day="{{ $chipDay }}"
-                        data-archive-month="November"
-                        data-archive-year="2026">
-                    <span style="display:block;font-size:0.62rem;font-weight:800;">NOV</span>
-                    <strong>{{ $chipDay }}</strong>
+                        class="druk-date-chip {{ $qIdx === 0 ? 'is-active' : '' }}"
+                        data-archive-day="{{ $qDate->format('j') }}"
+                        data-archive-month="{{ $qDate->format('F') }}"
+                        data-archive-year="{{ $qDate->format('Y') }}">
+                    <span style="display:block;font-size:0.62rem;font-weight:800;">{{ strtoupper($qDate->format('M')) }}</span>
+                    <strong>{{ $qDate->format('d') }}</strong>
                 </button>
             @endforeach
         </div>
@@ -765,6 +898,8 @@
             @endforeach
         </div>
     </section>
+    @endif
+@endforeach
 </main>
 
 {{-- Opinion / Editor Full Message <dialog> --}}

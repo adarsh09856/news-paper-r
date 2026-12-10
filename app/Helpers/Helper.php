@@ -344,6 +344,56 @@ function recordNewsroomAudit(string $action, ?string $targetType = null, $target
     }
 }
 
+function drukSanitizeDzongkhaText(string $text): string
+{
+    $clean = trim($text);
+    if ($clean === '') {
+        return '';
+    }
+
+    // Repair PDF CMap glyph-mapping corruptions where nasal 'ང' (U+0F44) turned into 'གྲ' (U+0F42 U+0FB2)
+    $cmapFixes = [
+        'ཕོ་བྲགྲ' => 'ཕོ་བྲང',
+        'བཀའ་འགྲ' => 'བཀའ་དྲིན',
+        'ཡོགྲས' => 'ཡོངས',
+        'རྒྱལ་ཡོགྲས' => 'རྒྱལ་ཡོངས',
+        'དབགྲ' => 'དབང',
+        'མི་དབགྲ' => 'མི་དབང',
+        'དབགྲ་ཕྱུག' => 'དབང་ཕྱུག',
+        'དབགྲ་ཕྱུག' => 'དབང་ཕྱུག',
+        'རྫོགྲ' => 'རྫོང',
+        'ཆོགྲས' => 'ཆོགས',
+        'ཚོགྲས' => 'ཚོགས',
+        'གྲྭ་ཚགྲ' => 'གྲྭ་ཚང',
+        'དམགྲ' => 'དམང',
+        'དགོགྲས' => 'དགོངས',
+        'གསུགྲ' => 'གསུང',
+        'བཞུགྲ' => 'བཞུང',
+        'སྣགྲ' => 'སྣང',
+        'སྤགྲ' => 'སྤང',
+        'བྱགྲ' => 'བྱང',
+        'ཆགྲ' => 'ཆང',
+        'གླགྲ' => 'གླང',
+        'རྒོགྲ' => 'རྒོང',
+        'མཁགྲ' => 'མཁང',
+        'སྒགྲ' => 'སྒང',
+        'བཏགྲ' => 'བཏང',
+        'བཟགྲ' => 'བཟང',
+        'སྤྲགྲ' => 'སྤྲང',
+        'ལོགྲ' => 'ལོང',
+        'སོགྲས' => 'སོགས',
+        'སྦྱགྲ' => 'སྦྱང',
+        'ཀུན་གསལ་ཕོ་བྲགྲ' => 'ཀུན་གསལ་ཕོ་བྲང',
+        'སྤྱི་ལོ་ ༢༠༦ ' => 'སྤྱི་ལོ་ ༢༠༢༦ ',
+        'སྤྱི་ལོ་ ༢༠༦་' => 'སྤྱི་ལོ་ ༢༠༢༦ ',
+    ];
+
+    $clean = strtr($clean, $cmapFixes);
+    $clean = (string) preg_replace('/\s{2,}/u', ' ', $clean);
+
+    return trim($clean);
+}
+
 function drukNormalizeDzongkhaDigits(string $text): string
 {
     $dzDigits = ['༠', '༡', '༢', '༣', '༤', '༥', '༦', '༧', '༨', '༩'];
@@ -359,6 +409,11 @@ function drukOfficialDzToEnDictionary(): array
         'འབྲུག་གི་གནས་ཚུལ' => 'Druk Gi Khabar',
         'ཤེས་བྱ་ཀུན་ཁྱབ་རིག་གཏེར' => 'Treasury of Universal Knowledge',
         'བདུན་ཕྲག་གནས་ཚུལ' => 'Weekly Newspaper',
+        'ཁྱད་འཕགས་གནས་ཚུལ' => 'Special News',
+        'རྒྱལ་ཡོངས་གནས་ཚུལ' => 'National News',
+        'འཛམ་གླིང་གནས་ཚུལ' => 'World News',
+        'གསལ་བསྒྲགས' => 'Advertising',
+        'སྤྲོ་བ' => 'Entertainment',
         'རྒྱལ་ཡོངས' => 'National',
         'འཛམ་གླིང' => 'World',
         'རྫོང་ཁག' => 'Dzongkhag',
@@ -366,27 +421,49 @@ function drukOfficialDzToEnDictionary(): array
         'རྩེད་རིགས' => 'Sports',
         'ལམ་སྲོལ' => 'Culture',
         'ཤེས་རིག' => 'Education',
+        'ཤེས་ཡོན' => 'Education',
         'བསམ་འཆར' => 'Opinion',
+        'བསམ་འཆར་གནས་འཕྲིན' => 'Opinion Message',
+        'ཀློག་མཁན་འདྲི་བ' => 'Reader Poll',
         'ཐིམ་ཕུ' => 'Thimphu',
         'ཐིམ་ཕུག' => 'Thimphu',
         'སྤ་རོ' => 'Paro',
         'སྤུ་ན་ཁ' => 'Punakha',
         'དགེ་ལེགས་ཕུག' => 'Gelephu',
         'དགེ་ལེགས་ཕུག་དྲན་ཤེས་ཁྲོམ་ཚོགས' => 'Gelephu Mindfulness City',
+        'དགེ་ལེགས་ཕུག་ དྲན་ཤེས་ཁྲོམ་ཚོགས' => 'Gelephu Mindfulness City',
         'ཕུན་ཚོགས་གླིང' => 'Phuentsholing',
         'བུམ་ཐང' => 'Bumthang',
         'བཀྲ་ཤིས་སྒང' => 'Trashigang',
+        'བཀྲ་ཤིས་གཡང་རྩེ' => 'Trashiyangtse',
         'བསམ་གྲུབ་ལྗོངས་མཁར' => 'Samdrup Jongkhar',
+        'མོང་སྒར' => 'Mongar',
+        'གཞལམ་སྒང' => 'Zhemgang',
         'ཀྲོང་གསར' => 'Trongsa',
         'ལྷུན་རྩེ' => 'Lhuntse',
+        'མགར་ས' => 'Gasa',
+        'ལ་ཡག' => 'Laya',
         'ཧཱ' => 'Haa',
         'གསར་འགྱུར་གལ་ཆེན' => 'Breaking News',
         'གསར་ཤོས་གནས་ཚུལ' => 'Latest News',
-        'མདུན་ཤོག' => 'Front Page',
+        'མདུན་ཤོག' => 'Home',
         'ང་བཅས་ཀྱི་སྐོར' => 'About Us',
         'ཀློག་པ་པོའི་བསམ་འཆར' => 'Reader Voices',
         'གནད་དོན་གཙོ་བོ' => 'Key Takeaways',
-        'མི་དབང་མངའ་ཞབས་མཆོག་གིས་ དགེ་ལེགས་ཕུག་ལུ་ འབྲུག་རྒྱལ་འཛིན་རྒྱལ་ཁབ་ཀྱི་ ཚོགས་ཕྲན་དོན་ལས་ ས་བསླང་རྟེན་འབྲེལ་ནང་ དབུ་བཞུགས་མཛད་གནང་ཡོདཔ' => 'His Majesty The King presides over groundbreaking ceremony for Royal Bhutan Club at Gelephu',
+        'བཀྲ་ཤིས་ལེགས་སྨོན' => 'Felicitations',
+        'མཆོད་རྟེན་བརྒྱ་དང་རྩ་བརྒྱད' => '108 Jangchub Chortens',
+        'བྱང་ཆུབ་མཆོད་རྟེན་ ༡༠༨' => '108 Jangchub Chortens',
+        'སྐྱབས་རྗེ་རྗེ་མཁན་རིན་པོ་ཆེ' => 'His Holiness the Je Khenpo',
+        'མི་དབང་མངའ་བདག་རིན་པོ་ཆེ' => 'His Majesty The King',
+        'མི་དབང་མངའ་ཞབས་མཆོག' => 'His Majesty The King',
+        'མི་དབང་རྒྱལ་ཡུམ་མཆོག' => 'Her Majesty The Queen Mother',
+        'མི་རྗེ་བློན་ཆེན' => 'Prime Minister',
+        'རྒྱལ་ཡོངས་ཚོགས་འདུ' => 'National Assembly',
+        'རྒྱལ་ཡོངས་ཚོགས་སྡེ' => 'National Council',
+        'དངུལ་ཕོགས་བསྐྱར་བཟོའི་ དཔྱད་ཡིག་ ༢༠༢༦' => 'Pay Revision Bill 2026',
+        'དངུལ་ཕོགས་ལྷན་ཚོགས་བདུན་པ' => 'Seventh Pay Commission',
+        'འབྲུག་གི་རྒྱབ་མི་ (འཕྲི་སྣོན་) དཔྱད་ཡིག་ ༢༠༢༦' => 'Jabmi (Amendment) Bill of Bhutan 2026',
+        'མི་དབང་མངའ་ཞབས་མཆོག་གིས་ དགེ་ལེགས་ཕུག་ལུ་ འབྲུག་རྒྱལ་འཛིན་རྒྱལ་ཁབ་ཀྱི་ ཚོགས་ཕྲན་དོན་ལས་ ས་བསླང་རྟེན་འབྲེལ་ནང་ དབུ་བཞུགས་མཛད་གནང་ཡོདཔ' => 'His Majesty The King presides over groundbreaking ceremony for Royal Bhutan Club golf course at Gelephu Mindfulness City',
         'ཀུན་གསལ་ཕོ་བྲང་ལུ་ སྐྱབས་རྗེ་རྗེ་མཁན་རིན་པོ་ཆེ་མཆོག་ དབུ་བཞུགས་ཐོག་ལས་ མགོན་པོའི་སྟོང་ཚོགས་གནང་ཡོདཔ' => 'His Holiness the Je Khenpo presides over Gonpo Stongtshog ceremony at Kuenselphodrang',
         'འབྲུག་གི་དངུལ་ཕོགས་བསྐྱར་བཟོའི་ དཔྱད་ཡིག་ ༢༠༢༦ ཅན་མ་ རྒྱལ་ཡོངས་ཚོགས་འདུ་ཆེན་མོའི་ནང་ཕུལ་ཡོདཔ' => 'Pay Revision Bill of Bhutan 2026 tabled in the National Assembly',
         'རྒྱལ་ཡོངས་ཚོགས་སྡེའི་ནང་ལས་ འབྲུག་གི་རྒྱབ་མི་ (འཕྲི་སྣོན་) དཔྱད་ཡིག་ ༢༠༢༦ ཅན་མ་ ཆ་འཇོག་གནང་ཡོདཔ' => 'National Council adopts Jabmi (Amendment) Bill of Bhutan 2026',
@@ -400,7 +477,7 @@ function drukPostEditDzToEn(string $english, string $dzSource): string
         return $out;
     }
 
-    $asciiDz = drukNormalizeDzongkhaDigits($dzSource);
+    $asciiDz = drukNormalizeDzongkhaDigits(drukSanitizeDzongkhaText($dzSource));
 
     // Protect authentic Bhutanese proper nouns, places, honorifics & parliamentary terms
     $conditionalFixes = [
@@ -422,7 +499,8 @@ function drukPostEditDzToEn(string $english, string $dzSource): string
             '/\bNational Senate\b/i' => 'National Council',
         ],
         'དངུལ་ཕོགས་བསྐྱར་བཟོ' => [
-            '/\b(monetary reform|currency reform|salary restructuring|salary revision report)\b/i' => 'Pay Revision',
+            '/\b(monetary reform|currency reform|currency redesign|salary restructuring|salary revision report)\b/i' => 'Pay Revision',
+            '/\bBhutan Currency Redesign Report\b/i' => 'Pay Revision Bill of Bhutan',
             '/\bPay Revision Report\b/i' => 'Pay Revision Bill',
         ],
         'དངུལ་ཕོགས་ལྷན་ཚོགས' => [
@@ -438,11 +516,17 @@ function drukPostEditDzToEn(string $english, string $dzSource): string
         'གཞུང་གྲྭ་ཚང' => [
             '/\b(Government Monastic|State Sangha|State Monastery)\b/i' => 'Zhung Dratshang (Central Monastic Body)',
         ],
-        'མི་དབང་མངའ་' => [
+        'མི་དབང་མངའ' => [
             '/\b(His Royal Highness|King Sovereign|Lord Sovereign)\b/i' => 'His Majesty The King',
         ],
         'སྐྱབས་རྗེ་རྗེ་མཁན་རིན་པོ་ཆེ' => [
-            '/\b(Venerable Abbot|Chief Abbot|Precious Master)\b/i' => 'His Holiness the Je Khenpo',
+            '/\b(The )?(Precious Rinpoche,? the Head of the Monastery|Venerable Abbot|Chief Abbot|Precious Master|His Holiness Chief Abbot)\b/i' => 'His Holiness the Je Khenpo',
+        ],
+        'སྐྱབས་རྗེ་རིན་པོ་ཆེ' => [
+            '/\b(Precious Rinpoche|Venerable Rinpoche)\b/i' => 'His Holiness the Je Khenpo',
+        ],
+        'བྱང་ཆུབ་མཆོད་རྟེན' => [
+            '/\b(Enlightenment Pagoda|Bodhi Pagoda|Enlightenment Monument)\b/i' => 'Jangchub Chorten (Enlightenment Stupa)',
         ],
         'དངུལ་ཀྲམ' => [
             '/\b(silver currency|coin|rupees|dollars)\b/i' => 'Ngultrum (Nu.)',
@@ -487,7 +571,7 @@ function drukTranslateDzToEnBatch(array $texts): array
     $missingChunks = [];
 
     foreach ($texts as $idx => $raw) {
-        $text = (string) $raw;
+        $text = drukSanitizeDzongkhaText((string) $raw);
         if (! preg_match('/^(\s*)(.*?)(\s*)$/us', $text, $ws)) {
             $parsed[$idx] = ['passthrough' => $text];
             continue;
@@ -545,7 +629,7 @@ function drukTranslateDzToEnBatch(array $texts): array
                 $chunk = mb_substr($chunk, 0, 400);
             }
             $cLookup = rtrim($chunk, "།༎ \t\n\r");
-            $cacheKey = 'druk_dz2en_v2_' . md5($chunk);
+            $cacheKey = 'druk_dz2en_v3_' . md5($chunk);
             $chunkKeys[] = ['key' => $cacheKey, 'src' => $chunk];
             if (isset($dictionary[$cLookup])) {
                 $resolved[$cacheKey] = $dictionary[$cLookup];
@@ -619,6 +703,32 @@ function drukTranslateDzToEnBatch(array $texts): array
     }
 
     return $results;
+}
+
+function homeSectionOrder(): array
+{
+    $defaultOrder = [
+        'hero_command',
+        'advertisers',
+        'today_news',
+        'desks',
+        'opinion_poll',
+        'video_cinema',
+        'epaper',
+        'archive',
+    ];
+    $raw = trim((string) newsroomSetting('home_sections_order', ''));
+    if ($raw === '') {
+        return $defaultOrder;
+    }
+    $parts = array_values(array_unique(array_filter(array_map('trim', explode(',', $raw)), fn ($k) => in_array($k, $defaultOrder, true))));
+    foreach ($defaultOrder as $k) {
+        if (! in_array($k, $parts, true)) {
+            $parts[] = $k;
+        }
+    }
+
+    return $parts;
 }
 
 function drukTranslateDzToEn(string $text): string

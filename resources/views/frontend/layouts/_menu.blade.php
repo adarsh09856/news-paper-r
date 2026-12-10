@@ -1,8 +1,14 @@
 @php
-    $navCategories = newscategories();
+    $navCatLimit = max(4, min(16, (int) newsroomSetting('nav_category_limit', 10)));
+    $navCategories = newscategories()->reject(fn($c) => in_array(strtolower(trim((string) $c->slug)), ['home', 'contact-us', 'གདོང་ཤོག།'], true));
     $latestEpaper = bhutanEpapers()->first();
     $isHome = request()->routeIs('home') || request()->routeIs('home-one') || request()->routeIs('home-two');
     $lang = session('druk_locale', 'dz');
+    $showGallery = newsroomFeature('nav_show_gallery', true);
+    $showArchive = newsroomFeature('nav_show_archive', true);
+    $showContact = newsroomFeature('nav_show_contact', true);
+    $showLive = newsroomFeature('nav_show_live', true);
+    $showEpaperBtn = newsroomFeature('nav_show_epaper', true);
 @endphp
 <nav class="druk-nav" aria-label="Main navigation">
     <div class="druk-container druk-nav-inner">
@@ -28,7 +34,7 @@
                 {{ $lang === 'dz' ? 'མདུན་ཤོག' : 'Home' }}
             </a>
 
-            @foreach($navCategories->take(10) as $navCat)
+            @foreach($navCategories->take($navCatLimit) as $navCat)
                 @php
                     $catSlug = strtolower(trim($navCat->slug));
                     $catHref = Route::has($catSlug) ? route($catSlug, [$navCat->name]) : route('desk.category', [$catSlug]);
@@ -43,46 +49,56 @@
                 </a>
             @endforeach
 
-            <a href="{{ route('photogallery') }}"
-               class="druk-nav-link {{ request()->routeIs('photogallery*') ? 'is-active' : '' }}"
-               @if(request()->routeIs('photogallery*')) aria-current="page" @endif
-               data-en="Gallery"
-               data-dz="པར་རིས།">
-                {{ $lang === 'dz' ? 'པར་རིས།' : 'Gallery' }}
-            </a>
-            <a href="{{ route('home') }}#archive" class="druk-nav-link" data-en="Archive" data-dz="མཛོད་ཁང་།">
-                {{ $lang === 'dz' ? 'མཛོད་ཁང་།' : 'Archive' }}
-            </a>
-            <a href="{{ route('contactus') }}"
-               class="druk-nav-link {{ request()->routeIs('contactus') ? 'is-active' : '' }}"
-               @if(request()->routeIs('contactus')) aria-current="page" @endif
-               data-en="Contact"
-               data-dz="འབྲེལ་བ།">
-                {{ $lang === 'dz' ? 'འབྲེལ་བ།' : 'Contact' }}
-            </a>
+            @if($showGallery)
+                <a href="{{ route('photogallery') }}"
+                   class="druk-nav-link {{ request()->routeIs('photogallery*') ? 'is-active' : '' }}"
+                   @if(request()->routeIs('photogallery*')) aria-current="page" @endif
+                   data-en="Gallery"
+                   data-dz="པར་རིས།">
+                    {{ $lang === 'dz' ? 'པར་རིས།' : 'Gallery' }}
+                </a>
+            @endif
+            @if($showArchive)
+                <a href="{{ route('home') }}#archive" class="druk-nav-link" data-en="Archive" data-dz="མཛོད་ཁང་།">
+                    {{ $lang === 'dz' ? 'མཛོད་ཁང་།' : 'Archive' }}
+                </a>
+            @endif
+            @if($showContact)
+                <a href="{{ route('contactus') }}"
+                   class="druk-nav-link {{ request()->routeIs('contactus') ? 'is-active' : '' }}"
+                   @if(request()->routeIs('contactus')) aria-current="page" @endif
+                   data-en="Contact"
+                   data-dz="འབྲེལ་བ།">
+                    {{ $lang === 'dz' ? 'འབྲེལ་བ།' : 'Contact' }}
+                </a>
+            @endif
         </div>
 
         <div class="druk-nav-right">
-            <span class="druk-live-pill">
-                <span class="druk-dot-red live-dot" aria-hidden="true"></span>
-                <span data-en="LIVE" data-dz="ཐད་སྟོན།">{{ $lang === 'dz' ? 'ཐད་སྟོན།' : 'LIVE' }}</span>
-            </span>
+            @if($showLive)
+                <span class="druk-live-pill">
+                    <span class="druk-dot-red live-dot" aria-hidden="true"></span>
+                    <span data-en="LIVE" data-dz="ཐད་སྟོན།">{{ $lang === 'dz' ? 'ཐད་སྟོན།' : 'LIVE' }}</span>
+                </span>
+            @endif
 
-            @if($latestEpaper)
-                <button type="button"
-                        class="druk-btn-white"
-                        data-open-dialog="druk-epaper-dialog"
-                        data-epaper-title="{{ $latestEpaper->title }}"
-                        data-epaper-dz="{{ $latestEpaper->dzongkha_title ?: 'འབྲུག་གི་གནས་ཚུལ།' }}"
-                        data-epaper-meta="{{ optional($latestEpaper->edition_date)->format('d F Y') }} • {{ $latestEpaper->pages_count }} pages • {{ $latestEpaper->language_label }}"
-                        data-epaper-summary="{{ $latestEpaper->summary }}"
-                        data-epaper-url="{{ route('epaper.download', $latestEpaper->id) }}"
-                        data-en="e-Paper"
-                        data-dz="གློག་རིག་ཚགས་པར།">
-                    {{ $lang === 'dz' ? 'གློག་རིག་ཚགས་པར།' : 'e-Paper' }}
-                </button>
-            @else
-                <a href="{{ route('home') }}#epaper" class="druk-btn-white" data-en="e-Paper" data-dz="གློག་རིག་ཚགས་པར།">{{ $lang === 'dz' ? 'གློག་རིག་ཚགས་པར།' : 'e-Paper' }}</a>
+            @if($showEpaperBtn)
+                @if($latestEpaper)
+                    <button type="button"
+                            class="druk-btn-white"
+                            data-open-dialog="druk-epaper-dialog"
+                            data-epaper-title="{{ $latestEpaper->title }}"
+                            data-epaper-dz="{{ $latestEpaper->dzongkha_title ?: 'འབྲུག་གི་གནས་ཚུལ།' }}"
+                            data-epaper-meta="{{ optional($latestEpaper->edition_date)->format('d F Y') }} • {{ $latestEpaper->pages_count }} pages • {{ $latestEpaper->language_label }}"
+                            data-epaper-summary="{{ $latestEpaper->summary }}"
+                            data-epaper-url="{{ route('epaper.download', $latestEpaper->id) }}"
+                            data-en="e-Paper"
+                            data-dz="གློག་རིག་ཚགས་པར།">
+                        {{ $lang === 'dz' ? 'གློག་རིག་ཚགས་པར།' : 'e-Paper' }}
+                    </button>
+                @else
+                    <a href="{{ route('home') }}#epaper" class="druk-btn-white" data-en="e-Paper" data-dz="གློག་རིག་ཚགས་པར།">{{ $lang === 'dz' ? 'གློག་རིག་ཚགས་པར།' : 'e-Paper' }}</a>
+                @endif
             @endif
         </div>
     </div>
@@ -90,9 +106,9 @@
     <div id="druk-mobile-drawer" popover="auto" aria-label="Mobile navigation drawer">
         <div class="druk-mobile-grid">
             <a href="{{ route('home') }}" class="druk-mobile-link" @if($isHome) aria-current="page" @endif>
-                <span data-en="Home" data-dz="མདུན་ཤོག">Home</span><span class="font-dz" style="font-size:0.78rem;opacity:0.8;">མདུན་ཤོག</span>
+                <span data-en="Home" data-dz="མདུན་ཤོག">{{ $lang === 'dz' ? 'མདུན་ཤོག' : 'Home' }}</span><span class="font-dz" style="font-size:0.78rem;opacity:0.8;">མདུན་ཤོག</span>
             </a>
-            @foreach($navCategories->take(10) as $navCat)
+            @foreach($navCategories->take($navCatLimit) as $navCat)
                 @php
                     $catSlug = strtolower(trim($navCat->slug));
                     $catHref = Route::has($catSlug) ? route($catSlug, [$navCat->name]) : route('desk.category', [$catSlug]);
@@ -106,12 +122,18 @@
                     @endif
                 </a>
             @endforeach
-            <a href="{{ route('photogallery') }}" class="druk-mobile-link" data-en="Photo Gallery" data-dz="པར་རིས།">{{ $lang === 'dz' ? 'པར་རིས།' : 'Photo Gallery' }}</a>
-            <a href="{{ route('home') }}#archive" class="druk-mobile-link" data-en="Archive" data-dz="མཛོད་ཁང་།">{{ $lang === 'dz' ? 'མཛོད་ཁང་།' : 'Archive' }}</a>
-            <a href="{{ route('contactus') }}" class="druk-mobile-link" data-en="Contact Desk" data-dz="འབྲེལ་བ།">{{ $lang === 'dz' ? 'འབྲེལ་བ།' : 'Contact Desk' }}</a>
-            <a href="{{ route('signin') }}" class="druk-mobile-link" data-en="Reader Portal" data-dz="ཀློག་མཁན་ཁང་།">Reader Portal</a>
+            @if($showGallery)
+                <a href="{{ route('photogallery') }}" class="druk-mobile-link" data-en="Photo Gallery" data-dz="པར་རིས།">{{ $lang === 'dz' ? 'པར་རིས།' : 'Photo Gallery' }}</a>
+            @endif
+            @if($showArchive)
+                <a href="{{ route('home') }}#archive" class="druk-mobile-link" data-en="Archive" data-dz="མཛོད་ཁང་།">{{ $lang === 'dz' ? 'མཛོད་ཁང་།' : 'Archive' }}</a>
+            @endif
+            @if($showContact)
+                <a href="{{ route('contactus') }}" class="druk-mobile-link" data-en="Contact Desk" data-dz="འབྲེལ་བ།">{{ $lang === 'dz' ? 'འབྲེལ་བ།' : 'Contact Desk' }}</a>
+            @endif
+            <a href="{{ route('signin') }}" class="druk-mobile-link" data-en="Reader Portal" data-dz="ཀློག་མཁན་ཁང་།">{{ $lang === 'dz' ? 'ཀློག་མཁན་ཁང་།' : 'Reader Portal' }}</a>
             @if(Auth::check())
-                <a href="{{ route('admin.dashboard') }}" class="druk-mobile-link" data-en="Admin Console" data-dz="བཀོད་ཁྱབ།">Admin Console</a>
+                <a href="{{ route('admin.dashboard') }}" class="druk-mobile-link" data-en="Admin Console" data-dz="བཀོད་ཁྱབ།">{{ $lang === 'dz' ? 'བཀོད་ཁྱབ།' : 'Admin Console' }}</a>
             @endif
         </div>
     </div>

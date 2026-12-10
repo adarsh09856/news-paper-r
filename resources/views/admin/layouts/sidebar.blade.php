@@ -64,9 +64,9 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="{{ route('admin.newsroom.events') }}" class="nav-link {{ Request::routeIs('admin.newsroom.events*') ? 'active' : '' }}">
-                            <i class="nav-icon fas fa-calendar-alt"></i>
-                            <p>{{ __('Bhutan Events') }}</p>
+                        <a href="{{ route('admin.newsroom.homepage') }}" class="nav-link {{ Request::routeIs('admin.newsroom.homepage*') ? 'active' : '' }}">
+                            <i class="nav-icon fas fa-sliders-h"></i>
+                            <p>{{ __('Homepage & Sections') }}</p>
                         </a>
                     </li>
                     <li class="nav-item">

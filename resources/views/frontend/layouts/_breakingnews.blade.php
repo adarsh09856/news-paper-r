@@ -10,8 +10,12 @@
     <div class="druk-container druk-ticker-inner">
         <div class="druk-ticker-badge">
             <span class="druk-ticker-dot live-dot" aria-hidden="true"></span>
-            <span data-en="BREAKING" data-dz="གསར་འགྱུར་གལ་ཆེན།">{{ $lang === 'dz' ? 'གསར་འགྱུར་གལ་ཆེན།' : 'BREAKING' }}</span>
-            <span class="font-dz hidden-sm">གནས་ཚུལ།</span>
+            @php
+                $breakEn = newsroomSetting('label_breaking_en', 'BREAKING');
+                $breakDz = newsroomSetting('label_breaking_dz', 'གསར་འགྱུར་གལ་ཆེན།');
+            @endphp
+            <span data-en="{{ $breakEn }}" data-dz="{{ $breakDz }}">{{ $lang === 'dz' ? $breakDz : $breakEn }}</span>
+            <span class="font-dz hidden-sm" data-no-translate>གནས་ཚུལ།</span>
         </div>
 
         <div class="druk-ticker-stage">

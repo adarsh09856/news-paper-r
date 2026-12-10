@@ -32,11 +32,20 @@
                                     <input type="text" name="dzongkha_question" class="form-control" value="འདྲི་བ།">
                                 </div>
                                 <div class="form-group">
-                                    <label>Answer Options (minimum 2)</label>
+                                    <label>Answer Options (English &amp; Dzongkha — minimum 2)</label>
                                     <div id="poll-options-wrap">
-                                        <input type="text" name="options[]" required class="form-control mb-2" placeholder="Option 1">
-                                        <input type="text" name="options[]" required class="form-control mb-2" placeholder="Option 2">
-                                        <input type="text" name="options[]" class="form-control mb-2" placeholder="Option 3 (optional)">
+                                        <div class="input-group mb-2">
+                                            <input type="text" name="options[]" required class="form-control" placeholder="Option 1 (English)">
+                                            <input type="text" name="options_dz[]" class="form-control" placeholder="འདེམས་ཁ་ ༡ (Dzongkha)">
+                                        </div>
+                                        <div class="input-group mb-2">
+                                            <input type="text" name="options[]" required class="form-control" placeholder="Option 2 (English)">
+                                            <input type="text" name="options_dz[]" class="form-control" placeholder="འདེམས་ཁ་ ༢ (Dzongkha)">
+                                        </div>
+                                        <div class="input-group mb-2">
+                                            <input type="text" name="options[]" class="form-control" placeholder="Option 3 (optional)">
+                                            <input type="text" name="options_dz[]" class="form-control" placeholder="འདེམས་ཁ་ ༣ (Dzongkha)">
+                                        </div>
                                     </div>
                                     <button type="button" id="add-poll-opt-btn" class="btn btn-xs btn-outline-secondary">+ Add Option</button>
                                 </div>
@@ -71,7 +80,7 @@
                                                     data-kicker="{{ $poll->kicker }}"
                                                     data-question="{{ $poll->question }}"
                                                     data-dz="{{ $poll->dzongkha_question }}"
-                                                    data-options='@json($poll->options->map(function($o){ return ["id"=>$o->id,"label"=>$o->label]; }))'>
+                                                    data-options='@json($poll->options->map(function($o){ return ["id"=>$o->id,"label"=>$o->label,"dz"=>$o->dzongkha_label]; }))'>
                                                 <i class="fas fa-edit"></i>
                                             </button>
                                             @if(!$poll->is_active)
@@ -139,12 +148,21 @@
 @section('js_content')
 <script>
 document.getElementById('add-poll-opt-btn').addEventListener('click', function () {
+    var row = document.createElement('div');
+    row.className = 'input-group mb-2';
     var inp = document.createElement('input');
     inp.type = 'text';
     inp.name = 'options[]';
-    inp.className = 'form-control mb-2';
-    inp.placeholder = 'Another option';
-    document.getElementById('poll-options-wrap').appendChild(inp);
+    inp.className = 'form-control';
+    inp.placeholder = 'Option (English)';
+    var dz = document.createElement('input');
+    dz.type = 'text';
+    dz.name = 'options_dz[]';
+    dz.className = 'form-control';
+    dz.placeholder = 'འདེམས་ཁ། (Dzongkha)';
+    row.appendChild(inp);
+    row.appendChild(dz);
+    document.getElementById('poll-options-wrap').appendChild(row);
 });
 
 $(document).on('click', '.edit-poll-btn', function () {
@@ -156,7 +174,10 @@ $(document).on('click', '.edit-poll-btn', function () {
     var box = $('#ep_options_container').empty();
     var opts = b.data('options') || [];
     opts.forEach(function (opt) {
-        box.append($('<input>').attr({type:'text', name:'options[' + opt.id + ']', required:true, class:'form-control mb-2'}).val(opt.label));
+        var row = $('<div>').addClass('input-group mb-2');
+        row.append($('<input>').attr({type:'text', name:'options[' + opt.id + ']', required:true, class:'form-control', placeholder:'English option'}).val(opt.label));
+        row.append($('<input>').attr({type:'text', name:'options_dz[' + opt.id + ']', class:'form-control', placeholder:'Dzongkha option'}).val(opt.dz || ''));
+        box.append(row);
     });
 });
 </script>

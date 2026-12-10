@@ -170,6 +170,7 @@ class NewsroomController extends Controller
                 'news.location',
                 'news.image',
                 'newscategories.name as news_category',
+                'newscategories.dzongkha_name as news_category_dz',
                 'newscategories.slug as news_categoryslug',
                 DB::raw("CONCAT(users.first_name,' ',users.last_name) AS reporter_name")
             )
@@ -200,7 +201,7 @@ class NewsroomController extends Controller
             }
         }
 
-        $items = $query->orderByDesc('news.date')->orderByDesc('news.id')->limit(6)->get()->map(function ($item) {
+        $items = $query->orderByDesc('news.date')->orderByDesc('news.id')->limit(12)->get()->map(function ($item) {
             $slug = $item->news_categoryslug ? strtolower($item->news_categoryslug) : 'national-news';
             $url = \Illuminate\Support\Facades\Route::has($slug . '.details')
                 ? route($slug . '.details', ['id' => $item->id, 'slug' => \Illuminate\Support\Str::slug($item->title)])
@@ -212,6 +213,7 @@ class NewsroomController extends Controller
                 'dzongkha_title' => $item->dzongkha_title,
                 'summary' => \Illuminate\Support\Str::limit($item->summary, 110),
                 'category' => $item->news_category,
+                'category_dz' => $item->news_category_dz ?: $item->news_category,
                 'date' => $item->date ? date('d M Y', strtotime($item->date)) : '',
                 'location' => $item->location ?: 'Thimphu',
                 'reporter_name' => $item->reporter_name,

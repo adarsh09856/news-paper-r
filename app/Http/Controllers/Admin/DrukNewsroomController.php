@@ -87,6 +87,131 @@ class DrukNewsroomController extends Controller
         return redirect()->route('admin.newsroom.settings');
     }
 
+    public function homepageIndex()
+    {
+        $settingsMap = newsroomSettingsAll();
+        $categoriesList = Newscategory::where('type', 'news')->orderBy('sort_order')->orderBy('id')->get();
+        $activeArticles = News::where('status', 1)
+            ->orderByDesc('date')
+            ->orderByDesc('id')
+            ->select('id', 'title', 'dzongkha_title', 'date')
+            ->limit(100)
+            ->get();
+        $sectionOrder = homeSectionOrder();
+
+        return view('admin.pages.newsroom.homepage', compact('settingsMap', 'categoriesList', 'activeArticles', 'sectionOrder'));
+    }
+
+    public function homepageUpdate(Request $request)
+    {
+        $featureToggles = [
+            'enable_breaking_ticker',
+            'enable_hero_command',
+            'enable_markets_box',
+            'enable_visual_stories',
+            'enable_today_news',
+            'enable_desks_showcase',
+            'enable_opinion_poll',
+            'enable_reader_polls',
+            'enable_valley_weather',
+            'enable_live_video',
+            'enable_epaper_section',
+            'enable_archive_section',
+            'nav_show_gallery',
+            'nav_show_archive',
+            'nav_show_contact',
+            'nav_show_epaper',
+            'nav_show_live',
+        ];
+
+        foreach ($featureToggles as $toggleKey) {
+            NewsroomSetting::updateOrCreate(
+                ['key' => $toggleKey],
+                ['value' => $request->boolean($toggleKey) ? '1' : '0', 'group_name' => 'features']
+            );
+        }
+
+        // Section ordering from numeric rank inputs
+        $sectionKeys = [
+            'hero_command',
+            'advertisers',
+            'today_news',
+            'desks',
+            'opinion_poll',
+            'video_cinema',
+            'epaper',
+            'archive',
+        ];
+        $orderInput = $request->input('section_order', []);
+        if (is_array($orderInput)) {
+            $ranked = [];
+            foreach ($sectionKeys as $idx => $sKey) {
+                $ranked[] = [
+                    'key' => $sKey,
+                    'rank' => (int) ($orderInput[$sKey] ?? (($idx + 1) * 10)),
+                    'idx' => $idx,
+                ];
+            }
+            usort($ranked, fn ($a, $b) => [$a['rank'], $a['idx']] <=> [$b['rank'], $b['idx']]);
+            NewsroomSetting::updateOrCreate(
+                ['key' => 'home_sections_order'],
+                ['value' => implode(',', array_column($ranked, 'key')), 'group_name' => 'homepage']
+            );
+        }
+
+        // Today's News filter category slugs
+        if ($request->has('today_filter_slugs_submitted')) {
+            $slugs = array_values(array_filter(array_map('trim', (array) $request->input('today_filter_slugs', []))));
+            NewsroomSetting::updateOrCreate(
+                ['key' => 'home_today_filter_slugs'],
+                ['value' => implode(',', $slugs), 'group_name' => 'homepage']
+            );
+        }
+
+        $textKeys = [
+            'home_pinned_hero_id',
+            'home_subtiles_count', 'home_wire_count', 'home_updates_count', 'home_popular_count',
+            'home_today_count', 'home_desk_items_count', 'home_video_grid_count', 'home_epaper_count',
+            'nav_category_limit',
+            'home_desk_1_cat', 'home_desk_2_cat', 'home_desk_3_cat', 'home_desk_4_cat', 'home_desk_5_cat', 'home_desk_6_cat',
+            'label_breaking_en', 'label_breaking_dz',
+            'label_wire_en', 'label_wire_dz',
+            'label_updates_en', 'label_updates_dz',
+            'label_markets_en', 'label_markets_dz',
+            'rate_usd_label', 'rate_inr_label', 'rate_eur_label',
+            'label_advertisers_kicker_en', 'label_advertisers_kicker_dz',
+            'label_advertisers_title_en', 'label_advertisers_title_dz',
+            'label_today_kicker_en', 'label_today_kicker_dz',
+            'label_today_title_en', 'label_today_title_dz',
+            'label_weather_title_en', 'label_weather_title_dz',
+            'label_weather_thimphu_dz', 'label_weather_paro_dz', 'label_weather_punakha_dz', 'label_weather_bumthang_dz',
+            'label_video_kicker_en', 'label_video_kicker_dz',
+            'label_video_title_en', 'label_video_title_dz',
+            'label_epaper_kicker_en', 'label_epaper_kicker_dz',
+            'label_epaper_title_en', 'label_epaper_title_dz',
+            'label_archive_kicker_en', 'label_archive_kicker_dz',
+            'label_archive_title_en', 'label_archive_title_dz',
+            'archive_months', 'archive_years', 'archive_quick_dates',
+            'masthead_date_override', 'masthead_lang_badge_en', 'masthead_lang_badge_dz',
+            'footer_desks_en', 'footer_desks_dz', 'footer_bureaus_en', 'footer_bureaus_dz',
+            'footer_desc_dz', 'footer_newsletter_title_en', 'footer_newsletter_title_dz',
+            'footer_newsletter_desc_en', 'footer_newsletter_desc_dz',
+        ];
+
+        foreach ($textKeys as $k) {
+            if ($request->has($k)) {
+                NewsroomSetting::updateOrCreate(
+                    ['key' => $k],
+                    ['value' => trim((string) $request->input($k, '')), 'group_name' => 'homepage']
+                );
+            }
+        }
+
+        recordNewsroomAudit('newsroom.homepage_updated', 'NewsroomSetting', 'homepage', 'Updated complete homepage layout, order, limits & bilingual labels');
+        $this->setSuccess('Updated');
+        return redirect()->route('admin.newsroom.homepage');
+    }
+
     public function eventsIndex()
     {
         $events = BhutanEvent::orderBy('sort_order')->orderByDesc('id')->paginate(12);
@@ -164,6 +289,8 @@ class DrukNewsroomController extends Controller
             'kicker' => 'nullable|string|max:80',
             'options' => 'required|array|min:2',
             'options.*' => 'required|string|max:180',
+            'options_dz' => 'nullable|array',
+            'options_dz.*' => 'nullable|string|max:180',
         ]);
 
         DB::transaction(function () use ($request) {
@@ -178,12 +305,21 @@ class DrukNewsroomController extends Controller
                 'is_active' => $request->boolean('is_active', true),
             ]);
 
-            foreach (array_values(array_filter($request->options)) as $idx => $label) {
+            $dzOpts = array_values((array) $request->input('options_dz', []));
+            $idxCounter = 0;
+            foreach ((array) $request->options as $origIdx => $label) {
+                $cleanLabel = trim((string) $label);
+                if ($cleanLabel === '') {
+                    continue;
+                }
+                $idxCounter++;
+                $dzLabel = trim((string) ($dzOpts[$origIdx] ?? ''));
                 PollOption::create([
                     'poll_id' => $poll->id,
-                    'label' => trim($label),
+                    'label' => $cleanLabel,
+                    'dzongkha_label' => $dzLabel !== '' ? drukSanitizeDzongkhaText($dzLabel) : null,
                     'votes_count' => 0,
-                    'sort_order' => $idx + 1,
+                    'sort_order' => $idxCounter,
                 ]);
             }
 
@@ -211,6 +347,8 @@ class DrukNewsroomController extends Controller
             'kicker' => 'nullable|string|max:80',
             'options' => 'nullable|array',
             'options.*' => 'nullable|string|max:180',
+            'options_dz' => 'nullable|array',
+            'options_dz.*' => 'nullable|string|max:180',
         ]);
 
         DB::transaction(function () use ($request, $poll) {
@@ -220,12 +358,18 @@ class DrukNewsroomController extends Controller
                 'dzongkha_question' => $request->dzongkha_question,
             ]);
 
+            $dzOptions = (array) $request->input('options_dz', []);
             if (is_array($request->options)) {
                 foreach ($request->options as $optId => $optLabel) {
                     if (is_numeric($optId) && trim((string) $optLabel) !== '') {
+                        $updateData = ['label' => trim((string) $optLabel)];
+                        if (array_key_exists($optId, $dzOptions)) {
+                            $dzVal = trim((string) $dzOptions[$optId]);
+                            $updateData['dzongkha_label'] = $dzVal !== '' ? drukSanitizeDzongkhaText($dzVal) : null;
+                        }
                         PollOption::where('poll_id', $poll->id)
                             ->where('id', (int) $optId)
-                            ->update(['label' => trim($optLabel)]);
+                            ->update($updateData);
                     }
                 }
             }
@@ -459,12 +603,19 @@ class DrukNewsroomController extends Controller
         $toggles = [
             'enable_breaking_ticker',
             'enable_auto_translate',
+            'enable_hero_command',
+            'enable_markets_box',
             'enable_visual_stories',
+            'enable_today_news',
+            'enable_desks_showcase',
+            'enable_opinion_poll',
             'enable_glance_strip',
             'enable_reader_polls',
+            'enable_valley_weather',
             'enable_news_tips',
             'enable_epaper_section',
             'enable_live_video',
+            'enable_archive_section',
             'enable_reader_comments',
             'enable_newsletter',
             'enable_article_reading_tools',

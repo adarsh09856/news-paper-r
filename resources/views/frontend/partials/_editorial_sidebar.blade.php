@@ -56,9 +56,9 @@
             <strong style="font-size:0.78rem;letter-spacing:0.12em;color:var(--maroon);text-transform:uppercase;" data-en="NGULTRUM & VALLEYS" data-dz="དངུལ་ཀྲམ་དང་གནམ་གཤིས།">NGULTRUM &amp; VALLEYS</strong>
             <span class="font-dz" style="font-size:0.76rem;color:var(--gold-ink);">དངུལ་ཀྲམ།</span>
         </div>
-        <div class="druk-rate-row"><span>1 USD ⇄ BTN</span><strong>{{ newsroomSetting('rate_usd', 'Nu. 84.40') }}</strong></div>
-        <div class="druk-rate-row"><span>1 INR ⇄ BTN</span><strong>{{ newsroomSetting('rate_inr', 'Nu. 1.00') }}</strong></div>
-        <div class="druk-rate-row"><span>1 EUR ⇄ BTN</span><strong>{{ newsroomSetting('rate_eur', 'Nu. 89.20') }}</strong></div>
+        <div class="druk-rate-row"><span>{{ newsroomSetting('rate_usd_label', '1 USD ⇄ BTN') }}</span><strong>{{ newsroomSetting('rate_usd', 'Nu. 84.40') }}</strong></div>
+        <div class="druk-rate-row"><span>{{ newsroomSetting('rate_inr_label', '1 INR ⇄ BTN') }}</span><strong>{{ newsroomSetting('rate_inr', 'Nu. 1.00') }}</strong></div>
+        <div class="druk-rate-row"><span>{{ newsroomSetting('rate_eur_label', '1 EUR ⇄ BTN') }}</span><strong>{{ newsroomSetting('rate_eur', 'Nu. 89.20') }}</strong></div>
         <div class="druk-rate-row"><span>☀ Thimphu / Paro</span><strong>{{ newsroomSetting('weather_thimphu', '8°C') }} • {{ newsroomSetting('weather_paro', '9°C') }}</strong></div>
     </div>
 
@@ -72,7 +72,7 @@
                 @php $pct = round(($opt->votes_count / $sideTotalVotes) * 100); @endphp
                 <div>
                     <button type="button" class="druk-poll-opt" data-poll-id="{{ $sidePoll->id }}" data-poll-option="{{ $opt->id }}">
-                        <span>{{ $opt->label }}</span>
+                        <span data-en="{{ $opt->label }}" data-dz="{{ $opt->dzongkha_label ?: $opt->label }}">{{ ($lang === 'dz' && !empty($opt->dzongkha_label)) ? $opt->dzongkha_label : $opt->label }}</span>
                         <span data-poll-pct style="font-size:0.74rem;font-weight:800;">{{ $pct }}%</span>
                     </button>
                     <div class="druk-poll-bar"><div class="druk-poll-bar-fill" data-poll-bar="{{ $opt->id }}" style="width:{{ $pct }}%;"></div></div>
