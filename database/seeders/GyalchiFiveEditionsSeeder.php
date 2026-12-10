@@ -187,7 +187,7 @@ class GyalchiFiveEditionsSeeder extends Seeder
         foreach ($realEpapers as $epData) {
             Epaper::updateOrCreate(
                 ['edition_date' => $epData['edition_date']],
-                array_merge($epData, ['status' => true, 'pdf_url' => null])
+                array_merge($epData, ['status' => true])
             );
         }
 
