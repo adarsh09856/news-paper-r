@@ -253,14 +253,14 @@
                     @endphp
                     <a href="{{ $articleUrl($subItem) }}" class="druk-subtile">
                         <div class="druk-subtile-img">
-                            <img src="{{ $subImg }}" alt="{{ $subItem->title }}" loading="eager" width="160" height="120">
+                            <img src="{{ $subImg }}" alt="{{ $subItem->title }}" loading="eager">
                         </div>
                         <div style="min-width:0;">
-                            <div style="font-size:0.64rem;font-weight:900;color:var(--maroon);text-transform:uppercase;" data-en="{{ strtoupper($subItem->news_category ?: 'NEWS') }} • {{ $subItem->location ?: 'Bhutan' }}" data-dz="{{ $subEnOnly ? strtoupper($subItem->news_category) : ($subItem->news_category_dz ?: $subItem->news_category) }} • {{ $subItem->location ?: 'འབྲུག' }}">
+                            <div style="font-size:0.62rem;font-weight:900;color:var(--maroon);text-transform:uppercase;line-height:1.25;" data-en="{{ strtoupper($subItem->news_category ?: 'NEWS') }} • {{ $subItem->location ?: 'Bhutan' }}" data-dz="{{ $subEnOnly ? strtoupper($subItem->news_category) : ($subItem->news_category_dz ?: $subItem->news_category) }} • {{ $subItem->location ?: 'འབྲུག' }}">
                                 {{ ($lang === 'dz' && !$subEnOnly) ? ($subItem->news_category_dz ?: $subItem->news_category) : strtoupper($subItem->news_category ?: 'NEWS') }} • {{ $subItem->location ?: 'Bhutan' }}
                             </div>
-                            <h3 class="font-display" style="font-size:0.88rem;line-height:1.28;margin:0.18rem 0 0;" data-en="{{ \Illuminate\Support\Str::limit($subItem->title, 70) }}" data-dz="{{ $subEnOnly ? \Illuminate\Support\Str::limit($subItem->title, 70) : \Illuminate\Support\Str::limit($subItem->dzongkha_title ?: $subItem->title, 70) }}">
-                                {{ ($lang === 'dz' && !$subEnOnly && !empty($subItem->dzongkha_title)) ? \Illuminate\Support\Str::limit($subItem->dzongkha_title, 70) : \Illuminate\Support\Str::limit($subItem->title, 70) }}
+                            <h3 class="font-display" style="font-size:0.84rem;line-height:1.3;margin:0.2rem 0 0;" data-en="{{ $subItem->title }}" data-dz="{{ $subEnOnly ? $subItem->title : ($subItem->dzongkha_title ?: $subItem->title) }}">
+                                {{ ($lang === 'dz' && !$subEnOnly && !empty($subItem->dzongkha_title)) ? $subItem->dzongkha_title : $subItem->title }}
                             </h3>
                         </div>
                     </a>
@@ -284,15 +284,23 @@
 
             <div class="druk-wire-list">
                 @foreach($wireStories as $wItem)
-                    @php $wEnOnly = $isEnglishItem($wItem); @endphp
+                    @php
+                        $wImg = asset(primaryArticleImage($wItem->image, 'public/uploads/images/bhutan/hero-dzong.webp'));
+                        $wEnOnly = $isEnglishItem($wItem);
+                    @endphp
                     <a href="{{ $articleUrl($wItem) }}" class="druk-wire-item">
-                        <span class="druk-wire-tag" data-en="{{ $wItem->news_category ?: 'Desk' }}" data-dz="{{ $wEnOnly ? $wItem->news_category : ($wItem->news_category_dz ?: ($wItem->news_category ?: 'Desk')) }}">
-                            {{ ($lang === 'dz' && !$wEnOnly) ? ($wItem->news_category_dz ?: $wItem->news_category) : ($wItem->news_category ?: 'Desk') }}
-                        </span>
+                        <div class="druk-wire-thumb">
+                            <img src="{{ $wImg }}" alt="{{ $wItem->title }}" loading="lazy">
+                        </div>
                         <div style="min-width:0;">
-                            <div style="font-size:0.68rem;color:var(--muted);">{{ $wItem->date ? date('d M', strtotime($wItem->date)) : 'NOW' }} • {{ $wItem->location ?: 'Thimphu' }}</div>
-                            <strong style="font-size:0.84rem;line-height:1.3;display:block;color:var(--ink);" data-en="{{ \Illuminate\Support\Str::limit($wItem->title, 72) }}" data-dz="{{ $wEnOnly ? \Illuminate\Support\Str::limit($wItem->title, 72) : \Illuminate\Support\Str::limit($wItem->dzongkha_title ?: $wItem->title, 72) }}">
-                                {{ ($lang === 'dz' && !$wEnOnly && !empty($wItem->dzongkha_title)) ? \Illuminate\Support\Str::limit($wItem->dzongkha_title, 72) : \Illuminate\Support\Str::limit($wItem->title, 72) }}
+                            <div class="druk-wire-meta-row">
+                                <span class="druk-wire-tag" data-en="{{ $wItem->news_category ?: 'Desk' }}" data-dz="{{ $wEnOnly ? $wItem->news_category : ($wItem->news_category_dz ?: ($wItem->news_category ?: 'Desk')) }}">
+                                    {{ ($lang === 'dz' && !$wEnOnly) ? ($wItem->news_category_dz ?: $wItem->news_category) : ($wItem->news_category ?: 'Desk') }}
+                                </span>
+                                <span style="font-size:0.66rem;color:var(--muted);">{{ $wItem->date ? date('d M', strtotime($wItem->date)) : 'NOW' }} • {{ $wItem->location ?: 'Thimphu' }}</span>
+                            </div>
+                            <strong class="druk-wire-title" data-en="{{ $wItem->title }}" data-dz="{{ $wEnOnly ? $wItem->title : ($wItem->dzongkha_title ?: $wItem->title) }}">
+                                {{ ($lang === 'dz' && !$wEnOnly && !empty($wItem->dzongkha_title)) ? $wItem->dzongkha_title : $wItem->title }}
                             </strong>
                         </div>
                     </a>
