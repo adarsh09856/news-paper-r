@@ -84,8 +84,6 @@ function breakingnews(){
         ->get();
     return $cache = $breakingnews;
 }
-    return $breakingnews;
-}
 function popularsnews(){
     $popularsnews = News::join('newssubcategories','news.subcategory_id','=','newssubcategories.id')
         ->join('newscategories','newssubcategories.category_id','=','newscategories.id')
