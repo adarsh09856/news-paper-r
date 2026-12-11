@@ -105,6 +105,7 @@ class DrukNewsroomController extends Controller
             ['value' => $request->boolean('masthead_use_image_banner') ? '1' : '0', 'group_name' => 'features']
         );
 
+        newsroomSettingsAll(true);
         recordNewsroomAudit('newsroom.settings_updated', 'NewsroomSetting', 'all', 'Updated Druk Gi Khabar masthead, weather & editor content');
         $this->setSuccess('Updated');
         return redirect()->route('admin.newsroom.settings');
@@ -237,6 +238,7 @@ class DrukNewsroomController extends Controller
             }
         }
 
+        newsroomSettingsAll(true);
         recordNewsroomAudit('newsroom.homepage_updated', 'NewsroomSetting', 'homepage', 'Updated complete homepage layout, order, limits & bilingual labels');
         $this->setSuccess('Updated');
         return redirect()->route('admin.newsroom.homepage');
@@ -843,6 +845,7 @@ class DrukNewsroomController extends Controller
             ['value' => (string) $request->input('maintenance_banner', ''), 'group_name' => 'features']
         );
 
+        newsroomSettingsAll(true);
         recordNewsroomAudit('super.features_updated', 'NewsroomSetting', 'features', 'Super Admin updated site-wide feature flags & announcement banner');
         $this->setSuccess('Updated');
         return redirect()->route('admin.super.control');
