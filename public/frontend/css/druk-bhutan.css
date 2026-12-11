@@ -420,7 +420,7 @@ textarea:focus-visible {
 .druk-masthead-banner-img {
   width: 100%;
   height: auto;
-  max-height: 158px;
+  max-height: 175px;
   object-fit: cover;
   object-position: center;
   display: block;
@@ -433,7 +433,7 @@ textarea:focus-visible {
   }
   .druk-masthead-banner-img {
     object-fit: contain;
-    max-height: 120px;
+    max-height: 132px;
   }
 }
 

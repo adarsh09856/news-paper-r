@@ -173,7 +173,7 @@
                                     </div>
                                     <div class="col-4 form-group">
                                         <label>e-Paper Cards</label>
-                                        <input type="number" min="1" max="10" name="home_epaper_count" class="form-control" value="{{ $settingsMap['home_epaper_count'] ?? '5' }}">
+                                        <input type="number" min="1" max="10" name="home_epaper_count" class="form-control" value="{{ $settingsMap['home_epaper_count'] ?? '4' }}">
                                     </div>
                                     <div class="col-4 form-group">
                                         <label>Top Menu Cats</label>

@@ -17,7 +17,6 @@
     $langBadgeDz = newsroomSetting('masthead_lang_badge_dz', 'རྫོང་ཁ་དང་ཨིང་སྐད།');
 @endphp
 <header class="druk-masthead">
-    <div class="pattern" aria-hidden="true"></div>
     @if($useImageBanner && !empty($bannerImage))
         @php
             $isDefaultBanner = str_contains((string) $bannerImage, 'gyalchi-header-banner.jpg');
@@ -32,7 +31,7 @@
                              alt="{{ $mastheadEn }} • {{ $mastheadDz }}"
                              class="druk-masthead-banner-img"
                              fetchpriority="high"
-                             width="2758"
+                             width="2558"
                              height="294">
                     </picture>
                 @else
@@ -79,5 +78,4 @@
             </div>
         </div>
     @endif
-    <div class="pattern-thin" aria-hidden="true"></div>
 </header>

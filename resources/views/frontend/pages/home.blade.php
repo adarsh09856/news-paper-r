@@ -46,7 +46,7 @@
     $popCount = max(3, min(10, (int) newsroomSetting('home_popular_count', 5)));
     $todayCount = max(4, min(30, (int) newsroomSetting('home_today_count', 15)));
     $videoCount = max(2, min(8, (int) newsroomSetting('home_video_grid_count', 4)));
-    $epaperCount = max(1, min(10, (int) newsroomSetting('home_epaper_count', 5)));
+    $epaperCount = max(1, min(10, (int) newsroomSetting('home_epaper_count', 4)));
     $deskStackLimit = max(1, min(7, ((int) ($deskItemLimit ?? 5)) - 1));
 
     $heroLead = $latestnews->first();
