@@ -496,6 +496,8 @@ function customPages()
     }
     return collect();
 }
+
+function recentNewsroomTipsCount(): int
 {
     try {
         if (drukHasTable('news_tips')) {
