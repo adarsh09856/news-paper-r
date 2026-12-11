@@ -58,16 +58,19 @@
             <span class="font-dz" style="font-size:0.76rem;color:var(--gold-ink);" data-no-translate>དངུལ་ཀྲམ།</span>
         </div>
         <div class="druk-rate-row"><span>{{ $sideRates['usd_label'] }}</span><strong data-no-translate>{{ $sideRates['usd'] }}</strong></div>
-        <div class="druk-rate-row"><span>{{ $sideRates['inr_label'] }}</span><strong data-no-translate>{{ $sideRates['inr'] }}</strong></div>
+        <div class="druk-rate-row">
+            <span @if($sideRates['inr_label'] === '1 INR ⇄ BTN (Pegged)') data-en="1 INR ⇄ BTN (Pegged)" data-dz="༡ INR ⇄ BTN (བརྟན་འཇགས།)" @endif>{{ ($lang === 'dz' && $sideRates['inr_label'] === '1 INR ⇄ BTN (Pegged)') ? '༡ INR ⇄ BTN (བརྟན་འཇགས།)' : $sideRates['inr_label'] }}</span>
+            <strong data-no-translate>{{ $sideRates['inr'] }}</strong>
+        </div>
         <div class="druk-rate-row"><span>{{ $sideRates['eur_label'] }}</span><strong data-no-translate>{{ $sideRates['eur'] }}</strong></div>
-        <div class="druk-rate-row"><span>☀ Thimphu / Paro</span><strong data-no-translate>{{ newsroomSetting('weather_thimphu', '8°C') }} • {{ newsroomSetting('weather_paro', '9°C') }}</strong></div>
+        <div class="druk-rate-row"><span data-en="☀ Thimphu / Paro" data-dz="☀ ཐིམ་ཕུག / སྤ་རོ།">{{ $lang === 'dz' ? '☀ ཐིམ་ཕུག / སྤ་རོ།' : '☀ Thimphu / Paro' }}</span><strong data-no-translate>{{ newsroomSetting('weather_thimphu', '8°C') }} • {{ newsroomSetting('weather_paro', '9°C') }}</strong></div>
     </div>
 
     {{-- 3. Live Reader Poll --}}
     @if(newsroomFeature('enable_reader_polls', true) && $sidePoll && $sidePoll->options->isNotEmpty())
         @php $sideTotalVotes = max(1, (int) $sidePoll->options->sum('votes_count')); @endphp
         <div class="druk-poll-box">
-            <div style="font-size:0.7rem;font-weight:900;letter-spacing:0.14em;color:var(--maroon);" data-en="{{ $sidePoll->kicker ?: 'READER POLL' }}" data-dz="ཀློག་མཁན་འདྲི་བ།">{{ $lang === 'dz' ? 'ཀློག་མཁན་འདྲི་བ།' : ($sidePoll->kicker ?: 'READER POLL') }}</div>
+            <div style="font-size:0.7rem;font-weight:900;letter-spacing:0.14em;color:var(--maroon);" data-en="{{ $sidePoll->kicker ?: 'READER POLL' }}" data-dz="ལྷག་མིའི་འདྲི་བ།">{{ $lang === 'dz' ? 'ལྷག་མིའི་འདྲི་བ།' : ($sidePoll->kicker ?: 'READER POLL') }}</div>
             <h3 class="font-display" style="font-size:1.1rem;margin:0.35rem 0 0.65rem;" data-voice-translate data-en="{{ $sidePoll->question }}" data-dz="{{ $sidePoll->dzongkha_question ?: $sidePoll->question }}">{{ $lang === 'dz' && !empty($sidePoll->dzongkha_question) ? $sidePoll->dzongkha_question : $sidePoll->question }}</h3>
             @foreach($sidePoll->options as $opt)
                 @php
@@ -90,9 +93,13 @@
     @if(newsroomFeature('enable_epaper_section', true) && $sideEpaper)
         @php $sideUnlocked = hasActiveEpaperAccess($sideEpaper); @endphp
         <div class="druk-panel-maroon">
-            <div style="font-size:0.68rem;color:var(--gold-light);font-weight:800;letter-spacing:0.16em;">PRINT EDITION • PDF</div>
+            <div style="font-size:0.68rem;color:var(--gold-light);font-weight:800;letter-spacing:0.16em;" data-en="PRINT EDITION • PDF" data-dz="དཔར་སྐྲུན་དང་ PDF">{{ $lang === 'dz' ? 'དཔར་སྐྲུན་དང་ PDF' : 'PRINT EDITION • PDF' }}</div>
             <h3 class="font-display" style="font-size:1.3rem;margin:0.35rem 0;color:#FFFFFF;" data-en="{{ $sideEpaper->title }}" data-dz="{{ $sideEpaper->dzongkha_title ?: $sideEpaper->title }}">{{ $lang === 'dz' && !empty($sideEpaper->dzongkha_title) ? $sideEpaper->dzongkha_title : $sideEpaper->title }}</h3>
-            <p style="font-size:0.82rem;color:rgba(255,255,255,0.8);margin:0 0 0.85rem;">{{ $sideEpaper->pages_count }} pages • {{ $sideEpaper->language_label }}</p>
+            <p style="font-size:0.82rem;color:rgba(255,255,255,0.8);margin:0 0 0.85rem;"
+               data-en="{{ $sideEpaper->pages_count }} pages • {{ $sideEpaper->language_label }}"
+               data-dz="ཤོག་ལེབ་ {{ $sideEpaper->pages_count }} • རྫོང་ཁ་དང་ཨིང་སྐད།">
+                {{ $lang === 'dz' ? ('ཤོག་ལེབ་ ' . $sideEpaper->pages_count . ' • རྫོང་ཁ་དང་ཨིང་སྐད།') : ($sideEpaper->pages_count . ' pages • ' . $sideEpaper->language_label) }}
+            </p>
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
                 @if($sideUnlocked)
                     <a href="{{ route('epaper.read', $sideEpaper->id) }}" class="druk-btn-gold" data-en="Read PDF" data-dz="ལྷག་ནི།">{{ $lang === 'dz' ? 'ལྷག་ནི།' : 'Read PDF' }}</a>

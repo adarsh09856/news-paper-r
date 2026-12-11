@@ -11,7 +11,7 @@
     <meta property="og:image" content="{{ $leadImg }}">
 @endsection
 
-@section('title', $getnews->title . ' — Druk Gi Khabar')
+@section('title', $getnews->title . ' — Gyalchi Sarshog')
 
 @section('main_content')
 @php
@@ -33,7 +33,7 @@
 <nav aria-label="Breadcrumb" class="druk-breadcrumb">
     <div class="druk-container">
         <ol>
-            <li><a href="{{ route('home') }}" style="color:var(--maroon);font-weight:700;" data-en="Home" data-dz="མདུན་ཤོག">Home</a></li>
+            <li><a href="{{ route('home') }}" style="color:var(--maroon);font-weight:700;" data-en="Home" data-dz="མདུན་ཤོག">{{ $lang === 'dz' ? 'མདུན་ཤོག' : 'Home' }}</a></li>
             <li aria-hidden="true">/</li>
             <li><a href="{{ $catUrl }}" style="color:var(--maroon);font-weight:700;" data-en="{{ $getnews->news_category }}" data-dz="{{ $getnews->news_category_dz ?: $getnews->news_category }}">{{ $lang === 'dz' && !empty($getnews->news_category_dz) ? $getnews->news_category_dz : $getnews->news_category }}</a></li>
             <li aria-hidden="true">/</li>
@@ -65,9 +65,9 @@
             </h2>
 
             <div style="display:flex;flex-wrap:wrap;gap:0.85rem 1.15rem;font-size:0.82rem;color:var(--muted);padding-block:0.85rem;margin-block:0.85rem;border-top:1px solid var(--line);border-bottom:1px solid var(--line);">
-                <span>✍ <span data-en="By" data-dz="གསར་འགོད་པ།">By</span> <strong>{{ $getnews->reporter_name }}</strong></span>
+                <span>✍ <span data-en="By" data-dz="གསར་འགོད་པ།">{{ $lang === 'dz' ? 'གསར་འགོད་པ།' : 'By' }}</span> <strong>{{ $getnews->reporter_name }}</strong></span>
                 <span>🕒 {{ $getnews->date ? date('d M Y', strtotime($getnews->date)) : 'Published' }}</span>
-                <span>👁 {{ number_format((int) $getnews->viewers) }} <span data-en="reads" data-dz="ཀློག་གྲངས།">reads</span></span>
+                <span>👁 {{ number_format((int) $getnews->viewers) }} <span data-en="reads" data-dz="ཀློག་གྲངས།">{{ $lang === 'dz' ? 'ཀློག་གྲངས།' : 'reads' }}</span></span>
             </div>
 
             {{-- Accessible Reading Toolbar (Progress Bar, Font Scale, Bookmark, Copy Link, Print) --}}
@@ -145,10 +145,10 @@
                         {{ strtoupper(substr(trim((string) $getnews->reporter_name), 0, 1)) ?: 'D' }}
                     </div>
                     <div style="flex:1 1 220px;min-width:0;">
-                        <div style="font-size:0.68rem;letter-spacing:0.16em;color:var(--gold-light);font-weight:800;text-transform:uppercase;" data-en="CORRESPONDENT PROFILE" data-dz="གསར་འགོད་པའི་ངོ་སྤྲོད།">CORRESPONDENT PROFILE</div>
+                        <div style="font-size:0.68rem;letter-spacing:0.16em;color:var(--gold-light);font-weight:800;text-transform:uppercase;" data-en="CORRESPONDENT PROFILE" data-dz="གསར་འགོད་པའི་ངོ་སྤྲོད།">{{ $lang === 'dz' ? 'གསར་འགོད་པའི་ངོ་སྤྲོད།' : 'CORRESPONDENT PROFILE' }}</div>
                         <h3 class="font-display" style="margin:0.15rem 0 0;font-size:1.25rem;color:#FFFFFF;">{{ $getnews->reporter_name }}</h3>
-                        <p style="margin:0.25rem 0 0;font-size:0.82rem;color:rgba(255,255,255,0.82);">
-                            {{ $getnews->reporter_beat ?: 'National & District Correspondent' }} • 📍 {{ $getnews->reporter_bureau ?: ($getnews->location ?: 'Thimphu') }} • {{ $reporterArticleCount }} published dispatches
+                        <p style="margin:0.25rem 0 0;font-size:0.82rem;color:rgba(255,255,255,0.82);" data-en="{{ $getnews->reporter_beat ?: 'National & District Correspondent' }} • 📍 {{ $getnews->reporter_bureau ?: ($getnews->location ?: 'Thimphu') }} • {{ $reporterArticleCount }} published dispatches" data-dz="རྒྱལ་ཡོངས་དང་རྫོང་ཁག་གསར་འགོད་པ། • 📍 {{ $getnews->reporter_bureau ?: ($getnews->location ?: 'Thimphu') }} • གནས་ཚུལ་ {{ $reporterArticleCount }} སྤེལ་ཡོད།">
+                            {{ $lang === 'dz' ? ('རྒྱལ་ཡོངས་དང་རྫོང་ཁག་གསར་འགོད་པ། • 📍 ' . ($getnews->reporter_bureau ?: ($getnews->location ?: 'Thimphu')) . ' • གནས་ཚུལ་ ' . $reporterArticleCount . ' སྤེལ་ཡོད།') : (($getnews->reporter_beat ?: 'National & District Correspondent') . ' • 📍 ' . ($getnews->reporter_bureau ?: ($getnews->location ?: 'Thimphu')) . ' • ' . $reporterArticleCount . ' published dispatches') }}
                         </p>
                     </div>
                 </section>
@@ -176,11 +176,11 @@
             @if(newsroomFeature('enable_article_cta_newsletter', true) && newsroomFeature('enable_newsletter', true))
                 <div class="druk-rate-box" style="margin-top:1.5rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
                     <div style="flex:1 1 260px;min-width:0;">
-                        <div class="druk-kicker" data-en="MORNING BRIEFING" data-dz="ཞོགས་པའི་གསར་འཕྲིན།">MORNING BRIEFING</div>
-                        <h3 class="font-display" style="font-size:1.25rem;margin:0.2rem 0 0;">{{ newsroomSetting('article_newsletter_title', 'Stay ahead of every Bhutanese valley.') }}</h3>
-                        <p style="font-size:0.84rem;color:var(--muted);margin:0.25rem 0 0;">{{ newsroomSetting('article_newsletter_desc', 'Receive Druk Gi Khabar’s morning bilingual briefing and downloadable PDF edition in your inbox.') }}</p>
+                        <div class="druk-kicker" data-en="MORNING BRIEFING" data-dz="ཞོགས་པའི་གསར་འཕྲིན།">{{ $lang === 'dz' ? 'ཞོགས་པའི་གསར་འཕྲིན།' : 'MORNING BRIEFING' }}</div>
+                        <h3 class="font-display" style="font-size:1.25rem;margin:0.2rem 0 0;" data-voice-translate data-en="{{ newsroomSetting('article_newsletter_title', 'Stay ahead of every Bhutanese valley.') }}" data-dz="{{ newsroomSetting('article_newsletter_title_dz', 'འབྲུག་ཡུལ་གྱི་གནས་ཚུལ་དུས་ཐོག་ཐོབ།') }}">{{ $lang === 'dz' ? newsroomSetting('article_newsletter_title_dz', 'འབྲུག་ཡུལ་གྱི་གནས་ཚུལ་དུས་ཐོག་ཐོབ།') : newsroomSetting('article_newsletter_title', 'Stay ahead of every Bhutanese valley.') }}</h3>
+                        <p style="font-size:0.84rem;color:var(--muted);margin:0.25rem 0 0;" data-voice-translate data-en="{{ newsroomSetting('article_newsletter_desc', 'Receive Gyalchi Sarshog morning bilingual briefing and downloadable PDF edition in your inbox.') }}" data-dz="{{ newsroomSetting('article_newsletter_desc_dz', 'རྒྱལ་སྤྱི་གསར་ཤོག་གི་དྲོ་པའི་སྐད་གཉིས་གནས་ཚུལ་དང་གློག་རིག་ཚགས་པར་ཐོབ།') }}">{{ $lang === 'dz' ? newsroomSetting('article_newsletter_desc_dz', 'རྒྱལ་སྤྱི་གསར་ཤོག་གི་དྲོ་པའི་སྐད་གཉིས་གནས་ཚུལ་དང་གློག་རིག་ཚགས་པར་ཐོབ།') : newsroomSetting('article_newsletter_desc', 'Receive Gyalchi Sarshog morning bilingual briefing and downloadable PDF edition in your inbox.') }}</p>
                     </div>
-                    <a href="#newsletter" class="druk-btn-maroon" data-en="Subscribe Free" data-dz="རིན་མེད་མངགས་ཉོ།">Subscribe Free</a>
+                    <a href="#newsletter" class="druk-btn-maroon" data-en="Subscribe Free" data-dz="རིན་མེད་མངགས་ཉོ།">{{ $lang === 'dz' ? 'རིན་མེད་མངགས་ཉོ།' : 'Subscribe Free' }}</a>
                 </div>
             @endif
 
@@ -188,8 +188,8 @@
             @if(newsroomFeature('enable_article_more_stories', true))
                 @if($relatedgetsnews->isNotEmpty())
                     <section style="margin-top:2rem;padding-top:1.5rem;border-top:2px solid var(--line);" aria-label="Related desk stories">
-                        <div class="druk-kicker" data-en="RELATED COVERAGE" data-dz="འབྲེལ་ཡོད་གནས་ཚུལ།">RELATED COVERAGE</div>
-                        <h3 class="font-display" style="font-size:1.45rem;margin:0.25rem 0 1rem;" data-en="More from {{ $getnews->news_category }}" data-dz="{{ $getnews->news_category_dz ?: $getnews->news_category }} གསར་འགྱུར་གཞན།">More from {{ $getnews->news_category }}</h3>
+                        <div class="druk-kicker" data-en="RELATED COVERAGE" data-dz="འབྲེལ་ཡོད་གནས་ཚུལ།">{{ $lang === 'dz' ? 'འབྲེལ་ཡོད་གནས་ཚུལ།' : 'RELATED COVERAGE' }}</div>
+                        <h3 class="font-display" style="font-size:1.45rem;margin:0.25rem 0 1rem;" data-en="More from {{ $getnews->news_category }}" data-dz="{{ $getnews->news_category_dz ?: $getnews->news_category }} གསར་འགྱུར་གཞན།">{{ $lang === 'dz' ? (($getnews->news_category_dz ?: $getnews->news_category) . ' གསར་འགྱུར་གཞན།') : ('More from ' . $getnews->news_category) }}</h3>
                         <div class="druk-grid-cards">
                             @foreach($relatedgetsnews as $rel)
                                 <a href="{{ $articleUrl($rel, $catSlug) }}" class="druk-card">
@@ -210,8 +210,8 @@
 
                 @if(isset($recommendedStories) && $recommendedStories->isNotEmpty())
                     <section style="margin-top:1.75rem;padding-top:1.35rem;border-top:1px solid var(--line);" aria-label="Recommended across Bhutan">
-                        <div class="druk-kicker" data-en="ACROSS BHUTAN" data-dz="འབྲུག་ཡུལ་ཡོངས་ཀྱི་གནས་ཚུལ།">ACROSS BHUTAN</div>
-                        <h3 class="font-display" style="font-size:1.3rem;margin:0.2rem 0 0.85rem;" data-en="Recommended Reading From Other Desks" data-dz="སྡེ་ཚན་གཞན་གྱི་གདམ་ཀ་གསར་འགྱུར།">Recommended Reading From Other Desks</h3>
+                        <div class="druk-kicker" data-en="ACROSS BHUTAN" data-dz="འབྲུག་ཡུལ་ཡོངས་ཀྱི་གནས་ཚུལ།">{{ $lang === 'dz' ? 'འབྲུག་ཡུལ་ཡོངས་ཀྱི་གནས་ཚུལ།' : 'ACROSS BHUTAN' }}</div>
+                        <h3 class="font-display" style="font-size:1.3rem;margin:0.2rem 0 0.85rem;" data-en="Recommended Reading From Other Desks" data-dz="སྡེ་ཚན་གཞན་གྱི་གདམ་ཀ་གསར་འགྱུར།">{{ $lang === 'dz' ? 'སྡེ་ཚན་གཞན་གྱི་གདམ་ཀ་གསར་འགྱུར།' : 'Recommended Reading From Other Desks' }}</h3>
                         <div class="druk-grid-2">
                             @foreach($recommendedStories as $rec)
                                 <a href="{{ $articleUrl($rec) }}" class="druk-subtile">
@@ -219,7 +219,7 @@
                                         <img src="{{ asset(primaryArticleImage($rec->image, 'public/uploads/images/bhutan/rice-terraces.webp')) }}" alt="{{ $rec->title }}" loading="lazy" width="160" height="120">
                                     </div>
                                     <div style="min-width:0;">
-                                        <div style="font-size:0.65rem;font-weight:900;color:var(--maroon);text-transform:uppercase;">{{ $rec->news_category }} • {{ $rec->location ?: 'Bhutan' }}</div>
+                                        <div style="font-size:0.65rem;font-weight:900;color:var(--maroon);text-transform:uppercase;" data-en="{{ $rec->news_category }} • {{ $rec->location ?: 'Bhutan' }}" data-dz="{{ $rec->news_category_dz ?: $rec->news_category }} • {{ $rec->location ?: 'Bhutan' }}">{{ ($lang === 'dz' ? ($rec->news_category_dz ?: $rec->news_category) : $rec->news_category) }} • {{ $rec->location ?: 'Bhutan' }}</div>
                                         <strong class="font-display" style="font-size:0.9rem;line-height:1.25;display:block;margin-top:0.15rem;" data-en="{{ $rec->title }}" data-dz="{{ $rec->dzongkha_title ?: $rec->title }}">{{ $lang === 'dz' && !empty($rec->dzongkha_title) ? $rec->dzongkha_title : $rec->title }}</strong>
                                     </div>
                                 </a>

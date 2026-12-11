@@ -306,12 +306,15 @@ function newsroomSettingsAll(bool $refresh = false): array
         'bottom_sponsor_2_title' => 'Taste the highlands.',
         'bottom_sponsor_2_desc' => 'A bright placement for Bhutanese food, craft and travel.',
         'enable_breaking_ticker' => '1',
+        'enable_opinion_poll' => '0',
         'enable_reader_polls' => '1',
         'enable_news_tips' => '1',
         'enable_epaper_section' => '1',
         'enable_live_video' => '1',
         'enable_reader_comments' => '1',
         'enable_newsletter' => '1',
+        'label_advertisers_title_en' => 'Advertise',
+        'label_advertisers_title_dz' => 'ཚོང་བསྒྲགས།',
         'maintenance_banner' => '',
     ];
 

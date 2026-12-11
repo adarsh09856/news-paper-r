@@ -1,3 +1,7 @@
+@php
+    $lang = $lang ?? session('druk_locale', 'dz');
+    $readMinutes = $readMinutes ?? null;
+@endphp
 @if(newsroomFeature('enable_article_reading_tools', true))
     <div id="druk-read-progress" class="druk-read-progress" aria-hidden="true"></div>
 
@@ -20,7 +24,7 @@
                         aria-pressed="false"
                         title="Save to reading list">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
-                    <span data-en="Save" data-dz="ཉར་ཚགས།">Save</span>
+                    <span data-en="Save" data-dz="ཉར་ཚགས།">{{ $lang === 'dz' ? 'ཉར་ཚགས།' : 'Save' }}</span>
                 </button>
             @endif
 
@@ -32,7 +36,7 @@
                             commandfor="druk-share-url"
                             aria-label="Copy story link">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                        <span data-en="Copy link" data-dz="འབྲེལ་ཐག་འདྲ་བཤུས།">Copy link</span>
+                        <span data-en="Copy link" data-dz="འབྲེལ་ཐག་འདྲ་བཤུས།">{{ $lang === 'dz' ? 'འབྲེལ་ཐག་འདྲ་བཤུས།' : 'Copy link' }}</span>
                     </button>
                     <span class="druk-copy-tip" role="status"></span>
                 </span>
@@ -52,13 +56,13 @@
 
             <button type="button" class="druk-tool-btn" data-print-article aria-label="Print this article">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                <span data-en="Print" data-dz="པར་བཏབ།">Print</span>
+                <span data-en="Print" data-dz="པར་བཏབ།">{{ $lang === 'dz' ? 'པར་བཏབ།' : 'Print' }}</span>
             </button>
         </div>
 
         @if(!empty($readMinutes))
             <span style="margin-inline-start:auto;font-size:0.75rem;font-weight:700;color:var(--maroon);">
-                ⏱ {{ $readMinutes }} <span data-en="min read" data-dz="སྐར་མ།">min read</span>
+                ⏱ {{ $readMinutes }} <span data-en="min read" data-dz="སྐར་མ།">{{ $lang === 'dz' ? 'སྐར་མ།' : 'min read' }}</span>
             </span>
         @endif
     </div>

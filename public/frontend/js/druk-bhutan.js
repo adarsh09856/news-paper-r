@@ -514,10 +514,11 @@
     var map = getSavedMap();
     var keys = Object.keys(map);
     list.innerHTML = '';
+    var useDz = activeLang === 'dz';
     if (!keys.length) {
       var emptyP = document.createElement('p');
       emptyP.style.cssText = 'color:var(--muted);margin:0;';
-      emptyP.textContent = 'No stories saved yet. Tap the bookmark icon on any story card to save it here.';
+      emptyP.textContent = useDz ? 'ད་ལྟོ་གནས་ཚུལ་གང་ཡང་ཉར་ཚགས་འབད་མེད། གནས་ཚུལ་གྱི་དཔར་མཚོན་ལུ་ཨེབས་ཏེ་ཉར་ཚགས་འབད།' : 'No stories saved yet. Tap the bookmark icon on any story card to save it here.';
       list.appendChild(emptyP);
       return;
     }
@@ -536,7 +537,7 @@
       rm.setAttribute('data-remove-saved', id);
       rm.className = 'druk-pill';
       rm.style.cssText = 'padding:0.25rem 0.65rem;font-size:0.74rem;';
-      rm.textContent = 'Remove';
+      rm.textContent = useDz ? 'བཏོན་བཏང་།' : 'Remove';
       row.appendChild(link);
       row.appendChild(rm);
       wrap.appendChild(row);
@@ -791,6 +792,8 @@
         archiveResults.appendChild(grid);
         if (activeLang === 'en') {
           runAutoTranslateDzToEn(langGen);
+        } else {
+          runAutoTranslateEnToDz(langGen);
         }
       })
       .catch(function () {});
@@ -1235,11 +1238,12 @@
 
   function renderNotifList() {
     if (!notifListEl) return;
+    var useDz = document.documentElement.getAttribute('data-druk-lang') === 'dz';
     if (!notifItems.length) {
-      notifListEl.innerHTML = '<p style="margin:0;color:var(--muted);text-align:center;padding:1.25rem;">No new notifications right now.</p>';
+      notifListEl.innerHTML = '<p style="margin:0;color:var(--muted);text-align:center;padding:1.25rem;" data-en="No new notifications right now." data-dz="ད་ལྟོ་བརྡ་འཕྲིན་གསརཔ་མིན་འདུག">' +
+        (useDz ? 'ད་ལྟོ་བརྡ་འཕྲིན་གསརཔ་མིན་འདུག' : 'No new notifications right now.') + '</p>';
       return;
     }
-    var useDz = document.documentElement.getAttribute('data-druk-lang') === 'dz';
     notifListEl.innerHTML = notifItems.map(function (item) {
       var ttl = (useDz && item.dzongkha_title) ? item.dzongkha_title : item.title;
       return '<a href="' + escapeNotifHtml(item.action_url) + '" class="druk-notif-item ' + (item.is_personal ? 'is-personal' : '') + '">' +

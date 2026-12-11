@@ -50,16 +50,26 @@
         <div class="druk-panel-white" style="margin-bottom:1.25rem;border-left:4px solid {{ $latestSubRecord->status === 'rejected' ? '#DC2626' : '#D97706' }};">
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.85rem;">
                 <div style="min-width:0;flex:1 1 240px;">
-                    <span class="druk-badge-gold" style="{{ $latestSubRecord->status === 'rejected' ? 'background:#FEE2E2;color:#991B1B;' : 'background:#FEF3C7;color:#92400E;' }}">
-                        {{ $latestSubRecord->status === 'rejected' ? '✗ VERIFICATION REJECTED' : '⏳ PENDING ADMIN VERIFICATION' }}
+                    <span class="druk-badge-gold" style="{{ $latestSubRecord->status === 'rejected' ? 'background:#FEE2E2;color:#991B1B;' : 'background:#FEF3C7;color:#92400E;' }}"
+                          data-en="{{ $latestSubRecord->status === 'rejected' ? '✗ VERIFICATION REJECTED' : '⏳ PENDING ADMIN VERIFICATION' }}"
+                          data-dz="{{ $latestSubRecord->status === 'rejected' ? '✗ དཔྱད་ཞིབ་ངོས་ལེན་མ་འབྱུང་།' : '⏳ བདག་སྐྱོང་དཔྱད་ཞིབ་བསྒུག་བཞིན་པ།' }}">
+                        {{ $latestSubRecord->status === 'rejected'
+                            ? ($lang === 'dz' ? '✗ དཔྱད་ཞིབ་ངོས་ལེན་མ་འབྱུང་།' : '✗ VERIFICATION REJECTED')
+                            : ($lang === 'dz' ? '⏳ བདག་སྐྱོང་དཔྱད་ཞིབ་བསྒུག་བཞིན་པ།' : '⏳ PENDING ADMIN VERIFICATION') }}
                     </span>
                     <div style="font-size:0.9rem;font-weight:700;margin-top:0.35rem;color:var(--ink);">
                         {{ $latestSubRecord->subscriber_name }} ({{ $latestSubRecord->email }}) • TXN: {{ $latestSubRecord->payment_reference }}
                     </div>
-                    <p style="margin:0.2rem 0 0;font-size:0.82rem;color:var(--muted);">
-                        {{ $latestSubRecord->status === 'rejected'
+                    @php
+                        $statusMsgEn = $latestSubRecord->status === 'rejected'
                             ? ($latestSubRecord->admin_notes ?: 'Payment proof could not be verified. Please upload a clear payment screenshot and valid Transaction ID below.')
-                            : 'Your QR payment screenshot & Transaction ID are queued for verification. Once Admin activates your account, verify your email on the left to read & download.' }}
+                            : 'Your QR payment screenshot & Transaction ID are queued for verification. Once Admin activates your account, verify your email on the left to read & download.';
+                        $statusMsgDz = $latestSubRecord->status === 'rejected'
+                            ? 'དངུལ་སྤྲོད་བདེན་དཔང་ངོས་ལེན་མ་ཚུགས། འོག་ལུ་དངུལ་སྤྲོད་དཔར་གསལ་ཏོག་ཏོ་དང་འབྱོར་ཨང་ཡང་དག་བཙུགས་གནང་།'
+                            : 'ཁྱེད་ཀྱི་ QR དངུལ་སྤྲོད་དཔར་དང་འབྱོར་ཨང་དེ་ བདག་སྐྱོང་གིས་བརྟག་དཔྱད་འབད་བའི་བསྒང་ཡོད། ཆོག་ཐམ་ཐོབ་པའི་ཤུལ་ གཡོན་ཕྱོགས་ལས་གློག་འཕྲིན་ངོ་སྤྲོད་འབད་གནང་།';
+                    @endphp
+                    <p style="margin:0.2rem 0 0;font-size:0.82rem;color:var(--muted);" data-en="{{ $statusMsgEn }}" data-dz="{{ $statusMsgDz }}">
+                        {{ $lang === 'dz' ? $statusMsgDz : $statusMsgEn }}
                     </p>
                 </div>
                 @if(!empty($latestSubRecord->payment_screenshot))
@@ -82,8 +92,12 @@
                         {{ $activeSub ? ($activeSub->subscriber_name . ' (' . $activeSub->email . ')') : 'Subscriber / Editorial Access Unlocked' }}
                     </h2>
                     @if($activeSub && $activeSub->expires_at)
-                        <p style="margin:0.25rem 0 0;font-size:0.85rem;color:#047857;">
-                            Valid through: <strong>{{ $activeSub->expires_at->format('d M Y') }}</strong> • All PDF Read &amp; Download editions unlocked.
+                        <p style="margin:0.25rem 0 0;font-size:0.85rem;color:#047857;"
+                           data-en="Valid through: {{ $activeSub->expires_at->format('d M Y') }} • All PDF Read & Download editions unlocked."
+                           data-dz="དུས་ཡུན་ཚད། {{ $activeSub->expires_at->format('d M Y') }} • PDF ལྷག་ནི་དང་ཕབ་ལེན་ཆ་ཚང་ཁ་ཕྱེ་ཡོད།">
+                            {{ $lang === 'dz'
+                                ? ('དུས་ཡུན་ཚད། ' . $activeSub->expires_at->format('d M Y') . ' • PDF ལྷག་ནི་དང་ཕབ་ལེན་ཆ་ཚང་ཁ་ཕྱེ་ཡོད།')
+                                : ('Valid through: ' . $activeSub->expires_at->format('d M Y') . ' • All PDF Read & Download editions unlocked.') }}
                         </p>
                     @endif
                 </div>
@@ -94,7 +108,7 @@
                     @if(session('druk_epaper_subscriber_email'))
                         <form action="{{ route('epaper.subscriber.signout') }}" method="POST">
                             @csrf
-                            <button type="submit" class="druk-pill" data-en="Sign Out Subscriber" data-dz="ཕྱིར་འཐོན།">Sign Out Subscriber</button>
+                            <button type="submit" class="druk-pill" data-en="Sign Out Subscriber" data-dz="ཕྱིར་འཐོན།">{{ $lang === 'dz' ? 'ཕྱིར་འཐོན།' : 'Sign Out Subscriber' }}</button>
                         </form>
                     @endif
                 </div>
@@ -165,21 +179,21 @@
                     @csrf
                     <div style="display:grid;gap:0.75rem;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));">
                         <div>
-                            <label for="sub_name" style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:0.2rem;">Full Name</label>
+                            <label for="sub_name" style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:0.2rem;" data-en="Full Name" data-dz="མིང་ཆ་ཚང་།">{{ $lang === 'dz' ? 'མིང་ཆ་ཚང་།' : 'Full Name' }}</label>
                             <input id="sub_name" type="text" name="subscriber_name" required value="{{ old('subscriber_name') }}" class="druk-input" placeholder="Sonam Dorji">
                         </div>
                         <div>
-                            <label for="sub_email" style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:0.2rem;">Email Address</label>
+                            <label for="sub_email" style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:0.2rem;" data-en="Email Address" data-dz="གློག་འཕྲིན་ཁ་བྱང་།">{{ $lang === 'dz' ? 'གློག་འཕྲིན་ཁ་བྱང་།' : 'Email Address' }}</label>
                             <input id="sub_email" type="email" name="email" required value="{{ old('email') }}" class="druk-input" placeholder="name@example.com">
                         </div>
                     </div>
                     <div style="display:grid;gap:0.75rem;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));">
                         <div>
-                            <label for="sub_phone" style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:0.2rem;">Mobile Phone</label>
+                            <label for="sub_phone" style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:0.2rem;" data-en="Mobile Phone" data-dz="བརྒྱུད་འཕྲིན་ཨང་།">{{ $lang === 'dz' ? 'བརྒྱུད་འཕྲིན་ཨང་།' : 'Mobile Phone' }}</label>
                             <input id="sub_phone" type="text" name="phone" required value="{{ old('phone') }}" class="druk-input" placeholder="17xxxxxx">
                         </div>
                         <div>
-                            <label for="sub_method" style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:0.2rem;">Payment Method</label>
+                            <label for="sub_method" style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:0.2rem;" data-en="Payment Method" data-dz="དངུལ་སྤྲོད་ཐབས་ལམ།">{{ $lang === 'dz' ? 'དངུལ་སྤྲོད་ཐབས་ལམ།' : 'Payment Method' }}</label>
                             <select id="sub_method" name="payment_method" class="druk-input">
                                 <option value="BoB mBoB QR">BoB mBoB QR</option>
                                 <option value="BNB mPay QR">BNB / mPay QR</option>
@@ -188,11 +202,11 @@
                         </div>
                     </div>
                     <div>
-                        <label for="sub_ref" style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:0.2rem;" data-en="Transaction ID / Journal Number *" data-dz="འབྱོར་ཨང་ / Transaction ID *">Transaction ID / Journal Number *</label>
+                        <label for="sub_ref" style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:0.2rem;" data-en="Transaction ID / Journal Number *" data-dz="འབྱོར་ཨང་ / Transaction ID *">{{ $lang === 'dz' ? 'འབྱོར་ཨང་ / Transaction ID *' : 'Transaction ID / Journal Number *' }}</label>
                         <input id="sub_ref" type="text" name="payment_reference" required value="{{ old('payment_reference') }}" class="druk-input" placeholder="e.g. JR-2026-981234">
                     </div>
                     <div>
-                        <label for="sub_ss" style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:0.2rem;" data-en="Upload Payment Screenshot (SS) *" data-dz="དངུལ་སྤྲོད་པར་ (Screenshot) *">Upload Payment Screenshot (SS) *</label>
+                        <label for="sub_ss" style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:0.2rem;" data-en="Upload Payment Screenshot (SS) *" data-dz="དངུལ་སྤྲོད་པར་ (Screenshot) *">{{ $lang === 'dz' ? 'དངུལ་སྤྲོད་པར་ (Screenshot) *' : 'Upload Payment Screenshot (SS) *' }}</label>
                         <input id="sub_ss" type="file" name="payment_screenshot" required accept="image/*" class="druk-input" style="padding:0.45rem;" onchange="var f=this.files&&this.files[0];var w=document.getElementById('druk-ss-preview-wrap');if(f&&w){w.innerHTML='<img src=&quot;'+URL.createObjectURL(f)+'&quot; alt=&quot;Payment screenshot preview&quot; style=&quot;max-height:140px;width:auto;border-radius:0.4rem;border:1px solid var(--line);&quot;>';w.hidden=false;}">
                         <div id="druk-ss-preview-wrap" hidden style="margin-top:0.5rem;"></div>
                     </div>
@@ -222,9 +236,9 @@
                         @endif
                         <div style="position:absolute;top:0.5rem;right:0.5rem;z-index:2;">
                             @if($epOpen)
-                                <span class="druk-badge-gold" style="background:#059669;color:#FFFFFF;">{{ !empty($epaper->is_free) ? 'FREE' : 'UNLOCKED' }}</span>
+                                <span class="druk-badge-gold" style="background:#059669;color:#FFFFFF;" data-en="{{ !empty($epaper->is_free) ? 'FREE' : 'UNLOCKED' }}" data-dz="{{ !empty($epaper->is_free) ? 'རིན་མེད།' : 'ཁ་ཕྱེ་ཡོད།' }}">{{ $lang === 'dz' ? (!empty($epaper->is_free) ? 'རིན་མེད།' : 'ཁ་ཕྱེ་ཡོད།') : (!empty($epaper->is_free) ? 'FREE' : 'UNLOCKED') }}</span>
                             @else
-                                <span class="druk-badge-gold">🔒 SUBSCRIBERS</span>
+                                <span class="druk-badge-gold" data-en="🔒 SUBSCRIBERS" data-dz="🔒 མངགས་ཉོ་བ།">{{ $lang === 'dz' ? '🔒 མངགས་ཉོ་བ།' : '🔒 SUBSCRIBERS' }}</span>
                             @endif
                         </div>
                     </div>
@@ -238,8 +252,8 @@
                         </h3>
                         <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-top:0.65rem;">
                             @if($epOpen)
-                                <a href="{{ route('epaper.read', $epaper->id) }}" class="druk-btn-maroon" style="min-height:38px;padding:0.4rem 0.6rem;font-size:0.74rem;text-align:center;" data-en="Read PDF" data-dz="ལྷག་ནི།">Read PDF</a>
-                                <a href="{{ route('epaper.download', $epaper->id) }}" class="druk-btn-gold" style="min-height:38px;padding:0.4rem 0.6rem;font-size:0.74rem;text-align:center;" data-en="Download PDF" data-dz="ཕབ་ལེན།">Download PDF</a>
+                                <a href="{{ route('epaper.read', $epaper->id) }}" class="druk-btn-maroon" style="min-height:38px;padding:0.4rem 0.6rem;font-size:0.74rem;text-align:center;" data-en="Read PDF" data-dz="ལྷག་ནི།">{{ $lang === 'dz' ? 'ལྷག་ནི།' : 'Read PDF' }}</a>
+                                <a href="{{ route('epaper.download', $epaper->id) }}" class="druk-btn-gold" style="min-height:38px;padding:0.4rem 0.6rem;font-size:0.74rem;text-align:center;" data-en="Download PDF" data-dz="ཕབ་ལེན།">{{ $lang === 'dz' ? 'ཕབ་ལེན།' : 'Download PDF' }}</a>
                             @else
                                 <a href="#sub_name" class="druk-btn-maroon" style="grid-column:1/-1;min-height:38px;padding:0.4rem 0.6rem;font-size:0.74rem;text-align:center;" data-en="🔒 Subscribe to Read & Download" data-dz="🔒 ལྷག་དང་ཕབ་ལེན་དོན་ལུ་མངགས་ཉོ་འབད།">
                                     {{ $lang === 'dz' ? '🔒 ལྷག་དང་ཕབ་ལེན་དོན་ལུ་མངགས་ཉོ་འབད།' : '🔒 Subscribe to Read & Download' }}

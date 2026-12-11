@@ -12,12 +12,12 @@
     @hasSection('meta_content')
         @yield('meta_content')
     @else
-        <meta name="keywords" content="{{ optional($siteSeo)->keywords ?: 'Druk Gi Khabar, Bhutan News, Thimphu, Dzongkha' }}">
-        <meta name="description" content="{{ optional($siteSeo)->meta_description ?: 'Druk Gi Khabar — A bilingual Bhutanese newspaper reporting with care, culture and clarity.' }}">
-        <meta name="author" content="{{ optional($siteSeo)->author ?: 'Druk Gi Khabar Editorial' }}">
+        <meta name="keywords" content="{{ optional($siteSeo)->keywords ?: 'Gyalchi Sarshog, Bhutan News, Thimphu, Dzongkha' }}">
+        <meta name="description" content="{{ optional($siteSeo)->meta_description ?: 'Gyalchi Sarshog — A bilingual Bhutanese newspaper reporting with care, culture and clarity.' }}">
+        <meta name="author" content="{{ optional($siteSeo)->author ?: 'Gyalchi Sarshog Editorial' }}">
     @endif
 
-    <title>@yield('title', optional($siteSettings)->title ?: 'Druk Gi Khabar • འབྲུག་གི་གནས་ཚུལ།')</title>
+    <title>@yield('title', optional($siteSettings)->title ?: 'Gyalchi Sarshog • རྒྱལ་སྤྱི་གསར་ཤོག།')</title>
     <link rel="icon" type="image/png" href="{{ asset(optional($siteSettings)->favicon ?: 'public/uploads/images/bhutan/hero-dzong.webp') }}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">

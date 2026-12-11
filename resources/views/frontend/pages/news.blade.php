@@ -1,6 +1,6 @@
 @extends('frontend.master')
 
-@section('title', ($newscategorysingle->name ?? 'News') . ' — Druk Gi Khabar')
+@section('title', ($newscategorysingle->name ?? 'News') . ' — Gyalchi Sarshog')
 
 @section('main_content')
 @php
@@ -17,7 +17,7 @@
 <nav aria-label="Breadcrumb" class="druk-breadcrumb">
     <div class="druk-container">
         <ol>
-            <li><a href="{{ route('home') }}" style="color:var(--maroon);font-weight:700;" data-en="Home" data-dz="མདུན་ཤོག">Home</a></li>
+            <li><a href="{{ route('home') }}" style="color:var(--maroon);font-weight:700;" data-en="Home" data-dz="མདུན་ཤོག">{{ $lang === 'dz' ? 'མདུན་ཤོག' : 'Home' }}</a></li>
             <li aria-hidden="true">/</li>
             <li aria-current="page" data-en="{{ $newscategorysingle->name }}" data-dz="{{ $newscategorysingle->dzongkha_name ?: $newscategorysingle->name }}">{{ $lang === 'dz' && !empty($newscategorysingle->dzongkha_name) ? $newscategorysingle->dzongkha_name : $newscategorysingle->name }}</li>
         </ol>
@@ -29,7 +29,7 @@
         <div>
             <div class="druk-section-head">
                 <div>
-                    <div class="druk-kicker" data-en="NEWSROOM DESK" data-dz="གསར་འགྱུར་སྡེ་ཚན།">NEWSROOM DESK</div>
+                    <div class="druk-kicker" data-en="NEWSROOM DESK" data-dz="གསར་འགྱུར་སྡེ་ཚན།">{{ $lang === 'dz' ? 'གསར་འགྱུར་སྡེ་ཚན།' : 'NEWSROOM DESK' }}</div>
                     <h2 class="druk-sec-title" data-en="{{ $newscategorysingle->name }}" data-dz="{{ $newscategorysingle->dzongkha_name ?: $newscategorysingle->name }}">{{ $lang === 'dz' && !empty($newscategorysingle->dzongkha_name) ? $newscategorysingle->dzongkha_name : $newscategorysingle->name }}</h2>
                     @if(!empty($newscategorysingle->dzongkha_name))
                         <div class="druk-sec-dz">{{ $newscategorysingle->dzongkha_name }}</div>
@@ -42,8 +42,8 @@
                 @if($deskAds->isNotEmpty())
                     <section style="margin-bottom:1.75rem;padding-bottom:1.5rem;border-bottom:2px solid var(--line);" aria-label="Featured partner advertisements">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
-                            <strong style="font-size:0.85rem;color:var(--maroon);letter-spacing:0.08em;" data-en="PARTNER ADVERTISEMENTS & BANNERS" data-dz="ཚོང་བསྒྲགས་དང་འབོད་བརྡ།">PARTNER ADVERTISEMENTS &amp; BANNERS</strong>
-                            <a href="{{ route('advertisements.index') }}" class="druk-head-action" data-en="Open Ads Directory →" data-dz="ཚོང་བསྒྲགས་ངོས་ལྟ་བ། →">Open Ads Directory →</a>
+                            <strong style="font-size:0.85rem;color:var(--maroon);letter-spacing:0.08em;" data-en="PARTNER ADVERTISEMENTS & BANNERS" data-dz="ཚོང་བསྒྲགས་དང་འབོད་བརྡ།">{{ $lang === 'dz' ? 'ཚོང་བསྒྲགས་དང་འབོད་བརྡ།' : 'PARTNER ADVERTISEMENTS & BANNERS' }}</strong>
+                            <a href="{{ route('advertisements.index') }}" class="druk-head-action" data-en="Open Ads Directory →" data-dz="ཚོང་བསྒྲགས་ངོས་ལྟ་བ། →">{{ $lang === 'dz' ? 'ཚོང་བསྒྲགས་ངོས་ལྟ་བ། →' : 'Open Ads Directory →' }}</a>
                         </div>
                         <div class="druk-grid-cards">
                             @foreach($deskAds as $dAd)
@@ -52,7 +52,7 @@
                                         <img src="{{ asset($dAd->landscape_image ?: 'public/uploads/images/bhutan/hero-dzong.webp') }}" alt="{{ $dAd->title }}" @if($loop->index >= 2) loading="lazy" @endif decoding="async">
                                     </div>
                                     <div class="druk-card-body">
-                                        <span class="druk-badge-gold" style="margin-bottom:0.4rem;" data-en="SPONSOR • OPEN" data-dz="ཁ་ཕྱེ་ལྟ་བ།">SPONSOR • OPEN</span>
+                                        <span class="druk-badge-gold" style="margin-bottom:0.4rem;" data-en="SPONSOR • OPEN" data-dz="ཁ་ཕྱེ་ལྟ་བ།">{{ $lang === 'dz' ? 'ཁ་ཕྱེ་ལྟ་བ།' : 'SPONSOR • OPEN' }}</span>
                                         <h3 class="druk-card-title" data-en="{{ $dAd->title }}" data-dz="{{ $dAd->dzongkha_title ?: $dAd->title }}">
                                             {{ $lang === 'dz' && !empty($dAd->dzongkha_title) ? $dAd->dzongkha_title : $dAd->title }}
                                         </h3>

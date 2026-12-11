@@ -1,6 +1,6 @@
 @extends('frontend.master')
 
-@section('title', 'Search Archive — Druk Gi Khabar')
+@section('title', 'Search Archive — Gyalchi Sarshog')
 
 @section('main_content')
 @php
@@ -16,9 +16,9 @@
 <nav aria-label="Breadcrumb" class="druk-breadcrumb">
     <div class="druk-container">
         <ol>
-            <li><a href="{{ route('home') }}" style="color:var(--maroon);font-weight:700;" data-en="Home" data-dz="མདུན་ཤོག">Home</a></li>
+            <li><a href="{{ route('home') }}" style="color:var(--maroon);font-weight:700;" data-en="Home" data-dz="མདུན་ཤོག">{{ $lang === 'dz' ? 'མདུན་ཤོག' : 'Home' }}</a></li>
             <li aria-hidden="true">/</li>
-            <li aria-current="page" data-en="Search Archive" data-dz="གནས་ཚུལ་འཚོལ་ཞིབ།">Search Archive</li>
+            <li aria-current="page" data-en="Search Archive" data-dz="གནས་ཚུལ་འཚོལ་ཞིབ།">{{ $lang === 'dz' ? 'གནས་ཚུལ་འཚོལ་ཞིབ།' : 'Search Archive' }}</li>
         </ol>
     </div>
 </nav>
@@ -28,11 +28,15 @@
         <div>
             <div class="druk-section-head">
                 <div>
-                    <div class="druk-kicker" data-en="NEWSROOM ARCHIVE" data-dz="མཛོད་ཁང་འཚོལ་ཞིབ།">NEWSROOM ARCHIVE</div>
-                    <h2 class="druk-sec-title">
-                        {{ request('search') ? 'Results for “' . request('search') . '”' : 'All Dispatches' }}
+                    <div class="druk-kicker" data-en="NEWSROOM ARCHIVE" data-dz="མཛོད་ཁང་འཚོལ་ཞིབ།">{{ $lang === 'dz' ? 'མཛོད་ཁང་འཚོལ་ཞིབ།' : 'NEWSROOM ARCHIVE' }}</div>
+                    <h2 class="druk-sec-title"
+                        data-en="{{ request('search') ? 'Results for “' . request('search') . '”' : 'All Dispatches' }}"
+                        data-dz="{{ request('search') ? '“' . request('search') . '” འཚོལ་ཞིབ་གྲུབ་འབྲས།' : 'གནས་ཚུལ་ཆ་ཚང་།' }}">
+                        {{ $lang === 'dz'
+                            ? (request('search') ? '“' . request('search') . '” འཚོལ་ཞིབ་གྲུབ་འབྲས།' : 'གནས་ཚུལ་ཆ་ཚང་།')
+                            : (request('search') ? 'Results for “' . request('search') . '”' : 'All Dispatches') }}
                     </h2>
-                    <div class="druk-sec-dz">གནས་ཚུལ་འཚོལ་ཞིབ།</div>
+                    <div class="druk-sec-dz" data-no-translate>གནས་ཚུལ་འཚོལ་ཞིབ།</div>
                 </div>
             </div>
 
@@ -40,8 +44,8 @@
                 <search>
                     <form action="{{ route('search') }}" method="GET" style="display:flex;gap:0.65rem;flex-wrap:wrap;">
                         <label for="page-search-input" class="visually-hidden">Search articles</label>
-                        <input type="search" id="page-search-input" name="search" value="{{ request('search') }}" class="druk-input" style="flex:1 1 200px;min-width:0;" data-en-placeholder="Search headlines, Dzongkha titles, or districts (e.g. Paro, Punakha)..." data-dz-placeholder="གསར་འགྱུར་དང་རྫོང་ཁག་འཚོལ་ཞིབ།..." placeholder="Search headlines, Dzongkha titles, or districts (e.g. Paro, Punakha)...">
-                        <button type="submit" class="druk-btn-maroon" data-en="Search Archive" data-dz="འཚོལ་ཞིབ།">Search Archive</button>
+                        <input type="search" id="page-search-input" name="search" value="{{ request('search') }}" class="druk-input" style="flex:1 1 200px;min-width:0;" data-en-placeholder="Search headlines, Dzongkha titles, or districts (e.g. Paro, Punakha)..." data-dz-placeholder="གསར་འགྱུར་དང་རྫོང་ཁག་འཚོལ་ཞིབ།..." placeholder="{{ $lang === 'dz' ? 'གསར་འགྱུར་དང་རྫོང་ཁག་འཚོལ་ཞིབ།...' : 'Search headlines, Dzongkha titles, or districts (e.g. Paro, Punakha)...' }}">
+                        <button type="submit" class="druk-btn-maroon" data-en="Search Archive" data-dz="འཚོལ་ཞིབ།">{{ $lang === 'dz' ? 'འཚོལ་ཞིབ།' : 'Search Archive' }}</button>
                     </form>
                 </search>
             </div>
@@ -54,7 +58,7 @@
                             <a href="{{ $itemHref }}">
                                 <img src="{{ asset(primaryArticleImage($item->image, 'public/uploads/images/bhutan/hero-dzong.webp')) }}" alt="{{ $item->title }}" loading="lazy" width="460" height="260">
                             </a>
-                            <span class="druk-card-cat" data-en="{{ strtoupper($item->news_category ?: 'NEWS') }}" data-dz="{{ $item->news_category_dz ?: strtoupper($item->news_category ?: 'NEWS') }}">{{ strtoupper($item->news_category ?: 'NEWS') }}</span>
+                            <span class="druk-card-cat" data-en="{{ strtoupper($item->news_category ?: 'NEWS') }}" data-dz="{{ $item->news_category_dz ?: strtoupper($item->news_category ?: 'NEWS') }}">{{ $lang === 'dz' ? ($item->news_category_dz ?: strtoupper($item->news_category ?: 'NEWS')) : strtoupper($item->news_category ?: 'NEWS') }}</span>
                             <button type="button"
                                     class="druk-bookmark-btn"
                                     data-bookmark-id="{{ $item->id }}"
@@ -78,13 +82,13 @@
                             @if(!empty($item->dzongkha_title))
                                 <p class="druk-card-dz">{{ $item->dzongkha_title }}</p>
                             @endif
-                            <p class="druk-card-excerpt" data-en="{{ \Illuminate\Support\Str::limit($item->summary, 115) }}" data-dz="{{ \Illuminate\Support\Str::limit($item->dzongkha_summary ?: $item->summary, 115) }}">{{ \Illuminate\Support\Str::limit($lang === 'dz' && !empty($item->dzongkha_summary) ? $item->dzongkha_summary : $item->summary, 115) }}</p>
+                            <p class="druk-card-excerpt" data-voice-translate data-en="{{ \Illuminate\Support\Str::limit($item->summary, 115) }}" data-dz="{{ \Illuminate\Support\Str::limit($item->dzongkha_summary ?: $item->summary, 115) }}">{{ \Illuminate\Support\Str::limit($lang === 'dz' && !empty($item->dzongkha_summary) ? $item->dzongkha_summary : $item->summary, 115) }}</p>
                             <a href="{{ $itemHref }}" class="druk-card-link" data-en="READ STORY →" data-dz="གསར་འགྱུར་ལྷག →">{{ $lang === 'dz' ? 'གསར་འགྱུར་ལྷག →' : 'READ STORY →' }}</a>
                         </div>
                     </article>
                 @empty
                     <div class="druk-panel-white" style="grid-column:1/-1;text-align:center;padding:2.5rem;">
-                        <p style="margin:0;color:var(--muted);" data-en="No articles matched your query. Try another Bhutanese district, festival, or topic." data-dz="ཁྱེད་ཀྱིས་འཚོལ་ཞིབ་འབད་མི་ གནས་ཚུལ་མིན་འདུག">No articles matched your query. Try another Bhutanese district, festival, or topic.</p>
+                        <p style="margin:0;color:var(--muted);" data-en="No articles matched your query. Try another Bhutanese district, festival, or topic." data-dz="ཁྱེད་ཀྱིས་འཚོལ་ཞིབ་འབད་མི་ གནས་ཚུལ་མིན་འདུག">{{ $lang === 'dz' ? 'ཁྱེད་ཀྱིས་འཚོལ་ཞིབ་འབད་མི་ གནས་ཚུལ་མིན་འདུག' : 'No articles matched your query. Try another Bhutanese district, festival, or topic.' }}</p>
                     </div>
                 @endforelse
             </div>

@@ -1,6 +1,6 @@
 @extends('frontend.master')
 
-@section('title', 'Photo Gallery — Druk Gi Khabar')
+@section('title', 'Photo Gallery — Gyalchi Sarshog')
 
 @section('main_content')
 @php
@@ -36,7 +36,7 @@
                     <a href="{{ route('photogallery.details', ['id' => $photo->id, 'slug' => \Illuminate\Support\Str::slug($photo->title)]) }}">
                         <img src="{{ asset($photo->image ?: 'public/uploads/images/bhutan/hero-dzong.webp') }}" alt="{{ $photo->title }}" loading="lazy" width="440" height="250">
                     </a>
-                    <span class="druk-card-cat">GALLERY</span>
+                    <span class="druk-card-cat" data-en="GALLERY" data-dz="པར་རིས།">{{ $lang === 'dz' ? 'པར་རིས།' : 'GALLERY' }}</span>
                 </div>
                 <div class="druk-card-body">
                     <div class="druk-card-meta">
@@ -44,10 +44,10 @@
                         <span>• {{ optional($photo->created_at)->format('d M Y') }}</span>
                     </div>
                     <h3 class="druk-card-title">
-                        <a href="{{ route('photogallery.details', ['id' => $photo->id, 'slug' => \Illuminate\Support\Str::slug($photo->title)]) }}">{{ $photo->title }}</a>
+                        <a href="{{ route('photogallery.details', ['id' => $photo->id, 'slug' => \Illuminate\Support\Str::slug($photo->title)]) }}" data-voice-translate>{{ $photo->title }}</a>
                     </h3>
-                    <p class="druk-card-excerpt">{{ \Illuminate\Support\Str::limit($photo->description, 100) }}</p>
-                    <a href="{{ route('photogallery.details', ['id' => $photo->id, 'slug' => \Illuminate\Support\Str::slug($photo->title)]) }}" class="druk-card-link">VIEW PHOTO STORY →</a>
+                    <p class="druk-card-excerpt" data-voice-translate>{{ \Illuminate\Support\Str::limit($photo->description, 100) }}</p>
+                    <a href="{{ route('photogallery.details', ['id' => $photo->id, 'slug' => \Illuminate\Support\Str::slug($photo->title)]) }}" class="druk-card-link" data-en="VIEW PHOTO STORY →" data-dz="པར་རིས་ལྟ་བ། →">{{ $lang === 'dz' ? 'པར་རིས་ལྟ་བ། →' : 'VIEW PHOTO STORY →' }}</a>
                 </div>
             </article>
         @endforeach

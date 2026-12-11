@@ -66,7 +66,7 @@
                                     <div class="druk-section-row">
                                         <div class="custom-control custom-switch custom-switch-off-danger custom-switch-on-success">
                                             <input type="checkbox" class="custom-control-input" id="hp_{{ $flagKey }}" name="{{ $flagKey }}" value="1"
-                                                   {{ (($settingsMap[$flagKey] ?? '1') === '1') ? 'checked' : '' }}>
+                                                   {{ (($settingsMap[$flagKey] ?? ($sKey === 'opinion_poll' ? '0' : '1')) === '1') ? 'checked' : '' }}>
                                             <label class="custom-control-label font-weight-bold" for="hp_{{ $flagKey }}">{{ $sTitle }}</label>
                                         </div>
                                         <div style="width:82px;flex-shrink:0;">
@@ -371,7 +371,7 @@
                                         ['label_updates_en', 'label_updates_dz', 'Right Updates Sidebar Heading', 'LATEST UPDATES', 'གསར་ཤོས་གནས་ཚུལ།'],
                                         ['label_markets_en', 'label_markets_dz', 'Markets Box Heading', 'MARKETS & RATES', 'དངུལ་ཀྲམ་ཚད་གཞི།'],
                                         ['label_advertisers_kicker_en', 'label_advertisers_kicker_dz', 'Advertisers Kicker', 'ADVERTISERS • SWIPE', 'ཚོང་བསྒྲགས། • གཡོ་སྟོན།'],
-                                        ['label_advertisers_title_en', 'label_advertisers_title_dz', 'Advertisers Title', 'Featured Advertisers', 'ཚོང་བསྒྲགས་ངོ་སྤྲོད།'],
+                                        ['label_advertisers_title_en', 'label_advertisers_title_dz', 'Advertisers Title', 'Advertise', 'ཚོང་བསྒྲགས།'],
                                         ['label_today_kicker_en', 'label_today_kicker_dz', 'Today’s News Kicker', 'EVERYDAY POST', 'ཉིན་ལྟར་གནས་ཚུལ།'],
                                         ['label_today_title_en', 'label_today_title_dz', 'Today’s News Title', 'Today’s News', 'དེ་རིང་གི་གནས་ཚུལ།'],
                                         ['label_all_stories_en', 'label_all_stories_dz', 'All Stories Link', 'All stories →', 'གསར་འགྱུར་ཆ་ཚང་། →'],

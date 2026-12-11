@@ -11,7 +11,7 @@
                 {{ newsroomSetting('masthead_dz', 'འབྲུག་གི་གནས་ཚུལ།') }}
             </div>
             <div class="font-display" style="letter-spacing:0.15em;font-weight:900;font-size:1.05rem;margin-top:0.2rem;">
-                {{ newsroomSetting('masthead_en', 'DRUK GI KHABAR') }}
+                {{ newsroomSetting('masthead_en', 'GYALCHI SARSHOG') }}
             </div>
             <p style="font-size:0.86rem;color:rgba(255,255,255,0.72);margin-top:0.75rem;line-height:1.75;"
                data-en="{{ optional($footerCompany)->message ?: 'A bilingual Bhutanese newspaper reporting with care, culture and clarity — from Thimphu to every dzongkhag.' }}"
@@ -252,11 +252,13 @@
     <div style="border-top:1px solid rgba(255,255,255,0.1);">
         <div class="druk-container" style="padding-block:1rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;font-size:0.76rem;color:rgba(255,255,255,0.6);">
             @php
-                $copyText = trim((string) (optional($footerCompany)->copyright ?: 'Druk Gi Khabar • Thimphu, Bhutan'));
+                $copyText = trim((string) (optional($footerCompany)->copyright ?: 'Gyalchi Sarshog • Thimphu, Bhutan'));
                 $copyText = preg_replace('/^(©\s*)?\d{4}\s*/u', '', $copyText);
+                $taglineEnFoot = newsroomSetting('tagline_en', 'Truth • Culture • Gross National Happiness');
+                $taglineDzFoot = newsroomSetting('tagline_dz', 'བདེན་པ། ལམ་སྲོལ། དགའ་སྐྱིད།');
             @endphp
             <span>© {{ date('Y') }} {{ $copyText }}</span>
-            <span>{{ newsroomSetting('tagline_en', 'Truth • Culture • Gross National Happiness') }}</span>
+            <span data-en="{{ $taglineEnFoot }}" data-dz="{{ $taglineDzFoot }}">{{ $lang === 'dz' ? $taglineDzFoot : $taglineEnFoot }}</span>
         </div>
     </div>
 </footer>
@@ -267,8 +269,8 @@
 <dialog id="druk-saved-dialog" class="druk-dialog" aria-labelledby="druk-saved-dialog-title">
     <div class="druk-dialog-head">
         <div>
-            <div style="font-size:0.68rem;letter-spacing:0.2em;color:var(--gold-light);font-weight:800;">READER BOOKMARKS • ཉར་ཚགས།</div>
-            <h3 id="druk-saved-dialog-title" class="font-display" style="margin:0.2rem 0 0;font-size:1.3rem;" data-en="Saved Stories" data-dz="ཉར་ཚགས་གནས་ཚུལ།">Saved Stories</h3>
+            <div style="font-size:0.68rem;letter-spacing:0.2em;color:var(--gold-light);font-weight:800;" data-en="READER BOOKMARKS" data-dz="ཉར་ཚགས།">{{ $lang === 'dz' ? 'ཉར་ཚགས།' : 'READER BOOKMARKS' }}</div>
+            <h3 id="druk-saved-dialog-title" class="font-display" style="margin:0.2rem 0 0;font-size:1.3rem;" data-en="Saved Stories" data-dz="ཉར་ཚགས་གནས་ཚུལ།">{{ $lang === 'dz' ? 'ཉར་ཚགས་གནས་ཚུལ།' : 'Saved Stories' }}</h3>
         </div>
         <button type="button" data-close-dialog style="background:rgba(255,255,255,0.15);color:#FFFFFF;border:0;width:36px;height:36px;border-radius:999px;cursor:pointer;font-size:1.1rem;" aria-label="Close saved stories">✕</button>
     </div>
@@ -279,8 +281,8 @@
 <dialog id="druk-notif-dialog" class="druk-dialog" closedby="any" aria-labelledby="druk-notif-dialog-title">
     <div class="druk-dialog-head">
         <div>
-            <div style="font-size:0.68rem;letter-spacing:0.2em;color:var(--gold-light);font-weight:800;">NEWSROOM ALERTS • བརྡ་འཕྲིན།</div>
-            <h3 id="druk-notif-dialog-title" class="font-display" style="margin:0.2rem 0 0;font-size:1.3rem;" data-en="Notifications &amp; Subscription Status" data-dz="བརྡ་འཕྲིན་དང་མངགས་ཉོ་གནས་སྟངས།">Notifications &amp; Subscription Status</h3>
+            <div style="font-size:0.68rem;letter-spacing:0.2em;color:var(--gold-light);font-weight:800;" data-en="NEWSROOM ALERTS" data-dz="བརྡ་འཕྲིན།">{{ $lang === 'dz' ? 'བརྡ་འཕྲིན།' : 'NEWSROOM ALERTS' }}</div>
+            <h3 id="druk-notif-dialog-title" class="font-display" style="margin:0.2rem 0 0;font-size:1.3rem;" data-en="Notifications &amp; Subscription Status" data-dz="བརྡ་འཕྲིན་དང་མངགས་ཉོ་གནས་སྟངས།">{{ $lang === 'dz' ? 'བརྡ་འཕྲིན་དང་མངགས་ཉོ་གནས་སྟངས།' : 'Notifications & Subscription Status' }}</h3>
         </div>
         <button type="button" data-close-dialog style="background:rgba(255,255,255,0.15);color:#FFFFFF;border:0;width:36px;height:36px;border-radius:999px;cursor:pointer;font-size:1.1rem;" aria-label="Close notifications">✕</button>
     </div>
@@ -291,8 +293,8 @@
 <dialog id="druk-epaper-gate-dialog" class="druk-dialog" closedby="any" aria-labelledby="druk-epaper-gate-title">
     <div class="druk-dialog-head">
         <div>
-            <div style="font-size:0.68rem;letter-spacing:0.2em;color:var(--gold-light);font-weight:800;">SUBSCRIBER ACCESS ONLY • མངགས་ཉོ་བ་རྐྱང་པ།</div>
-            <h1 id="druk-epaper-gate-title" class="font-display" data-gate-title style="margin:0.2rem 0 0;font-size:1.22rem;">e-Paper Paid Subscription Required</h1>
+            <div style="font-size:0.68rem;letter-spacing:0.2em;color:var(--gold-light);font-weight:800;" data-en="SUBSCRIBER ACCESS ONLY" data-dz="མངགས་ཉོ་བ་རྐྱང་པ།">{{ $lang === 'dz' ? 'མངགས་ཉོ་བ་རྐྱང་པ།' : 'SUBSCRIBER ACCESS ONLY' }}</div>
+            <h1 id="druk-epaper-gate-title" class="font-display" data-gate-title style="margin:0.2rem 0 0;font-size:1.22rem;" data-en="e-Paper Paid Subscription Required" data-dz="གློག་རིག་ཚགས་པར་མངགས་ཉོ་དགོཔ།">{{ $lang === 'dz' ? 'གློག་རིག་ཚགས་པར་མངགས་ཉོ་དགོཔ།' : 'e-Paper Paid Subscription Required' }}</h1>
         </div>
         <button type="button" data-close-dialog style="background:rgba(255,255,255,0.15);color:#FFFFFF;border:0;width:36px;height:36px;border-radius:999px;cursor:pointer;font-size:1.1rem;" aria-label="Close subscription gate">✕</button>
     </div>
@@ -308,16 +310,16 @@
             <strong style="font-size:0.84rem;color:var(--maroon);" data-en="Already Paid? Unlock with Subscriber Email" data-dz="མངགས་ཉོ་ཟིན་ཡོད་ན་ གློག་འཕྲིན་ཁ་བྱང་བཙུགས་གནང་།">
                 {{ $lang === 'dz' ? 'མངགས་ཉོ་ཟིན་ཡོད་ན་ གློག་འཕྲིན་ཁ་བྱང་བཙུགས་གནང་།' : 'Already Paid? Unlock with Subscriber Email' }}
             </strong>
-            <input type="email" name="email" required autofocus class="druk-input" placeholder="Subscribed Email Address">
-            <input type="text" name="phone" class="druk-input" placeholder="Phone Number (if registered)">
-            <button type="submit" class="druk-btn-maroon" data-en="Verify &amp; Unlock Access →" data-dz="ངོ་སྤྲོད་དང་ཁ་ཕྱེ། →">Verify &amp; Unlock Access →</button>
+            <input type="email" name="email" required autofocus class="druk-input" data-en-placeholder="Subscribed Email Address" data-dz-placeholder="གློག་འཕྲིན་ཁ་བྱང་།" placeholder="{{ $lang === 'dz' ? 'གློག་འཕྲིན་ཁ་བྱང་།' : 'Subscribed Email Address' }}">
+            <input type="text" name="phone" class="druk-input" data-en-placeholder="Phone Number (if registered)" data-dz-placeholder="བརྒྱུད་འཕྲིན་ཨང་།" placeholder="{{ $lang === 'dz' ? 'བརྒྱུད་འཕྲིན་ཨང་།' : 'Phone Number (if registered)' }}">
+            <button type="submit" class="druk-btn-maroon" data-en="Verify &amp; Unlock Access →" data-dz="ངོ་སྤྲོད་དང་ཁ་ཕྱེ། →">{{ $lang === 'dz' ? 'ངོ་སྤྲོད་དང་ཁ་ཕྱེ། →' : 'Verify & Unlock Access →' }}</button>
         </form>
 
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-top:1.15rem;">
             <a href="{{ route('epaper.subscribe') }}" class="druk-btn-gold" data-en="Buy Annual Plan ({{ newsroomSetting('epaper_plan_price', 'Nu. 500 / Year') }}) →" data-dz="ལོ་བསྟར་མངགས་ཉོ་འབད། →">
                 {{ $lang === 'dz' ? 'ལོ་བསྟར་མངགས་ཉོ་འབད། →' : ('Buy Annual Plan (' . newsroomSetting('epaper_plan_price', 'Nu. 500 / Year') . ') →') }}
             </a>
-            <button type="button" data-close-dialog class="druk-pill" data-en="Close" data-dz="སྒོ་རྒྱག">Close</button>
+            <button type="button" data-close-dialog class="druk-pill" data-en="Close" data-dz="སྒོ་རྒྱག">{{ $lang === 'dz' ? 'སྒོ་རྒྱག' : 'Close' }}</button>
         </div>
     </div>
 </dialog>
@@ -326,8 +328,8 @@
 <dialog id="druk-epaper-dialog" class="druk-dialog" closedby="any" aria-labelledby="druk-epaper-dialog-title">
     <div class="druk-dialog-head">
         <div>
-            <div style="font-size:0.68rem;letter-spacing:0.2em;color:var(--gold-light);font-weight:800;">DRUK GI KHABAR • E-PAPER EDITION</div>
-            <h3 id="druk-epaper-dialog-title" class="font-display" data-modal-title style="margin:0.2rem 0 0;font-size:1.35rem;">Edition Preview</h3>
+            <div style="font-size:0.68rem;letter-spacing:0.2em;color:var(--gold-light);font-weight:800;" data-en="GYALCHI SARSHOG • E-PAPER EDITION" data-dz="རྒྱལ་སྤྱི་གསར་ཤོག་གློག་རིག་ཚགས་པར།">{{ $lang === 'dz' ? 'རྒྱལ་སྤྱི་གསར་ཤོག་གློག་རིག་ཚགས་པར།' : 'GYALCHI SARSHOG • E-PAPER EDITION' }}</div>
+            <h3 id="druk-epaper-dialog-title" class="font-display" data-modal-title style="margin:0.2rem 0 0;font-size:1.35rem;" data-en="Edition Preview" data-dz="ཚགས་པར་སྔོན་ལྟ།">{{ $lang === 'dz' ? 'ཚགས་པར་སྔོན་ལྟ།' : 'Edition Preview' }}</h3>
         </div>
         <button type="button" data-close-dialog style="background:rgba(255,255,255,0.15);color:#FFFFFF;border:0;width:36px;height:36px;border-radius:999px;cursor:pointer;font-size:1.1rem;" aria-label="Close modal">✕</button>
     </div>
@@ -342,8 +344,8 @@
             <p data-modal-summary class="druk-prose" style="margin:1rem 0 0;font-size:0.92rem;color:var(--ink);"></p>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:0.75rem;margin-top:1.25rem;">
-            <button type="button" data-close-dialog class="druk-pill" data-en="Close" data-dz="སྒོ་རྒྱག">Close</button>
-            <a href="#" data-modal-download class="druk-btn-maroon" target="_blank" rel="noopener noreferrer" data-en="Download PDF Edition" data-dz="PDF ཕབ་ལེན།">Download PDF Edition</a>
+            <button type="button" data-close-dialog class="druk-pill" data-en="Close" data-dz="སྒོ་རྒྱག">{{ $lang === 'dz' ? 'སྒོ་རྒྱག' : 'Close' }}</button>
+            <a href="#" data-modal-download class="druk-btn-maroon" target="_blank" rel="noopener noreferrer" data-en="Download PDF Edition" data-dz="PDF ཕབ་ལེན།">{{ $lang === 'dz' ? 'PDF ཕབ་ལེན།' : 'Download PDF Edition' }}</a>
         </div>
     </div>
 </dialog>

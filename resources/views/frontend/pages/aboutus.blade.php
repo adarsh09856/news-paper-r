@@ -1,6 +1,6 @@
 @extends('frontend.master')
 
-@section('title', 'About Druk Gi Khabar — Bhutan Bilingual Newspaper')
+@section('title', 'About Gyalchi Sarshog — Bhutan Bilingual Newspaper')
 
 @section('main_content')
 @php $lang = session('druk_locale', 'dz'); @endphp
@@ -20,7 +20,7 @@
             @php
                 $aboutKickerEn = newsroomSetting('about_kicker_en', 'ABOUT OUR NEWSPAPER');
                 $aboutKickerDz = newsroomSetting('about_kicker_dz', 'ང་བཅས་ཀྱི་ཚགས་པར་སྐོར།');
-                $aboutTitleEn = newsroomSetting('about_headline', 'Druk Gi Khabar • འབྲུག་གི་གནས་ཚུལ།');
+                $aboutTitleEn = newsroomSetting('about_headline', 'Gyalchi Sarshog • རྒྱལ་སྤྱི་གསར་ཤོག།');
                 $aboutTitleDz = newsroomSetting('about_headline_dz', 'རྒྱལ་སྤྱི་གསར་ཤོག • ང་བཅས་ཀྱི་ཚགས་པར་སྐོར།');
                 $aboutImg = newsroomSetting('about_lead_image', 'public/uploads/images/bhutan/hero-dzong.webp');
                 $aboutBodyEn = newsroomSetting('editor_body', 'Our promise is simple: clear reporting, respect for culture and space for every reader’s voice.');

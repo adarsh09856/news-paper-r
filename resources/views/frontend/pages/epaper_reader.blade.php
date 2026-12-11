@@ -20,14 +20,16 @@
     <div class="druk-panel-white">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.85rem;margin-bottom:1rem;padding-bottom:0.85rem;border-bottom:1px solid var(--line);">
             <div>
-                <span class="druk-badge-gold">{{ $epaper->edition_label ?: 'E-PAPER' }} • {{ optional($epaper->edition_date)->format('d M Y') }} • {{ $epaper->pages_count }} PAGES</span>
+                <span class="druk-badge-gold" data-en="{{ $epaper->edition_label ?: 'E-PAPER' }} • {{ optional($epaper->edition_date)->format('d M Y') }} • {{ $epaper->pages_count }} PAGES" data-dz="{{ $epaper->edition_label ?: 'གློག་རིག་ཚགས་པར།' }} • {{ optional($epaper->edition_date)->format('d M Y') }} • ཤོག་ལེབ་ {{ $epaper->pages_count }}">
+                    {{ $lang === 'dz' ? (($epaper->edition_label ?: 'གློག་རིག་ཚགས་པར།') . ' • ' . optional($epaper->edition_date)->format('d M Y') . ' • ཤོག་ལེབ་ ' . $epaper->pages_count) : (($epaper->edition_label ?: 'E-PAPER') . ' • ' . optional($epaper->edition_date)->format('d M Y') . ' • ' . $epaper->pages_count . ' PAGES') }}
+                </span>
                 <h1 class="font-display" style="font-size:clamp(1.2rem,2vw,1.65rem);margin:0.4rem 0 0;" data-en="{{ $epaper->title }}" data-dz="{{ $epaper->dzongkha_title ?: $epaper->title }}">
                     {{ $lang === 'dz' && !empty($epaper->dzongkha_title) ? $epaper->dzongkha_title : $epaper->title }}
                 </h1>
             </div>
             <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
-                <a href="{{ route('epaper.stream', $epaper->id) }}" target="_blank" rel="noopener noreferrer" class="druk-pill" data-en="Open Full Tab ↗" data-dz="ངོས་གཞན་ནང་ཁ་ཕྱེ། ↗">Open Full Tab ↗</a>
-                <a href="{{ route('epaper.download', $epaper->id) }}" class="druk-btn-maroon" data-en="Download PDF Edition" data-dz="PDF ཕབ་ལེན།">Download PDF Edition</a>
+                <a href="{{ route('epaper.stream', $epaper->id) }}" target="_blank" rel="noopener noreferrer" class="druk-pill" data-en="Open Full Tab ↗" data-dz="ངོས་གཞན་ནང་ཁ་ཕྱེ། ↗">{{ $lang === 'dz' ? 'ངོས་གཞན་ནང་ཁ་ཕྱེ། ↗' : 'Open Full Tab ↗' }}</a>
+                <a href="{{ route('epaper.download', $epaper->id) }}" class="druk-btn-maroon" data-en="Download PDF Edition" data-dz="PDF ཕབ་ལེན།">{{ $lang === 'dz' ? 'PDF ཕབ་ལེན།' : 'Download PDF Edition' }}</a>
             </div>
         </div>
 

@@ -344,7 +344,7 @@
                     @foreach($popularsnews->take($popCount) as $pop)
                         @php $pEnOnly = $isEnglishItem($pop); @endphp
                         <a href="{{ $articleUrl($pop) }}" class="druk-update-item">
-                            <span class="druk-update-time">{{ number_format((int) $pop->viewers) }} reads</span>
+                            <span class="druk-update-time" data-en="{{ number_format((int) $pop->viewers) }} reads" data-dz="{{ number_format((int) $pop->viewers) }} ཀློག་གྲངས།">{{ $lang === 'dz' ? (number_format((int) $pop->viewers) . ' ཀློག་གྲངས།') : (number_format((int) $pop->viewers) . ' reads') }}</span>
                             <span class="druk-update-headline" data-en="{{ \Illuminate\Support\Str::limit($pop->title, 62) }}" data-dz="{{ $pEnOnly ? \Illuminate\Support\Str::limit($pop->title, 62) : \Illuminate\Support\Str::limit($pop->dzongkha_title ?: $pop->title, 62) }}">
                                 {{ ($lang === 'dz' && !$pEnOnly && !empty($pop->dzongkha_title)) ? \Illuminate\Support\Str::limit($pop->dzongkha_title, 62) : \Illuminate\Support\Str::limit($pop->title, 62) }}
                             </span>
@@ -370,7 +370,7 @@
                     <strong data-rate-val="usd" data-no-translate>{{ $liveRates['usd'] }}</strong>
                 </div>
                 <div class="druk-rate-row">
-                    <span>{{ $liveRates['inr_label'] }}</span>
+                    <span @if($liveRates['inr_label'] === '1 INR ⇄ BTN (Pegged)') data-en="1 INR ⇄ BTN (Pegged)" data-dz="༡ INR ⇄ BTN (བརྟན་འཇགས།)" @endif>{{ ($lang === 'dz' && $liveRates['inr_label'] === '1 INR ⇄ BTN (Pegged)') ? '༡ INR ⇄ BTN (བརྟན་འཇགས།)' : $liveRates['inr_label'] }}</span>
                     <strong data-rate-val="inr" data-no-translate>{{ $liveRates['inr'] }}</strong>
                 </div>
                 <div class="druk-rate-row">
@@ -394,12 +394,9 @@
         <div class="druk-section-head" style="margin-bottom:0.85rem;">
             <div>
                 @php
-                    $advKickerEn = newsroomSetting('label_advertisers_kicker_en', 'ADVERTISERS • SWIPE');
-                    $advKickerDz = newsroomSetting('label_advertisers_kicker_dz', 'ཚོང་བསྒྲགས་པར་རིས།');
-                    $advTitleEn = newsroomSetting('label_advertisers_title_en', 'Featured Advertisers');
-                    $advTitleDz = newsroomSetting('label_advertisers_title_dz', 'དམིགས་བསལ་ཚོང་བསྒྲགས།');
+                    $advTitleEn = newsroomSetting('label_advertisers_title_en', 'Advertise');
+                    $advTitleDz = newsroomSetting('label_advertisers_title_dz', 'ཚོང་བསྒྲགས།');
                 @endphp
-                <div class="druk-kicker" data-en="{{ $advKickerEn }}" data-dz="{{ $advKickerDz }}">{{ $lang === 'dz' ? $advKickerDz : $advKickerEn }}</div>
                 <h2 class="druk-sec-title" style="font-size:clamp(1.25rem,2.2vw,1.6rem);" data-en="{{ $advTitleEn }}" data-dz="{{ $advTitleDz }}">{{ $lang === 'dz' ? $advTitleDz : $advTitleEn }}</h2>
             </div>
             <div style="display:flex;align-items:center;gap:0.65rem;">
@@ -436,10 +433,10 @@
             @empty
                 <a href="{{ route('advertisements.index') }}" class="druk-ad-slide">
                     <div class="druk-ad-slide-media">
-                        <img src="{{ asset('public/uploads/images/bhutan/hero-dzong.webp') }}" alt="Advertise with Druk Gi Khabar" loading="lazy" decoding="async">
+                        <img src="{{ asset('public/uploads/images/bhutan/hero-dzong.webp') }}" alt="Advertise with Gyalchi Sarshog" loading="lazy" decoding="async">
                     </div>
                     <div class="druk-ad-slide-body">
-                        <span class="druk-badge-gold" style="font-size:0.56rem;">ADVERTISE</span>
+                        <span class="druk-badge-gold" style="font-size:0.56rem;" data-en="ADVERTISE" data-dz="ཚོང་བསྒྲགས།">{{ $lang === 'dz' ? 'ཚོང་བསྒྲགས།' : 'ADVERTISE' }}</span>
                         <p style="font-size:0.82rem;font-weight:800;margin:0;" data-en="Showcase your brand across Bhutan" data-dz="འབྲུག་ཡུལ་ནང་ཚོང་བསྒྲགས་འཇོག་གནང་།">{{ $lang === 'dz' ? 'འབྲུག་ཡུལ་ནང་ཚོང་བསྒྲགས་འཇོག་གནང་།' : 'Showcase your brand across Bhutan' }}</p>
                     </div>
                 </a>
@@ -452,8 +449,6 @@
         <div class="druk-section-head">
             <div>
                 @php
-                    $todayKickerEn = newsroomSetting('label_today_kicker_en', 'EVERYDAY POST');
-                    $todayKickerDz = newsroomSetting('label_today_kicker_dz', 'ཉིན་ལྟར་གནས་ཚུལ།');
                     $todayTitleEn = newsroomSetting('label_today_title_en', 'Today’s News');
                     $todayTitleDz = newsroomSetting('label_today_title_dz', 'དེ་རིང་གི་གནས་ཚུལ།');
                     $allStoriesEn = newsroomSetting('label_all_stories_en', 'All stories →');
@@ -471,7 +466,6 @@
                         return 'སྤྱི་ཟླ་ ' . $m . ' ཚེས་ ' . $d;
                     };
                 @endphp
-                <div class="druk-kicker" data-en="{{ $todayKickerEn }}" data-dz="{{ $todayKickerDz }}">{{ $lang === 'dz' ? $todayKickerDz : $todayKickerEn }}</div>
                 <h2 class="druk-sec-title" data-en="{{ $todayTitleEn }}" data-dz="{{ $todayTitleDz }}">{{ $lang === 'dz' ? $todayTitleDz : $todayTitleEn }}</h2>
             </div>
             <a href="{{ route('search') }}" class="druk-head-action" data-en="{{ $allStoriesEn }}" data-dz="{{ $allStoriesDz }}">{{ $lang === 'dz' ? $allStoriesDz : $allStoriesEn }}</a>
@@ -589,8 +583,7 @@
                     <div id="{{ $desk['id'] }}" class="druk-panel-white druk-desk-container">
                         <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:0.75rem;margin-bottom:1rem;padding-bottom:0.65rem;border-bottom:2px solid var(--maroon);">
                             <div>
-                                <div class="druk-kicker" data-en="{{ $desk['kicker_en'] }}" data-dz="{{ $desk['kicker_dz'] }}">{{ ($lang === 'dz' && !$forceEn) ? $desk['kicker_dz'] : $desk['kicker_en'] }}</div>
-                                <h2 class="font-display" style="font-size:clamp(1.15rem,1.8vw,1.42rem);margin:0.15rem 0 0;" data-en="{{ $desk['title_en'] }}" data-dz="{{ $desk['title_dz'] }}">
+                                <h2 class="font-display" style="font-size:clamp(1.15rem,1.8vw,1.42rem);margin:0;" data-en="{{ $desk['title_en'] }}" data-dz="{{ $desk['title_dz'] }}">
                                     {{ ($lang === 'dz' && !$forceEn) ? $desk['title_dz'] : $desk['title_en'] }}
                                 </h2>
                             </div>
@@ -645,7 +638,7 @@
         @endforeach
     </div>
 
-    @elseif($sectionKey === 'opinion_poll' && newsroomFeature('enable_opinion_poll', true))
+    @elseif($sectionKey === 'opinion_poll' && newsroomFeature('enable_opinion_poll', false))
     {{-- 5. OPINION MESSAGE (LEFT) + READER POLL IN FORMER EVENTS SLOT & VALLEY WEATHER (RIGHT) --}}
     <section id="opinion-poll-section" class="druk-grid-2 druk-deferred-band" style="padding-bottom:2.25rem;border-top:2px solid var(--line);padding-top:1.75rem;">
         {{-- Left Column: Opinion Message + Opinion Columns --}}
@@ -797,14 +790,14 @@
                             @endif
                             class="druk-play-circle"
                             aria-label="Play featured broadcast video">▶</button>
-                    <p id="druk-live-title" data-default-title="{{ optional($leadVideo)->title ?: 'Thimphu at Dusk • Live Video Feed' }}" style="margin:0.85rem 0 0;font-weight:800;font-size:1.02rem;color:#FFFFFF;">
+                    <p id="druk-live-title" data-voice-translate data-default-title="{{ optional($leadVideo)->title ?: 'Thimphu at Dusk • Live Video Feed' }}" style="margin:0.85rem 0 0;font-weight:800;font-size:1.02rem;color:#FFFFFF;">
                         {{ optional($leadVideo)->title ?: 'Thimphu at Dusk • Live Video Feed' }}
                     </p>
-                    <p id="druk-live-sub" style="margin:0.25rem 0 0;font-size:0.78rem;color:rgba(255,255,255,0.78);">
+                    <p id="druk-live-sub" data-voice-translate style="margin:0.25rem 0 0;font-size:0.78rem;color:rgba(255,255,255,0.78);">
                         {{ \Illuminate\Support\Str::limit(optional($leadVideo)->description ?: 'Tap play to watch today’s featured broadcast.', 90) }}
                     </p>
                 </div>
-                <span style="position:absolute;top:0.8rem;left:0.8rem;background:#DC2626;padding:0.22rem 0.55rem;font-size:0.65rem;font-weight:900;border-radius:0.2rem;">● LIVE</span>
+                <span style="position:absolute;top:0.8rem;left:0.8rem;background:#DC2626;padding:0.22rem 0.55rem;font-size:0.65rem;font-weight:900;border-radius:0.2rem;" data-en="● LIVE" data-dz="● ཐད་སྟོན།">{{ $lang === 'dz' ? '● ཐད་སྟོན།' : '● LIVE' }}</span>
             </div>
 
             <div class="druk-social-panel">
@@ -827,10 +820,10 @@
                                 data-video-option="{{ $vid->video_option }}">
                             <div class="druk-video-mini-thumb">
                                 <img src="{{ asset($vid->image ?: 'public/uploads/images/bhutan/rice-terraces.webp') }}" alt="{{ $vid->title }}" loading="lazy" decoding="async">
-                                <span style="position:absolute;top:0.4rem;left:0.4rem;background:#DC2626;color:#FFFFFF;padding:0.12rem 0.4rem;font-size:0.58rem;font-weight:900;border-radius:0.18rem;">▶ VIDEO</span>
+                                <span style="position:absolute;top:0.4rem;left:0.4rem;background:#DC2626;color:#FFFFFF;padding:0.12rem 0.4rem;font-size:0.58rem;font-weight:900;border-radius:0.18rem;" data-en="▶ VIDEO" data-dz="▶ བརྙན་འཕྲིན།">{{ $lang === 'dz' ? '▶ བརྙན་འཕྲིན།' : '▶ VIDEO' }}</span>
                             </div>
                             <div style="padding:0.55rem 0.65rem;">
-                                <p style="font-size:0.78rem;font-weight:700;line-height:1.3;margin:0;color:#FFFFFF;">{{ \Illuminate\Support\Str::limit($vid->title, 54) }}</p>
+                                <p data-voice-translate style="font-size:0.78rem;font-weight:700;line-height:1.3;margin:0;color:#FFFFFF;">{{ \Illuminate\Support\Str::limit($vid->title, 54) }}</p>
                             </div>
                         </button>
                     @endforeach
@@ -878,7 +871,11 @@
                             <div style="position:absolute;inset:0;z-index:2;background:linear-gradient(to top,rgba(26,18,14,0.92) 8%,rgba(26,18,14,0.28) 48%,transparent 100%);padding:0.9rem;display:flex;flex-direction:column;justify-content:flex-end;">
                                 <span style="font-size:0.64rem;letter-spacing:0.12em;color:var(--gold-light);font-weight:900;">
                                     {{ optional($epaper->edition_date)->format('d M Y') }} • {{ $epaper->pages_count }}P
-                                    @if(!$epUnlocked) • 🔒 PAID @elseif(!empty($epaper->is_free)) • FREE @endif
+                                    @if(!$epUnlocked)
+                                        • <span data-en="🔒 PAID" data-dz="🔒 དངུལ་སྤྲོད།">{{ $lang === 'dz' ? '🔒 དངུལ་སྤྲོད།' : '🔒 PAID' }}</span>
+                                    @elseif(!empty($epaper->is_free))
+                                        • <span data-en="FREE" data-dz="རིན་མེད།">{{ $lang === 'dz' ? 'རིན་མེད།' : 'FREE' }}</span>
+                                    @endif
                                 </span>
                                 <div class="font-display" style="font-size:0.92rem;color:#FFFFFF;font-weight:800;line-height:1.25;margin-top:0.2rem;"
                                      data-en="{{ $epaper->title }}"
@@ -1054,8 +1051,8 @@
 <dialog id="druk-video-dialog" class="druk-dialog" aria-labelledby="druk-video-dialog-title">
     <div class="druk-dialog-head">
         <div>
-            <div style="font-size:0.68rem;letter-spacing:0.2em;color:var(--gold-light);font-weight:800;">DRUK CINEMA • གསོན་པོའི་བརྙན།</div>
-            <h3 id="druk-video-dialog-title" class="font-display" data-video-modal-title style="margin:0.2rem 0 0;font-size:1.2rem;">Broadcast Story</h3>
+            <div style="font-size:0.68rem;letter-spacing:0.2em;color:var(--gold-light);font-weight:800;" data-en="GYALCHI VIDEO" data-dz="གསོན་པོའི་བརྙན།">{{ $lang === 'dz' ? 'གསོན་པོའི་བརྙན།' : 'GYALCHI VIDEO' }}</div>
+            <h3 id="druk-video-dialog-title" class="font-display" data-video-modal-title style="margin:0.2rem 0 0;font-size:1.2rem;" data-en="Broadcast Story" data-dz="བརྙན་འཕྲིན་གནས་ཚུལ།">{{ $lang === 'dz' ? 'བརྙན་འཕྲིན་གནས་ཚུལ།' : 'Broadcast Story' }}</h3>
         </div>
         <button type="button" data-close-dialog style="background:rgba(255,255,255,0.15);color:#FFFFFF;border:0;width:36px;height:36px;border-radius:999px;cursor:pointer;font-size:1.1rem;" aria-label="Close video modal">✕</button>
     </div>
