@@ -1059,4 +1059,39 @@
       if (target) handleCopyCommand(btn, target);
     });
   }
+
+  /* 16. Smart Adaptive Aspect Framing Across Card, Lead, Video, Ad & e-Paper Media */
+  var frameSelector = '.druk-card-media, .druk-desk-lead-img, .druk-video-mini-thumb, .druk-gallery-fig, .druk-epaper-cover, .druk-ad-slide-media, .druk-subtile-img, .druk-wire-thumb, .druk-bullet-thumb';
+  function fitFrameImage(img) {
+    if (!img || !img.complete || !img.naturalWidth || !img.naturalHeight) return;
+    var frame = img.closest(frameSelector);
+    if (!frame || !frame.clientWidth || !frame.clientHeight) return;
+    var src = img.currentSrc || img.src || '';
+    if (src) {
+      frame.style.setProperty('--frame-bg', 'url("' + src.replace(/"/g, '\\"') + '")');
+    }
+    var natRatio = img.naturalWidth / img.naturalHeight;
+    var boxRatio = frame.clientWidth / frame.clientHeight;
+    var isPortraitOrUltraWide = natRatio < (boxRatio * 0.78) || natRatio > (boxRatio * 1.9);
+    frame.classList.toggle('is-adaptive-contain', isPortraitOrUltraWide);
+  }
+
+  function scanAdaptiveFrames() {
+    document.querySelectorAll(frameSelector).forEach(function (frame) {
+      var img = frame.querySelector('img');
+      if (!img) return;
+      if (img.complete) fitFrameImage(img);
+      if (!img.dataset.drukFrameBound) {
+        img.dataset.drukFrameBound = '1';
+        img.addEventListener('load', function () { fitFrameImage(img); });
+      }
+    });
+  }
+
+  scanAdaptiveFrames();
+  var frameResizeTimer;
+  window.addEventListener('resize', function () {
+    clearTimeout(frameResizeTimer);
+    frameResizeTimer = setTimeout(scanAdaptiveFrames, 140);
+  }, { passive: true });
 })();

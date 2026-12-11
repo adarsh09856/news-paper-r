@@ -848,10 +848,10 @@
             @foreach($bhutanEpapersList->take($epaperCount) as $idx => $epaper)
                 @php $epUnlocked = hasActiveEpaperAccess($epaper); @endphp
                 <article class="druk-card">
-                    <div class="druk-epaper-cover" style="height:auto;padding:0;overflow:hidden;position:relative;border-radius:var(--radius-card) var(--radius-card) 0 0;">
+                    <div class="druk-epaper-cover">
                         @if(!empty($epaper->cover_image))
-                            <img src="{{ asset($epaper->cover_image) }}" alt="{{ $epaper->title }}" decoding="async" style="display:block;width:100%;height:auto;">
-                            <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(26,18,14,0.92) 8%,rgba(26,18,14,0.28) 48%,transparent 100%);padding:0.9rem;display:flex;flex-direction:column;justify-content:flex-end;">
+                            <img src="{{ asset($epaper->cover_image) }}" alt="{{ $epaper->title }}" decoding="async">
+                            <div style="position:absolute;inset:0;z-index:2;background:linear-gradient(to top,rgba(26,18,14,0.92) 8%,rgba(26,18,14,0.28) 48%,transparent 100%);padding:0.9rem;display:flex;flex-direction:column;justify-content:flex-end;">
                                 <span style="font-size:0.64rem;letter-spacing:0.12em;color:var(--gold-light);font-weight:900;">
                                     {{ optional($epaper->edition_date)->format('d M Y') }} • {{ $epaper->pages_count }}P
                                     @if(!$epUnlocked) • 🔒 PAID @elseif(!empty($epaper->is_free)) • FREE @endif

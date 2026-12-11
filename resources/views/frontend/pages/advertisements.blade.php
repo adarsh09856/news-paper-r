@@ -35,8 +35,7 @@
                 <a href="{{ route('advertisements.show', $ad->id) }}" class="druk-card-media" style="display:block;">
                     <img src="{{ asset($ad->landscape_image ?: 'public/uploads/images/bhutan/hero-dzong.webp') }}"
                          alt="{{ $ad->title ?: 'Partner Advertisement' }}"
-                         style="display:block;width:100%;height:auto;"
-                         loading="lazy">
+                         decoding="async">
                 </a>
                 <div class="druk-card-body">
                     <span class="druk-badge-gold" data-en="ADVERTISEMENT" data-dz="ཚོང་བསྒྲགས།">{{ $lang === 'dz' ? 'ཚོང་བསྒྲགས།' : 'ADVERTISEMENT' }}</span>

@@ -19,14 +19,30 @@
 <header class="druk-masthead">
     <div class="pattern" aria-hidden="true"></div>
     @if($useImageBanner && !empty($bannerImage))
+        @php
+            $isDefaultBanner = str_contains((string) $bannerImage, 'gyalchi-header-banner.jpg');
+            $wideBannerPath = 'public/uploads/images/gyalchi/gyalchi-header-banner-wide.png';
+        @endphp
         <div class="druk-masthead-banner">
             <a href="{{ route('home') }}" class="druk-masthead-banner-link" aria-label="{{ $mastheadEn }} — Home">
-                <img src="{{ asset($bannerImage) }}"
-                     alt="{{ $mastheadEn }} • {{ $mastheadDz }}"
-                     class="druk-masthead-banner-img"
-                     fetchpriority="high"
-                     width="1240"
-                     height="145">
+                @if($isDefaultBanner && file_exists(base_path($wideBannerPath)))
+                    <picture>
+                        <source media="(min-width: 900px)" srcset="{{ asset($wideBannerPath) }}">
+                        <img src="{{ asset($bannerImage) }}"
+                             alt="{{ $mastheadEn }} • {{ $mastheadDz }}"
+                             class="druk-masthead-banner-img"
+                             fetchpriority="high"
+                             width="2758"
+                             height="294">
+                    </picture>
+                @else
+                    <img src="{{ asset($bannerImage) }}"
+                         alt="{{ $mastheadEn }} • {{ $mastheadDz }}"
+                         class="druk-masthead-banner-img"
+                         fetchpriority="high"
+                         width="1240"
+                         height="145">
+                @endif
             </a>
         </div>
     @else

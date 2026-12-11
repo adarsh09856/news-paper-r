@@ -49,7 +49,7 @@
                             @foreach($deskAds as $dAd)
                                 <a href="{{ route('advertisements.show', $dAd->id) }}" class="druk-card">
                                     <div class="druk-card-media">
-                                        <img src="{{ asset($dAd->landscape_image ?: 'public/uploads/images/bhutan/hero-dzong.webp') }}" alt="{{ $dAd->title }}" style="display:block;width:100%;height:auto;" loading="lazy">
+                                        <img src="{{ asset($dAd->landscape_image ?: 'public/uploads/images/bhutan/hero-dzong.webp') }}" alt="{{ $dAd->title }}" decoding="async">
                                     </div>
                                     <div class="druk-card-body">
                                         <span class="druk-badge-gold" style="margin-bottom:0.4rem;" data-en="SPONSOR • OPEN" data-dz="ཁ་ཕྱེ་ལྟ་བ།">SPONSOR • OPEN</span>
@@ -74,7 +74,7 @@
                     <article class="druk-card">
                         <div class="druk-card-media">
                             <a href="{{ $storyHref }}">
-                                <img src="{{ $imgUrl }}" alt="{{ $news->title }}" loading="lazy" width="460" height="260">
+                                <img src="{{ $imgUrl }}" alt="{{ $news->title }}" decoding="async" width="460" height="288">
                             </a>
                             <span class="druk-card-cat" data-en="{{ strtoupper($news->news_category ?: $newscategorysingle->name) }}" data-dz="{{ $news->news_category_dz ?: ($newscategorysingle->dzongkha_name ?: strtoupper($news->news_category ?: $newscategorysingle->name)) }}">{{ $lang === 'dz' && ($news->news_category_dz ?: $newscategorysingle->dzongkha_name) ? ($news->news_category_dz ?: $newscategorysingle->dzongkha_name) : strtoupper($news->news_category ?: $newscategorysingle->name) }}</span>
                             <button type="button"
