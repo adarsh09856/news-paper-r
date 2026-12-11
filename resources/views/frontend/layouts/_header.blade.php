@@ -21,13 +21,15 @@
         @php
             $isDefaultBanner = str_contains((string) $bannerImage, 'gyalchi-header-banner.jpg');
             $wideBannerPath = 'public/uploads/images/gyalchi/gyalchi-header-banner-wide.png';
+            $wideBannerVer = file_exists(base_path($wideBannerPath)) ? filemtime(base_path($wideBannerPath)) : '2';
+            $mobBannerVer = file_exists(base_path($bannerImage)) ? filemtime(base_path($bannerImage)) : '2';
         @endphp
         <div class="druk-masthead-banner">
             <a href="{{ route('home') }}" class="druk-masthead-banner-link" aria-label="{{ $mastheadEn }} — Home">
                 @if($isDefaultBanner && file_exists(base_path($wideBannerPath)))
                     <picture>
-                        <source media="(min-width: 900px)" srcset="{{ asset($wideBannerPath) }}">
-                        <img src="{{ asset($bannerImage) }}"
+                        <source media="(min-width: 900px)" srcset="{{ asset($wideBannerPath) }}?v={{ $wideBannerVer }}">
+                        <img src="{{ asset($bannerImage) }}?v={{ $mobBannerVer }}"
                              alt="{{ $mastheadEn }} • {{ $mastheadDz }}"
                              class="druk-masthead-banner-img"
                              fetchpriority="high"
