@@ -70,7 +70,9 @@
             archiveUrl: @json(route('archive.search')),
             subscribeUrl: @json(route('subscribe.post')),
             notificationsUrl: @json(route('notifications.feed')),
-            notificationsReadUrl: @json(route('notifications.read'))
+            notificationsReadUrl: @json(route('notifications.read')),
+            visitorStatsUrl: @json(route('visitors.stats')),
+            visitorPingUrl: @json(route('visitors.ping'))
         };
     </script>
     @php

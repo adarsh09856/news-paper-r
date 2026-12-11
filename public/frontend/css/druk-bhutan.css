@@ -1976,6 +1976,110 @@ textarea:focus-visible {
   color: #1A120E;
 }
 
+/* Footer Real-Time Readership Counter Cards */
+.druk-visitor-wrap {
+  padding-block: 0.35rem 1.75rem;
+}
+
+.druk-visitor-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 1rem;
+  margin-block-end: 0.75rem;
+}
+
+.druk-visitor-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+
+.druk-visitor-sub {
+  font-size: 0.76rem;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.druk-live-dot {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 9999px;
+  background: #34D399;
+  box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+  animation: drukVisitorPulse 2s infinite;
+  flex-shrink: 0;
+}
+
+@keyframes drukVisitorPulse {
+  0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.75); }
+  70% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .druk-live-dot {
+    animation: none;
+  }
+}
+
+.druk-visitor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .druk-visitor-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+
+.druk-visitor-card {
+  min-width: 0;
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.9rem 1rem;
+  border-radius: 0.55rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.druk-visitor-card.is-live {
+  border-color: rgba(201, 154, 43, 0.45);
+  background: rgba(201, 154, 43, 0.09);
+}
+
+.druk-visitor-card:hover {
+  border-color: rgba(242, 217, 139, 0.55);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.druk-visitor-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.74);
+  overflow-wrap: anywhere;
+}
+
+.druk-visitor-value {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  line-height: 1.1;
+  font-weight: 800;
+  color: var(--gold-light);
+  font-variant-numeric: tabular-nums;
+}
+
 .druk-back-top {
   position: fixed;
   bottom: 1rem;

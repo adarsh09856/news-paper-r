@@ -1165,4 +1165,37 @@
   }
 
   refreshNotifFeed();
+
+  /* 18. Real-Time Footer Visitor Counter Heartbeat */
+  var visitorNodes = {
+    online: document.querySelectorAll('[data-visitor-stat="online"]'),
+    today: document.querySelectorAll('[data-visitor-stat="today"]'),
+    weekly: document.querySelectorAll('[data-visitor-stat="weekly"]'),
+    monthly: document.querySelectorAll('[data-visitor-stat="monthly"]')
+  };
+  function updateVisitorNodes(stats) {
+    if (!stats) return;
+    Object.keys(visitorNodes).forEach(function (k) {
+      if (stats[k] === undefined || stats[k] === null) return;
+      var formatted = Number(stats[k]).toLocaleString('en-US');
+      visitorNodes[k].forEach(function (el) { el.textContent = formatted; });
+    });
+  }
+  function pingRealtimeVisitors() {
+    if (document.hidden || !cfg.visitorPingUrl || !visitorNodes.today.length) return;
+    fetch(cfg.visitorPingUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken() },
+      body: JSON.stringify({})
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) { if (data && data.ok && data.stats) updateVisitorNodes(data.stats); })
+      .catch(function () {});
+  }
+  if (visitorNodes.today.length && cfg.visitorPingUrl) {
+    setInterval(pingRealtimeVisitors, 25000);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) pingRealtimeVisitors();
+    });
+  }
 })();

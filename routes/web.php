@@ -69,6 +69,8 @@ Route::get('/archive/search',[NewsroomController::class,'searchArchive'])->name(
 Route::get('/blog/read/{id}/{slug?}',[NewsroomController::class,'blogDetails'])->name('blog.details');
 Route::get('/notifications/feed',[NewsroomController::class,'notificationsFeed'])->name('notifications.feed');
 Route::post('/notifications/mark-read',[NewsroomController::class,'notificationsMarkRead'])->name('notifications.read');
+Route::get('/visitors/stats',[NewsroomController::class,'visitorsStats'])->name('visitors.stats');
+Route::post('/visitors/ping',[NewsroomController::class,'visitorsPing'])->name('visitors.ping');
 Route::get('/epaper/subscribe',[NewsroomController::class,'epaperSubscribeIndex'])->name('epaper.subscribe');
 Route::post('/epaper/subscribe-request',[NewsroomController::class,'epaperSubscribeStore'])->name('epaper.subscribe.store');
 Route::post('/epaper/subscriber-access',[NewsroomController::class,'epaperSubscriberVerify'])->name('epaper.subscriber.access');

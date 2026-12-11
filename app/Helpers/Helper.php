@@ -893,4 +893,70 @@ function publicNotificationsForReader(?string $subscriberEmail = null, int $limi
     }
 }
 
+function drukVisitorHash(?\Illuminate\Http\Request $request = null): string
+{
+    $req = $request ?: request();
+    $ip = trim((string) ($req->header('CF-Connecting-IP')
+        ?: ($req->header('X-Forwarded-For') ? explode(',', (string) $req->header('X-Forwarded-For'))[0] : '')
+        ?: $req->ip()
+        ?: '0.0.0.0'));
+    $ua = substr((string) $req->userAgent(), 0, 120);
+    if ($ip === '127.0.0.1' && session()->isStarted()) {
+        return hash('sha256', $ip . '|' . session()->getId() . '|' . $ua);
+    }
+    return hash('sha256', $ip . '|' . $ua);
+}
+
+function siteVisitorStats(): array
+{
+    try {
+        if (! Schema::hasTable('site_visits')) {
+            return ['online' => 0, 'today' => 0, 'weekly' => 0, 'monthly' => 0];
+        }
+        $today = \Carbon\Carbon::today()->toDateString();
+        $weekStart = \Carbon\Carbon::today()->subDays(6)->toDateString();
+        $monthStart = \Carbon\Carbon::today()->subDays(29)->toDateString();
+
+        return [
+            'online' => (int) \App\Models\SiteVisit::where('last_seen_at', '>=', now()->subMinutes(5))->count(),
+            'today' => (int) \App\Models\SiteVisit::where('visit_date', $today)->count(),
+            'weekly' => (int) \App\Models\SiteVisit::where('visit_date', '>=', $weekStart)->distinct('visitor_hash')->count('visitor_hash'),
+            'monthly' => (int) \App\Models\SiteVisit::where('visit_date', '>=', $monthStart)->distinct('visitor_hash')->count('visitor_hash'),
+        ];
+    } catch (\Throwable $e) {
+        return ['online' => 0, 'today' => 0, 'weekly' => 0, 'monthly' => 0];
+    }
+}
+
+function recordSiteVisit(?\Illuminate\Http\Request $request = null, bool $incrementHit = true): array
+{
+    static $recordedThisRequest = false;
+    try {
+        if (! Schema::hasTable('site_visits')) {
+            return ['online' => 0, 'today' => 0, 'weekly' => 0, 'monthly' => 0];
+        }
+        if ($recordedThisRequest && $incrementHit) {
+            return siteVisitorStats();
+        }
+        $recordedThisRequest = true;
+
+        $req = $request ?: request();
+        $today = \Carbon\Carbon::today()->toDateString();
+        $hash = drukVisitorHash($req);
+        $now = now()->format('Y-m-d H:i:s');
+        $hitDelta = $incrementHit ? 1 : 0;
+
+        \Illuminate\Support\Facades\DB::statement(
+            'INSERT INTO site_visits (visit_date, visitor_hash, hits, last_seen_at, created_at, updated_at)
+             VALUES (?, ?, 1, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE hits = hits + ?, last_seen_at = VALUES(last_seen_at), updated_at = VALUES(updated_at)',
+            [$today, $hash, $now, $now, $now, $hitDelta]
+        );
+    } catch (\Throwable $e) {
+        // Silent fallback so tracking never interrupts page rendering
+    }
+
+    return siteVisitorStats();
+}
+
 

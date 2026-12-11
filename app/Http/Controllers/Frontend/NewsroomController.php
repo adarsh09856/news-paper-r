@@ -530,4 +530,21 @@ class NewsroomController extends Controller
         }
         return response()->json(['ok' => true]);
     }
+
+    public function visitorsStats()
+    {
+        return response()->json([
+            'ok' => true,
+            'stats' => siteVisitorStats(),
+        ]);
+    }
+
+    public function visitorsPing(Request $request)
+    {
+        $stats = recordSiteVisit($request, false);
+        return response()->json([
+            'ok' => true,
+            'stats' => $stats,
+        ]);
+    }
 }

@@ -130,6 +130,37 @@
         </div>
     </div>
 
+    @php
+        $visitorStats = recordSiteVisit(request(), ! request()->is('admin*'));
+    @endphp
+    <div class="druk-container druk-visitor-wrap" aria-label="Realtime Readership Counter">
+        <div class="druk-visitor-head">
+            <span class="druk-visitor-heading">
+                <span class="druk-live-dot" aria-hidden="true"></span>
+                <span data-en="REAL-TIME READERSHIP COUNTER" data-dz="དུས་མཐུན་ཀློག་མིའི་གྲངས་རྩིས།">{{ $lang === 'dz' ? 'དུས་མཐུན་ཀློག་མིའི་གྲངས་རྩིས།' : 'REAL-TIME READERSHIP COUNTER' }}</span>
+            </span>
+            <span class="druk-visitor-sub" data-en="Live unique readers across Bhutan &amp; worldwide" data-dz="འབྲུག་དང་འཛམ་གླིང་ནང་གི་ཀློག་མིའི་གྲངས་ཁ།">{{ $lang === 'dz' ? 'འབྲུག་དང་འཛམ་གླིང་ནང་གི་ཀློག་མིའི་གྲངས་ཁ།' : 'Live unique readers across Bhutan & worldwide' }}</span>
+        </div>
+        <div class="druk-visitor-grid">
+            <article class="druk-visitor-card is-live">
+                <header class="druk-visitor-label" data-en="Live Online" data-dz="ད་ལྟའི་ཀློག་མི།">{{ $lang === 'dz' ? 'ད་ལྟའི་ཀློག་མི།' : 'Live Online' }}</header>
+                <p class="druk-visitor-value" data-visitor-stat="online">{{ number_format($visitorStats['online'] ?? 1) }}</p>
+            </article>
+            <article class="druk-visitor-card">
+                <header class="druk-visitor-label" data-en="Daily Visitors" data-dz="ད་རིས་ཀློག་མི།">{{ $lang === 'dz' ? 'ད་རིས་ཀློག་མི།' : 'Daily Visitors' }}</header>
+                <p class="druk-visitor-value" data-visitor-stat="today">{{ number_format($visitorStats['today'] ?? 1) }}</p>
+            </article>
+            <article class="druk-visitor-card">
+                <header class="druk-visitor-label" data-en="Weekly Visitors" data-dz="བདུན་ཕྲག་ཀློག་མི།">{{ $lang === 'dz' ? 'བདུན་ཕྲག་ཀློག་མི།' : 'Weekly Visitors' }}</header>
+                <p class="druk-visitor-value" data-visitor-stat="weekly">{{ number_format($visitorStats['weekly'] ?? 1) }}</p>
+            </article>
+            <article class="druk-visitor-card">
+                <header class="druk-visitor-label" data-en="Monthly Visitors" data-dz="ཟླ་རིམ་ཀློག་མི།">{{ $lang === 'dz' ? 'ཟླ་རིམ་ཀློག་མི།' : 'Monthly Visitors' }}</header>
+                <p class="druk-visitor-value" data-visitor-stat="monthly">{{ number_format($visitorStats['monthly'] ?? 1) }}</p>
+            </article>
+        </div>
+    </div>
+
     <div style="border-top:1px solid rgba(255,255,255,0.1);">
         <div class="druk-container" style="padding-block:1rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;font-size:0.76rem;color:rgba(255,255,255,0.6);">
             @php
