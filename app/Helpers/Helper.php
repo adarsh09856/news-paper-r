@@ -16,21 +16,19 @@ function imageUpload($image, $imageDirectory, $existFileUrl=null,$name=null)
 {
     if ($image)
     {
-        if (file_exists($existFileUrl))
+        if ($existFileUrl && !str_starts_with((string) $existFileUrl, 'public/uploads/images/bhutan/') && \Illuminate\Support\Facades\File::exists(base_path($existFileUrl)))
         {
-            unlink($existFileUrl);
+            \Illuminate\Support\Facades\File::delete(base_path($existFileUrl));
         }
-        $fileName = $name.'.'.$image->getClientOriginalExtension();
-        //$fileName = $image;
-        $image->move($imageDirectory, $fileName);
-        $fileUrl = $imageDirectory.$fileName;
+        $relDir = trim(str_replace('\\', '/', $imageDirectory), '/') . '/';
+        $absDir = base_path($relDir);
+        \Illuminate\Support\Facades\File::ensureDirectoryExists($absDir);
+        $safeBase = $name ? trim(preg_replace('/[^a-zA-Z0-9_-]+/', '_', $name), '_') : 'img_' . date('YmdHis');
+        $fileName = $safeBase . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
+        $image->move($absDir, $fileName);
+        $fileUrl = $relDir . $fileName;
     } else {
-        if (isset($existFileUrl))
-        {
-            $fileUrl = $existFileUrl;
-        } else {
-            $fileUrl = '';
-        }
+        $fileUrl = isset($existFileUrl) ? $existFileUrl : '';
     }
     return $fileUrl;
 }

@@ -488,6 +488,7 @@
     if (moreBtn) {
       moreBtn.hidden = !(useLimit && totalMatched > shown);
     }
+    if (typeof scanAdaptiveFrames === 'function') scanAdaptiveFrames();
   }
 
   document.addEventListener('DOMContentLoaded', applyTodayFilters);
@@ -1065,13 +1066,18 @@
   function fitFrameImage(img) {
     if (!img || !img.complete || !img.naturalWidth || !img.naturalHeight) return;
     var frame = img.closest(frameSelector);
-    if (!frame || !frame.clientWidth || !frame.clientHeight) return;
+    if (!frame) return;
     var src = img.currentSrc || img.src || '';
     if (src) {
       frame.style.setProperty('--frame-bg', 'url("' + src.replace(/"/g, '\\"') + '")');
     }
     var natRatio = img.naturalWidth / img.naturalHeight;
-    var boxRatio = frame.clientWidth / frame.clientHeight;
+    var fallbackRatio = frame.matches('.druk-epaper-cover, .druk-subtile-img, .druk-wire-thumb, .druk-bullet-thumb')
+      ? (4 / 3)
+      : (frame.matches('.druk-video-mini-thumb') ? (16 / 9) : 1.6);
+    var boxRatio = (frame.clientWidth && frame.clientHeight)
+      ? (frame.clientWidth / frame.clientHeight)
+      : fallbackRatio;
     var isPortraitOrUltraWide = natRatio < (boxRatio * 0.78) || natRatio > (boxRatio * 1.9);
     frame.classList.toggle('is-adaptive-contain', isPortraitOrUltraWide);
   }
