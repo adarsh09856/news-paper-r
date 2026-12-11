@@ -27,8 +27,18 @@
         <div class="druk-masthead-banner">
             <a href="{{ route('home') }}" class="druk-masthead-banner-link" aria-label="{{ $mastheadEn }} — Home">
                 @if($isDefaultBanner && file_exists(base_path($wideBannerPath)))
+                    @php
+                        $wideBannerWebp = 'public/uploads/images/gyalchi/gyalchi-header-banner-wide.webp';
+                        $mobBannerWebp = 'public/uploads/images/gyalchi/gyalchi-header-banner.webp';
+                    @endphp
                     <picture>
+                        @if(file_exists(base_path($wideBannerWebp)))
+                            <source media="(min-width: 900px)" srcset="{{ asset($wideBannerWebp) }}?v={{ filemtime(base_path($wideBannerWebp)) }}" type="image/webp">
+                        @endif
                         <source media="(min-width: 900px)" srcset="{{ asset($wideBannerPath) }}?v={{ $wideBannerVer }}">
+                        @if(file_exists(base_path($mobBannerWebp)))
+                            <source srcset="{{ asset($mobBannerWebp) }}?v={{ filemtime(base_path($mobBannerWebp)) }}" type="image/webp">
+                        @endif
                         <img src="{{ asset($bannerImage) }}?v={{ $mobBannerVer }}"
                              alt="{{ $mastheadEn }} • {{ $mastheadDz }}"
                              class="druk-masthead-banner-img"

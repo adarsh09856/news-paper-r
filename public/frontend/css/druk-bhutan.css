@@ -2848,9 +2848,10 @@ dialog.druk-dialog::backdrop {
   margin-top: 0.25rem;
 }
 
-/* Below-the-fold sections render immediately to prevent blank scroll gaps or skipped paints */
+/* Below-the-fold sections use content-visibility: auto with intrinsic placeholder height for fast initial paint */
 .druk-deferred-band {
-  content-visibility: visible;
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 520px;
 }
 
 /* 15. Modern Article & Post View UX, Reading Progress, Toolbar & Copy Feedback */

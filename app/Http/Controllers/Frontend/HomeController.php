@@ -27,7 +27,7 @@ class HomeController extends Controller
             ->join('newscategories', 'newssubcategories.category_id', '=', 'newscategories.id')
             ->join('users', 'news.reporter_id', '=', 'users.id')
             ->select(
-                'news.id', 'news.title', 'news.dzongkha_title', 'news.dzongkha_summary', 'news.dzongkha_description', 'news.summary',
+                'news.id', 'news.title', 'news.dzongkha_title', 'news.dzongkha_summary', 'news.summary',
                 'news.image', 'news.date', 'news.location', 'news.created_at', 'news.viewers', 'news.translation_reviewed',
                 'newssubcategories.name as news_subcategory',
                 'newscategories.name as news_category',
@@ -50,7 +50,7 @@ class HomeController extends Controller
                     ->join('newscategories', 'newssubcategories.category_id', '=', 'newscategories.id')
                     ->join('users', 'news.reporter_id', '=', 'users.id')
                     ->select(
-                        'news.id', 'news.title', 'news.dzongkha_title', 'news.dzongkha_summary', 'news.dzongkha_description', 'news.summary',
+                        'news.id', 'news.title', 'news.dzongkha_title', 'news.dzongkha_summary', 'news.summary',
                         'news.image', 'news.date', 'news.location', 'news.created_at', 'news.viewers', 'news.translation_reviewed',
                         'newssubcategories.name as news_subcategory',
                         'newscategories.name as news_category',
@@ -67,8 +67,7 @@ class HomeController extends Controller
             }
         }
 
-        $newscategories = Newscategory::with('news')
-            ->where('type', 'news')
+        $newscategories = Newscategory::where('type', 'news')
             ->whereNotIn('slug', ['home', 'contact-us'])
             ->orderBy('sort_order')
             ->orderByDesc('menu_publish')
@@ -79,7 +78,7 @@ class HomeController extends Controller
             ->join('newscategories', 'newssubcategories.category_id', '=', 'newscategories.id')
             ->join('users', 'news.reporter_id', '=', 'users.id')
             ->select(
-                'news.id', 'news.title', 'news.dzongkha_title', 'news.dzongkha_summary', 'news.description',
+                'news.id', 'news.title', 'news.dzongkha_title', 'news.dzongkha_summary',
                 'news.summary', 'news.image', 'news.date', 'news.viewers',
                 'newscategories.name as news_category',
                 'newscategories.dzongkha_name as news_category_dz',
@@ -100,11 +99,11 @@ class HomeController extends Controller
         $deskItemLimit = max(2, min(8, (int) newsroomSetting('home_desk_items_count', 5)));
 
         $popularsnewsall = $popularsnews->take(4);
-        $popularsnewsworld = $this->categoryPopular($desk3Name);
-        $popularsnewslifestyle = $this->categoryPopular('Culture');
-        $popularsnewsentertainment = $this->categoryPopular('Entertainment');
-        $popularsnewssports = $this->categoryPopular('Sports');
-        $popularsnewstechnology = $this->categoryPopular('Education');
+        $popularsnewsworld = collect();
+        $popularsnewslifestyle = collect();
+        $popularsnewsentertainment = collect();
+        $popularsnewssports = collect();
+        $popularsnewstechnology = collect();
 
         $latestspecial = $this->categoryLatest($desk1Name, $deskItemLimit + 2);
         $latestnewsnational = $this->categoryLatest($desk2Name, $deskItemLimit + 2);
@@ -133,7 +132,7 @@ class HomeController extends Controller
                 ->join('newscategories', 'newssubcategories.category_id', '=', 'newscategories.id')
                 ->join('users', 'news.reporter_id', '=', 'users.id')
                 ->select(
-                    'news.id', 'news.title', 'news.dzongkha_title', 'news.dzongkha_summary', 'news.dzongkha_description', 'news.summary',
+                    'news.id', 'news.title', 'news.dzongkha_title', 'news.dzongkha_summary', 'news.summary',
                     'news.image', 'news.date', 'news.location', 'news.created_at', 'news.viewers', 'news.translation_reviewed',
                     'newssubcategories.name as news_subcategory',
                     'newscategories.name as news_category',
@@ -165,82 +164,35 @@ class HomeController extends Controller
                 }
             }
         }
-        $latestnewspolitics = $this->categoryLatest('Dzongkhag', 6);
-        $latestnewslifestyle = $this->categoryLatest('Culture', 6);
-        $latestnewsentertainment = $this->categoryLatest('Entertainment', 4);
-        $latestnewssports = $this->categoryLatest('Sports', 6);
-        $latestnewstechnology = $this->categoryLatest('Education', 6);
-        $latestnewsbusiness = $this->categoryLatest('Business', 6);
+        $latestnewspolitics = collect();
+        $latestnewslifestyle = collect();
+        $latestnewsentertainment = collect();
+        $latestnewssports = collect();
+        $latestnewstechnology = collect();
+        $latestnewsbusiness = collect();
         $latestnewsopinion = $this->categoryLatest('Opinion', 6);
-        $latestnewseducation = $this->categoryLatest('Education', 6);
+        $latestnewseducation = collect();
         $landscapeAdsList = landscapeAds();
 
-        $latestphotogalleries = Photogallery::join('users', 'photogalleries.user_id', '=', 'users.id')
-            ->select(
-                'photogalleries.id', 'photogalleries.title', 'photogalleries.description',
-                'photogalleries.image', 'photogalleries.created_at',
-                DB::raw("CONCAT(users.first_name,' ',users.last_name) AS user_name")
-            )
-            ->where('status', 1)
-            ->latest('photogalleries.id')
-            ->take(10)
-            ->get();
-
+        $latestphotogalleries = collect();
         $latestVideoGalleries = Videogallery::join('users', 'videogalleries.user_id', '=', 'users.id')
             ->select('videogalleries.*', DB::raw("CONCAT(users.first_name,' ',users.last_name) AS user_name"))
             ->where('status', 1)
             ->latest('videogalleries.id')
-            ->take(8)
-            ->get();
-
-        $latestReviewNews = News::with('category')
-            ->whereHas('comments', function ($q) {
-                $q->latest();
-            })
-            ->take(6)
-            ->get();
-
-        $recentComments = Newscomment::join('news', 'newscomments.news_id', '=', 'news.id')
-            ->join('newssubcategories', 'news.subcategory_id', '=', 'newssubcategories.id')
-            ->join('newscategories', 'newssubcategories.category_id', '=', 'newscategories.id')
-            ->select(
-                'newscomments.*',
-                'news.title as news_title',
-                'news.dzongkha_title as news_dzongkha_title',
-                'newscategories.slug as news_categoryslug'
-            )
-            ->where('newscomments.status', 1)
-            ->orderByDesc('newscomments.id')
             ->take(5)
             ->get();
 
-        $latestBlogs = Blog::join('blogsubcategories', 'blogs.blogsubcategory_id', '=', 'blogsubcategories.id')
-            ->join('blogcategories', 'blogsubcategories.category_id', '=', 'blogcategories.id')
-            ->join('users', 'blogs.user_id', '=', 'users.id')
-            ->select(
-                'blogs.id', 'blogs.title', 'blogs.dzongkha_title', 'blogs.summary', 'blogs.dzongkha_summary',
-                'blogs.date', 'blogs.image', 'blogcategories.name as category_name',
-                DB::raw("CONCAT(users.first_name,' ',users.last_name) AS author_name")
-            )
-            ->where('blogs.status', 1)
-            ->orderByDesc('blogs.id')
-            ->take(8)
-            ->get();
-
-        $bhutanReporters = User::where('is_active', 1)
-            ->whereIn('user_type', ['0', '2'])
-            ->orderByDesc('id')
-            ->take(6)
-            ->get();
-
-        $features = News::where('status', 1)->orderByDesc('viewers')->take(6)->get();
+        $latestReviewNews = collect();
+        $recentComments = collect();
+        $latestBlogs = collect();
+        $bhutanReporters = collect();
+        $features = collect();
         $bhutanEventsList = bhutanEvents();
         $bhutanEpapersList = bhutanEpapers();
         $activePoll = activePoll();
         $newsroomSettings = newsroomSettingsAll();
         $breakingList = breakingnews();
 
-        $this->sitemap();
         $themeActivation = themeActivation();
 
         $viewName = Route::currentRouteName() == 'home-two'
@@ -290,7 +242,7 @@ class HomeController extends Controller
             ->join('newscategories', 'newssubcategories.category_id', '=', 'newscategories.id')
             ->join('users', 'news.reporter_id', '=', 'users.id')
             ->select(
-                'news.id', 'news.title', 'news.dzongkha_title', 'news.dzongkha_summary', 'news.dzongkha_description', 'news.summary', 'news.description',
+                'news.id', 'news.title', 'news.dzongkha_title', 'news.dzongkha_summary', 'news.summary',
                 'news.image', 'news.date', 'news.location', 'news.created_at', 'news.viewers', 'news.translation_reviewed',
                 'newscategories.name as news_category',
                 'newscategories.dzongkha_name as news_category_dz',

@@ -290,7 +290,7 @@
                     @endphp
                     <a href="{{ $articleUrl($wItem) }}" class="druk-wire-item">
                         <div class="druk-wire-thumb">
-                            <img src="{{ $wImg }}" alt="{{ $wItem->title }}" decoding="async">
+                            <img src="{{ $wImg }}" alt="{{ $wItem->title }}" loading="lazy" decoding="async">
                         </div>
                         <div style="min-width:0;">
                             <div class="druk-wire-meta-row">
@@ -400,7 +400,7 @@
                 @endphp
                 <a href="{{ $adHref }}" class="druk-ad-slide">
                     <div class="druk-ad-slide-media">
-                        <img src="{{ $adImg }}" alt="{{ $adItem->title ?: 'Partner advertisement' }}" decoding="async">
+                        <img src="{{ $adImg }}" alt="{{ $adItem->title ?: 'Partner advertisement' }}" loading="lazy" decoding="async">
                     </div>
                     <div class="druk-ad-slide-body">
                         <span class="druk-badge-gold" style="font-size:0.56rem;padding:0.14rem 0.42rem;" data-en="SPONSOR • VIEW" data-dz="ཚོང་བསྒྲགས་ལྟ་བ།">{{ $lang === 'dz' ? 'ཚོང་བསྒྲགས་ལྟ་བ།' : 'SPONSOR • VIEW' }}</span>
@@ -416,7 +416,7 @@
             @empty
                 <a href="{{ route('advertisements.index') }}" class="druk-ad-slide">
                     <div class="druk-ad-slide-media">
-                        <img src="{{ asset('public/uploads/images/bhutan/hero-dzong.webp') }}" alt="Advertise with Druk Gi Khabar" decoding="async">
+                        <img src="{{ asset('public/uploads/images/bhutan/hero-dzong.webp') }}" alt="Advertise with Druk Gi Khabar" loading="lazy" decoding="async">
                     </div>
                     <div class="druk-ad-slide-body">
                         <span class="druk-badge-gold" style="font-size:0.56rem;">ADVERTISE</span>
@@ -507,7 +507,7 @@
                          data-search-text="{{ $story->title }} {{ $story->dzongkha_title }} {{ $story->news_category }} {{ $story->location }} {{ $story->date }}">
                     <div class="druk-card-media">
                         <a href="{{ $storyHref }}">
-                            <img src="{{ $cardImg }}" alt="{{ $story->title }}" decoding="async">
+                            <img src="{{ $cardImg }}" alt="{{ $story->title }}" loading="lazy" decoding="async">
                         </a>
                         <span class="druk-card-cat" data-en="{{ strtoupper($story->news_category ?: 'NEWS') }}" data-dz="{{ $storyEnOnly ? strtoupper($story->news_category) : ($story->news_category_dz ?: strtoupper($story->news_category ?: 'NEWS')) }}">
                             {{ ($lang === 'dz' && !$storyEnOnly) ? ($story->news_category_dz ?: $story->news_category) : strtoupper($story->news_category ?: 'NEWS') }}
@@ -581,7 +581,7 @@
                             @php $leadEnOnly = $forceEn || $isEnglishItem($lead); @endphp
                             <article class="druk-desk-lead">
                                 <a href="{{ $articleUrl($lead) }}" class="druk-desk-lead-img">
-                                    <img src="{{ asset(primaryArticleImage($lead->image, $desk['fallback'])) }}" alt="{{ $lead->title }}" decoding="async">
+                                    <img src="{{ asset(primaryArticleImage($lead->image, $desk['fallback'])) }}" alt="{{ $lead->title }}" loading="lazy" decoding="async">
                                 </a>
                                 <div style="min-width:0;">
                                     <span class="druk-badge-gold">{{ $lead->location ?: 'Bhutan' }} • {{ $lead->date ? date('d M', strtotime($lead->date)) : 'Today' }}</span>
@@ -601,7 +601,7 @@
                                     @php $itEnOnly = $forceEn || $isEnglishItem($item); @endphp
                                     <a href="{{ $articleUrl($item) }}" class="druk-bullet-item">
                                         <div class="druk-bullet-thumb">
-                                            <img src="{{ asset(primaryArticleImage($item->image, $desk['fallback'])) }}" alt="{{ $item->title }}" decoding="async">
+                                            <img src="{{ asset(primaryArticleImage($item->image, $desk['fallback'])) }}" alt="{{ $item->title }}" loading="lazy" decoding="async">
                                         </div>
                                         <div style="min-width:0;">
                                             <div style="font-size:0.66rem;font-weight:800;color:var(--maroon);">{{ $item->location ?: 'Bhutan' }} • {{ $item->date ? date('d M', strtotime($item->date)) : '' }}</div>
@@ -759,7 +759,7 @@
 
         <div class="druk-cinema-grid">
             <div class="druk-live-stage">
-                <img src="{{ asset(optional($leadVideo)->image ?: 'public/uploads/images/bhutan/thimphu-dusk.webp') }}" alt="{{ optional($leadVideo)->title ?: 'Thimphu at dusk live newsroom feed' }}" decoding="async">
+                <img src="{{ asset(optional($leadVideo)->image ?: 'public/uploads/images/bhutan/thimphu-dusk.webp') }}" alt="{{ optional($leadVideo)->title ?: 'Thimphu at dusk live newsroom feed' }}" loading="lazy" decoding="async">
                 <div style="position:relative;text-align:center;padding:1.5rem;">
                     <button type="button"
                             id="druk-live-play-btn"
@@ -802,7 +802,7 @@
                                 data-video-src="{{ $vid->video }}"
                                 data-video-option="{{ $vid->video_option }}">
                             <div class="druk-video-mini-thumb">
-                                <img src="{{ asset($vid->image ?: 'public/uploads/images/bhutan/rice-terraces.webp') }}" alt="{{ $vid->title }}" decoding="async">
+                                <img src="{{ asset($vid->image ?: 'public/uploads/images/bhutan/rice-terraces.webp') }}" alt="{{ $vid->title }}" loading="lazy" decoding="async">
                                 <span style="position:absolute;top:0.4rem;left:0.4rem;background:#DC2626;color:#FFFFFF;padding:0.12rem 0.4rem;font-size:0.58rem;font-weight:900;border-radius:0.18rem;">▶ VIDEO</span>
                             </div>
                             <div style="padding:0.55rem 0.65rem;">
@@ -850,7 +850,7 @@
                 <article class="druk-card">
                     <div class="druk-epaper-cover">
                         @if(!empty($epaper->cover_image))
-                            <img src="{{ asset($epaper->cover_image) }}" alt="{{ $epaper->title }}" decoding="async">
+                            <img src="{{ asset($epaper->cover_image) }}" alt="{{ $epaper->title }}" loading="lazy" decoding="async">
                             <div style="position:absolute;inset:0;z-index:2;background:linear-gradient(to top,rgba(26,18,14,0.92) 8%,rgba(26,18,14,0.28) 48%,transparent 100%);padding:0.9rem;display:flex;flex-direction:column;justify-content:flex-end;">
                                 <span style="font-size:0.64rem;letter-spacing:0.12em;color:var(--gold-light);font-weight:900;">
                                     {{ optional($epaper->edition_date)->format('d M Y') }} • {{ $epaper->pages_count }}P

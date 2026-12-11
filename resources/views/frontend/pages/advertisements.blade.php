@@ -35,6 +35,7 @@
                 <a href="{{ route('advertisements.show', $ad->id) }}" class="druk-card-media" style="display:block;">
                     <img src="{{ asset($ad->landscape_image ?: 'public/uploads/images/bhutan/hero-dzong.webp') }}"
                          alt="{{ $ad->title ?: 'Partner Advertisement' }}"
+                         loading="lazy"
                          decoding="async">
                 </a>
                 <div class="druk-card-body">

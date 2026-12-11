@@ -32,7 +32,46 @@ function imageUpload($image, $imageDirectory, $existFileUrl=null,$name=null)
     }
     return $fileUrl;
 }
+function drukHasTable(string $table): bool
+{
+    static $mem = [];
+    if (array_key_exists($table, $mem)) {
+        return $mem[$table];
+    }
+    try {
+        return $mem[$table] = \Illuminate\Support\Facades\Cache::remember(
+            'druk_tbl_' . $table,
+            1800,
+            fn () => Schema::hasTable($table)
+        );
+    } catch (Throwable) {
+        return $mem[$table] = false;
+    }
+}
+
+function drukHasColumn(string $table, string $column): bool
+{
+    static $mem = [];
+    $k = $table . '.' . $column;
+    if (array_key_exists($k, $mem)) {
+        return $mem[$k];
+    }
+    try {
+        return $mem[$k] = \Illuminate\Support\Facades\Cache::remember(
+            'druk_col_' . $table . '_' . $column,
+            1800,
+            fn () => Schema::hasColumn($table, $column)
+        );
+    } catch (Throwable) {
+        return $mem[$k] = false;
+    }
+}
+
 function breakingnews(){
+    static $cache = null;
+    if ($cache !== null) {
+        return $cache;
+    }
     $breakingnews = News::join('newssubcategories','news.subcategory_id','=','newssubcategories.id')
         ->join('newscategories','newssubcategories.category_id','=','newscategories.id')
         ->select('news.id','news.title','news.dzongkha_title','news.date','news.created_at','newscategories.name as news_category','newscategories.dzongkha_name as news_category_dz','newscategories.slug as news_categoryslug')
@@ -43,6 +82,8 @@ function breakingnews(){
         ->orderByDesc('news.id')
         ->limit(10)
         ->get();
+    return $cache = $breakingnews;
+}
     return $breakingnews;
 }
 function popularsnews(){
@@ -57,31 +98,39 @@ function popularsnews(){
     return $popularsnews;
 }
 function allNewscategories(){
+    static $cache = null;
+    if ($cache !== null) {
+        return $cache;
+    }
     try {
-        if (! Schema::hasTable('newscategories')) {
+        if (! drukHasTable('newscategories')) {
             return collect();
         }
         $q = Newscategory::where('type', 'news');
-        if (Schema::hasColumn('newscategories', 'sort_order')) {
+        if (drukHasColumn('newscategories', 'sort_order')) {
             $q->orderBy('sort_order');
         }
-        return $q->orderByDesc('menu_publish')->orderBy('id')->get();
+        return $cache = $q->orderByDesc('menu_publish')->orderBy('id')->get();
     } catch (Throwable) {
         return collect();
     }
 }
 function newscategories(){
+    static $cache = null;
+    if ($cache !== null) {
+        return $cache;
+    }
     try {
-        if (! Schema::hasTable('newscategories')) {
+        if (! drukHasTable('newscategories')) {
             return collect();
         }
 
         $q = Newscategory::where('type', 'news')
             ->where('menu_publish', 1);
-        if (Schema::hasColumn('newscategories', 'sort_order')) {
+        if (drukHasColumn('newscategories', 'sort_order')) {
             $q->orderBy('sort_order');
         }
-        return $q->orderBy('id')->get();
+        return $cache = $q->orderBy('id')->get();
     } catch (Throwable) {
         return collect();
     }
@@ -95,17 +144,27 @@ function photogalleries(){
     return $photogalleries ;
 }
 function settings(){
-    $settings = Settings::first();
-    return $settings;
+    static $cache = null;
+    static $loaded = false;
+    if (! $loaded) {
+        $cache = Settings::first();
+        $loaded = true;
+    }
+    return $cache;
 }
 function seooptimization(){
-    $seooptimization = Seooptimization::first();
-    return $seooptimization ;
+    static $cache = null;
+    static $loaded = false;
+    if (! $loaded) {
+        $cache = Seooptimization::first();
+        $loaded = true;
+    }
+    return $cache;
 }
 function advertisement() {
     try {
         $q = \App\Models\Advertisement::query();
-        if (Schema::hasColumn('advertisements', 'ad_type')) {
+        if (drukHasColumn('advertisements', 'ad_type')) {
             $q->where(function ($sub) {
                 $sub->where('ad_type', '!=', 'landscape')->orWhereNull('ad_type');
             });
@@ -116,11 +175,15 @@ function advertisement() {
     }
 }
 function landscapeAds() {
+    static $cache = null;
+    if ($cache !== null) {
+        return $cache;
+    }
     try {
-        if (! Schema::hasTable('advertisements') || ! Schema::hasColumn('advertisements', 'ad_type')) {
+        if (! drukHasTable('advertisements') || ! drukHasColumn('advertisements', 'ad_type')) {
             return collect();
         }
-        return \App\Models\Advertisement::where('ad_type', 'landscape')
+        return $cache = \App\Models\Advertisement::where('ad_type', 'landscape')
             ->where('status', 1)
             ->orderBy('sort_order')
             ->orderByDesc('id')
@@ -130,8 +193,11 @@ function landscapeAds() {
     }
 }
 function googleanalytics() {
-    $googleanalytics = \App\Models\Googleanalytic::latest()->get();
-    return $googleanalytics ;
+    static $cache = null;
+    if ($cache !== null) {
+        return $cache;
+    }
+    return $cache = \App\Models\Googleanalytic::latest()->get();
 }
 function home() {
     $home = Newscategory::where('type','home')->value('name');
@@ -142,8 +208,11 @@ function contactus() {
     return $contactus ;
 }
 function socials(){
-    $socials = Socialshare::take(5)->get();
-    return $socials;
+    static $cache = null;
+    if ($cache !== null) {
+        return $cache;
+    }
+    return $cache = Socialshare::take(5)->get();
 }
 function headers(){
     $header = \App\Models\Header::where('status',1)->where('is_active',1)->first();
@@ -158,13 +227,24 @@ function footer(){
     return $footer;
 }
 function companies(){
-    $companies = \App\Models\Company::where('status',1)->first();
-    return $companies;
+    static $cache = null;
+    static $loaded = false;
+    if (! $loaded) {
+        $cache = \App\Models\Company::where('status',1)->first();
+        $loaded = true;
+    }
+    return $cache;
 }
 function themeActivation(){
+    static $cache = null;
+    static $loaded = false;
+    if ($loaded) {
+        return $cache;
+    }
+    $loaded = true;
     try {
-        if (Schema::hasTable('themes')) {
-            return Theme::where('is_active',1)->first();
+        if (drukHasTable('themes')) {
+            return $cache = Theme::where('is_active',1)->first();
         }
     } catch (Throwable) {
         return null;
@@ -217,7 +297,7 @@ function newsroomSettingsAll(bool $refresh = false): array
     ];
 
     try {
-        if (Schema::hasTable('newsroom_settings')) {
+        if (drukHasTable('newsroom_settings')) {
             $stored = \App\Models\NewsroomSetting::pluck('value', 'key')->toArray();
             $cache = array_merge($defaults, $stored);
             return $cache;
@@ -261,9 +341,13 @@ function primaryArticleImage($imageField, string $fallback = 'public/uploads/ima
 
 function bhutanEvents()
 {
+    static $cache = null;
+    if ($cache !== null) {
+        return $cache;
+    }
     try {
-        if (Schema::hasTable('bhutan_events')) {
-            return \App\Models\BhutanEvent::where('status', true)
+        if (drukHasTable('bhutan_events')) {
+            return $cache = \App\Models\BhutanEvent::where('status', true)
                 ->orderBy('sort_order')
                 ->orderBy('id')
                 ->get();
@@ -277,9 +361,13 @@ function bhutanEvents()
 
 function bhutanEpapers()
 {
+    static $cache = null;
+    if ($cache !== null) {
+        return $cache;
+    }
     try {
-        if (Schema::hasTable('epapers')) {
-            return \App\Models\Epaper::where('status', true)
+        if (drukHasTable('epapers')) {
+            return $cache = \App\Models\Epaper::where('status', true)
                 ->orderByDesc('edition_date')
                 ->orderByDesc('id')
                 ->get();
@@ -294,7 +382,7 @@ function bhutanEpapers()
 function currentEpaperSubscription()
 {
     try {
-        if (! Schema::hasTable('epaper_subscriptions')) {
+        if (! drukHasTable('epaper_subscriptions')) {
             return null;
         }
         $emails = [];
@@ -343,9 +431,15 @@ function hasActiveEpaperAccess($epaper = null): bool
 
 function activePoll()
 {
+    static $cache = null;
+    static $loaded = false;
+    if ($loaded) {
+        return $cache;
+    }
+    $loaded = true;
     try {
-        if (Schema::hasTable('polls') && Schema::hasTable('poll_options')) {
-            return \App\Models\Poll::with('options')
+        if (drukHasTable('polls') && drukHasTable('poll_options')) {
+            return $cache = \App\Models\Poll::with('options')
                 ->where('is_active', true)
                 ->latest('id')
                 ->first();
@@ -360,7 +454,7 @@ function activePoll()
 function recentNewsroomTipsCount(): int
 {
     try {
-        if (Schema::hasTable('news_tips')) {
+        if (drukHasTable('news_tips')) {
             return (int) \App\Models\NewsTip::where('status', 'new')->count();
         }
     } catch (Throwable) {
@@ -373,7 +467,7 @@ function recentNewsroomTipsCount(): int
 function recordNewsroomAudit(string $action, ?string $targetType = null, $targetId = null, ?string $details = null): void
 {
     try {
-        if (! Schema::hasTable('newsroom_audit_logs')) {
+        if (! drukHasTable('newsroom_audit_logs')) {
             return;
         }
         $user = auth()->user();
@@ -820,7 +914,7 @@ function drukAutoTranslate(string $text, string $target = 'en'): string
 function createNewsroomNotification(array $attrs)
 {
     try {
-        if (! Schema::hasTable('newsroom_notifications')) {
+        if (! drukHasTable('newsroom_notifications')) {
             return null;
         }
         return \App\Models\NewsroomNotification::create([
@@ -842,7 +936,7 @@ function createNewsroomNotification(array $attrs)
 function adminUnreadNotificationsCount(): int
 {
     try {
-        if (! Schema::hasTable('newsroom_notifications')) {
+        if (! drukHasTable('newsroom_notifications')) {
             return 0;
         }
         return (int) \App\Models\NewsroomNotification::where('audience', 'admin')
@@ -856,7 +950,7 @@ function adminUnreadNotificationsCount(): int
 function adminRecentNotifications(int $limit = 12)
 {
     try {
-        if (! Schema::hasTable('newsroom_notifications')) {
+        if (! drukHasTable('newsroom_notifications')) {
             return collect();
         }
         return \App\Models\NewsroomNotification::where('audience', 'admin')
@@ -872,7 +966,7 @@ function adminRecentNotifications(int $limit = 12)
 function publicNotificationsForReader(?string $subscriberEmail = null, int $limit = 12)
 {
     try {
-        if (! Schema::hasTable('newsroom_notifications')) {
+        if (! drukHasTable('newsroom_notifications')) {
             return collect();
         }
         $email = $subscriberEmail ? strtolower(trim($subscriberEmail)) : null;
@@ -910,7 +1004,7 @@ function drukVisitorHash(?\Illuminate\Http\Request $request = null): string
 function siteVisitorStats(): array
 {
     try {
-        if (! Schema::hasTable('site_visits')) {
+        if (! drukHasTable('site_visits')) {
             return ['online' => 0, 'today' => 0, 'weekly' => 0, 'monthly' => 0];
         }
         $today = \Carbon\Carbon::today()->toDateString();
@@ -932,7 +1026,7 @@ function recordSiteVisit(?\Illuminate\Http\Request $request = null, bool $increm
 {
     static $recordedThisRequest = false;
     try {
-        if (! Schema::hasTable('site_visits')) {
+        if (! drukHasTable('site_visits')) {
             return ['online' => 0, 'today' => 0, 'weekly' => 0, 'monthly' => 0];
         }
         if ($recordedThisRequest && $incrementHit) {
