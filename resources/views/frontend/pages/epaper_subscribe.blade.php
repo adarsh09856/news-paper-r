@@ -202,11 +202,11 @@
                         </div>
                     </div>
                     <div>
-                        <label for="sub_ref" style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:0.2rem;" data-en="Transaction ID / Journal Number *" data-dz="འབྱོར་ཨང་ / Transaction ID *">{{ $lang === 'dz' ? 'འབྱོར་ཨང་ / Transaction ID *' : 'Transaction ID / Journal Number *' }}</label>
+                        <label for="sub_ref" style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:0.2rem;" data-en="Transaction ID / Journal Number *" data-dz="འབྱོར་ཨང་། *">{{ $lang === 'dz' ? 'འབྱོར་ཨང་། *' : 'Transaction ID / Journal Number *' }}</label>
                         <input id="sub_ref" type="text" name="payment_reference" required value="{{ old('payment_reference') }}" class="druk-input" placeholder="e.g. JR-2026-981234">
                     </div>
                     <div>
-                        <label for="sub_ss" style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:0.2rem;" data-en="Upload Payment Screenshot (SS) *" data-dz="དངུལ་སྤྲོད་པར་ (Screenshot) *">{{ $lang === 'dz' ? 'དངུལ་སྤྲོད་པར་ (Screenshot) *' : 'Upload Payment Screenshot (SS) *' }}</label>
+                        <label for="sub_ss" style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:0.2rem;" data-en="Upload Payment Screenshot (SS) *" data-dz="དངུལ་སྤྲོད་དཔར་བཀལ་ནི། *">{{ $lang === 'dz' ? 'དངུལ་སྤྲོད་དཔར་བཀལ་ནི། *' : 'Upload Payment Screenshot (SS) *' }}</label>
                         <input id="sub_ss" type="file" name="payment_screenshot" required accept="image/*" class="druk-input" style="padding:0.45rem;" onchange="var f=this.files&&this.files[0];var w=document.getElementById('druk-ss-preview-wrap');if(f&&w){w.innerHTML='<img src=&quot;'+URL.createObjectURL(f)+'&quot; alt=&quot;Payment screenshot preview&quot; style=&quot;max-height:140px;width:auto;border-radius:0.4rem;border:1px solid var(--line);&quot;>';w.hidden=false;}">
                         <div id="druk-ss-preview-wrap" hidden style="margin-top:0.5rem;"></div>
                     </div>

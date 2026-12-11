@@ -43,7 +43,7 @@
             <div class="druk-panel-white" style="margin-bottom:1.5rem;">
                 <search>
                     <form action="{{ route('search') }}" method="GET" style="display:flex;gap:0.65rem;flex-wrap:wrap;">
-                        <label for="page-search-input" class="visually-hidden">Search articles</label>
+                        <label for="page-search-input" class="visually-hidden" data-en="Search articles" data-dz="གསར་འགྱུར་འཚོལ་ཞིབ།">{{ $lang === 'dz' ? 'གསར་འགྱུར་འཚོལ་ཞིབ།' : 'Search articles' }}</label>
                         <input type="search" id="page-search-input" name="search" value="{{ request('search') }}" class="druk-input" style="flex:1 1 200px;min-width:0;" data-en-placeholder="Search headlines, Dzongkha titles, or districts (e.g. Paro, Punakha)..." data-dz-placeholder="གསར་འགྱུར་དང་རྫོང་ཁག་འཚོལ་ཞིབ།..." placeholder="{{ $lang === 'dz' ? 'གསར་འགྱུར་དང་རྫོང་ཁག་འཚོལ་ཞིབ།...' : 'Search headlines, Dzongkha titles, or districts (e.g. Paro, Punakha)...' }}">
                         <button type="submit" class="druk-btn-maroon" data-en="Search Archive" data-dz="འཚོལ་ཞིབ།">{{ $lang === 'dz' ? 'འཚོལ་ཞིབ།' : 'Search Archive' }}</button>
                     </form>

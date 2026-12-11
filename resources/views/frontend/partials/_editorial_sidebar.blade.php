@@ -59,7 +59,7 @@
         </div>
         <div class="druk-rate-row"><span>{{ $sideRates['usd_label'] }}</span><strong data-no-translate>{{ $sideRates['usd'] }}</strong></div>
         <div class="druk-rate-row">
-            <span @if($sideRates['inr_label'] === '1 INR ⇄ BTN (Pegged)') data-en="1 INR ⇄ BTN (Pegged)" data-dz="༡ INR ⇄ BTN (བརྟན་འཇགས།)" @endif>{{ ($lang === 'dz' && $sideRates['inr_label'] === '1 INR ⇄ BTN (Pegged)') ? '༡ INR ⇄ BTN (བརྟན་འཇགས།)' : $sideRates['inr_label'] }}</span>
+            <span @if($sideRates['inr_label'] === '1 INR ⇄ BTN (Pegged)') data-en="1 INR ⇄ BTN (Pegged)" data-dz="1 INR ⇄ BTN (བརྟན་འཇགས།)" @endif>{{ ($lang === 'dz' && $sideRates['inr_label'] === '1 INR ⇄ BTN (Pegged)') ? '1 INR ⇄ BTN (བརྟན་འཇགས།)' : $sideRates['inr_label'] }}</span>
             <strong data-no-translate>{{ $sideRates['inr'] }}</strong>
         </div>
         <div class="druk-rate-row"><span>{{ $sideRates['eur_label'] }}</span><strong data-no-translate>{{ $sideRates['eur'] }}</strong></div>

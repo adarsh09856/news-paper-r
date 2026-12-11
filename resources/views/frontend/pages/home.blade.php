@@ -370,7 +370,7 @@
                     <strong data-rate-val="usd" data-no-translate>{{ $liveRates['usd'] }}</strong>
                 </div>
                 <div class="druk-rate-row">
-                    <span @if($liveRates['inr_label'] === '1 INR ⇄ BTN (Pegged)') data-en="1 INR ⇄ BTN (Pegged)" data-dz="༡ INR ⇄ BTN (བརྟན་འཇགས།)" @endif>{{ ($lang === 'dz' && $liveRates['inr_label'] === '1 INR ⇄ BTN (Pegged)') ? '༡ INR ⇄ BTN (བརྟན་འཇགས།)' : $liveRates['inr_label'] }}</span>
+                    <span @if($liveRates['inr_label'] === '1 INR ⇄ BTN (Pegged)') data-en="1 INR ⇄ BTN (Pegged)" data-dz="1 INR ⇄ BTN (བརྟན་འཇགས།)" @endif>{{ ($lang === 'dz' && $liveRates['inr_label'] === '1 INR ⇄ BTN (Pegged)') ? '1 INR ⇄ BTN (བརྟན་འཇགས།)' : $liveRates['inr_label'] }}</span>
                     <strong data-rate-val="inr" data-no-translate>{{ $liveRates['inr'] }}</strong>
                 </div>
                 <div class="druk-rate-row">
