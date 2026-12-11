@@ -193,8 +193,8 @@
                     </div>
                     <div>
                         <label for="sub_ss" style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:0.2rem;" data-en="Upload Payment Screenshot (SS) *" data-dz="དངུལ་སྤྲོད་པར་ (Screenshot) *">Upload Payment Screenshot (SS) *</label>
-                        <input id="sub_ss" type="file" name="payment_screenshot" required accept="image/*" class="druk-input" style="padding:0.45rem;" onchange="var f=this.files&&this.files[0];var p=document.getElementById('druk-ss-preview');if(f&&p){p.src=URL.createObjectURL(f);p.hidden=false;}">
-                        <img id="druk-ss-preview" alt="Payment screenshot preview" hidden style="margin-top:0.5rem;max-height:140px;width:auto;border-radius:0.4rem;border:1px solid var(--line);">
+                        <input id="sub_ss" type="file" name="payment_screenshot" required accept="image/*" class="druk-input" style="padding:0.45rem;" onchange="var f=this.files&&this.files[0];var w=document.getElementById('druk-ss-preview-wrap');if(f&&w){w.innerHTML='<img src=&quot;'+URL.createObjectURL(f)+'&quot; alt=&quot;Payment screenshot preview&quot; style=&quot;max-height:140px;width:auto;border-radius:0.4rem;border:1px solid var(--line);&quot;>';w.hidden=false;}">
+                        <div id="druk-ss-preview-wrap" hidden style="margin-top:0.5rem;"></div>
                     </div>
                     <button type="submit" class="druk-btn-gold" data-en="Submit QR Payment Proof &amp; Transaction ID" data-dz="དངུལ་སྤྲོད་དཔར་དང་འབྱོར་ཨང་ཕུལ།">
                         {{ $lang === 'dz' ? 'དངུལ་སྤྲོད་དཔར་དང་འབྱོར་ཨང་ཕུལ།' : 'Submit QR Payment Proof & Transaction ID' }}
