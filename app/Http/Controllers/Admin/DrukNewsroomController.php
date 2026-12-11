@@ -1116,4 +1116,52 @@ class DrukNewsroomController extends Controller
         $this->setSuccess('Updated');
         return redirect()->route('admin.newsroom.pages');
     }
+
+    public function facebookIndex()
+    {
+        $settingsMap = newsroomSettingsAll();
+        $previewPosts = breakingnews()->take(max(2, min(5, (int) ($settingsMap['footer_fb_posts_count'] ?? 3))));
+        return view('admin.pages.newsroom.facebook', compact('settingsMap', 'previewPosts'));
+    }
+
+    public function facebookUpdate(Request $request)
+    {
+        NewsroomSetting::updateOrCreate(
+            ['key' => 'enable_footer_facebook'],
+            ['value' => $request->boolean('enable_footer_facebook', true) ? '1' : '0', 'group_name' => 'features']
+        );
+        NewsroomSetting::updateOrCreate(
+            ['key' => 'footer_fb_embed_enabled'],
+            ['value' => $request->boolean('footer_fb_embed_enabled', false) ? '1' : '0', 'group_name' => 'features']
+        );
+
+        foreach ([
+            'footer_col4_mode',
+            'footer_fb_page_name',
+            'footer_fb_handle',
+            'footer_fb_page_url',
+            'footer_fb_title_en',
+            'footer_fb_title_dz',
+            'footer_fb_posts_count',
+        ] as $k) {
+            if ($request->has($k)) {
+                NewsroomSetting::updateOrCreate(
+                    ['key' => $k],
+                    ['value' => trim((string) $request->input($k, '')), 'group_name' => 'homepage']
+                );
+            }
+        }
+
+        // Sync active Facebook social link URL if configured
+        $fbUrl = trim((string) $request->input('footer_fb_page_url', ''));
+        if ($fbUrl !== '' && Schema::hasTable('socialshares')) {
+            \App\Models\Socialshare::where('icon_code', 'like', '%facebook%')
+                ->update(['url' => $fbUrl]);
+        }
+
+        newsroomSettingsAll(true);
+        recordNewsroomAudit('newsroom.facebook_updated', 'NewsroomSetting', 'facebook', 'Updated Footer Facebook Feed settings');
+        $this->setSuccess('Updated');
+        return redirect()->route('admin.newsroom.facebook');
+    }
 }

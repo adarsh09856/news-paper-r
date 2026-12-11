@@ -159,11 +159,11 @@
                                     </div>
                                     <div class="col-4 form-group">
                                         <label>Wire Stories</label>
-                                        <input type="number" min="3" max="14" name="home_wire_count" class="form-control" value="{{ $settingsMap['home_wire_count'] ?? '3' }}">
+                                        <input type="number" min="3" max="14" name="home_wire_count" class="form-control" value="{{ $settingsMap['home_wire_count'] ?? '6' }}">
                                     </div>
                                     <div class="col-4 form-group">
                                         <label>Updates List</label>
-                                        <input type="number" min="3" max="10" name="home_updates_count" class="form-control" value="{{ $settingsMap['home_updates_count'] ?? '5' }}">
+                                        <input type="number" min="2" max="10" name="home_updates_count" class="form-control" value="{{ $settingsMap['home_updates_count'] ?? '3' }}">
                                     </div>
                                     <div class="col-4 form-group">
                                         <label>Most Read</label>

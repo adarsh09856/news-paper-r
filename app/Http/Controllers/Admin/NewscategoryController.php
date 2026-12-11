@@ -19,9 +19,23 @@ class NewscategoryController extends Controller
      */
     public function maanNewsCategoryIndex()
     {
-        $categories = Newscategory::orderBy('sort_order')->orderBy('id')->paginate(15);
+        $categories = Newscategory::orderBy('sort_order')->orderBy('id')->paginate(50);
 
         return view('admin.pages.news.category.index',compact('categories'));
+    }
+
+    public function maanNewsCategoryReorder(Request $request)
+    {
+        $orders = (array) $request->input('orders', []);
+        foreach ($orders as $catId => $pos) {
+            if (is_numeric($catId) && is_numeric($pos)) {
+                Newscategory::where('id', (int) $catId)->update(['sort_order' => (int) $pos]);
+            }
+        }
+        Artisan::call('route:clear');
+        recordNewsroomAudit('category.reordered', 'Newscategory', 'sequence', 'Updated News Category display sequence order');
+        $this->setSuccess('Updated');
+        return redirect()->route('admin.news.category');
     }
     /**
      * Store a listing of the requested data.

@@ -76,6 +76,12 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a href="{{ route('admin.newsroom.facebook') }}" class="nav-link {{ Request::routeIs('admin.newsroom.facebook*') ? 'active' : '' }}">
+                            <i class="nav-icon fab fa-facebook"></i>
+                            <p>{{ __('Facebook Feed') }}</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a href="{{ route('admin.newsroom.polls') }}" class="nav-link {{ Request::routeIs('admin.newsroom.polls*') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-poll"></i>
                             <p>{{ __('Reader Polls') }}</p>

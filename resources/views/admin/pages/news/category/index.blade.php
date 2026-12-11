@@ -39,20 +39,26 @@
                     <div class="col-12">
 
                         <div class="card">
-                            <div class="card-header col-12 row ">
-
-                                <div class="col-10">
-                                    <h3 class="card-title">{{ __('Category List') }}</h3>
+                            <div class="card-header col-12 d-flex flex-wrap align-items-center justify-content-between">
+                                <div>
+                                    <h3 class="card-title mb-0">{{ __('Category List & Sequence Arrangement') }}</h3>
                                 </div>
-                                <div class="col-2 ">
+                                <div class="d-flex align-items-center" style="gap:0.5rem;">
+                                    @if(Auth::user()->hasPermission('edit'))
+                                        <button type="submit" form="cat-order-form" class="btn btn-sm btn-warning font-weight-bold">
+                                            <i class="fas fa-sort-numeric-down mr-1"></i> {{ __('Save Sequence Order') }}
+                                        </button>
+                                    @endif
                                     @if(Auth::user()->hasPermission('create'))
-                                        <button type="button" class="btn btn-sm btn-success float-right mb-3" data-toggle="modal" data-target="#modal-default"><span class="fas fa-plus"></span>
-                                            {{ __('Add Category') }}
+                                        <button type="button" class="btn btn-sm btn-success" data-toggle="modal" data-target="#modal-default">
+                                            <span class="fas fa-plus"></span> {{ __('Add Category') }}
                                         </button>
                                     @endif
                                 </div>
-
                             </div>
+                            <form id="cat-order-form" action="{{ route('admin.news.category.reorder') }}" method="POST" style="display:none;">
+                                @csrf
+                            </form>
                             <!-- /.card-header -->
                             <div class="card-body">
                                 <div class="table-responsive">
@@ -60,7 +66,7 @@
                                         <thead>
                                         <tr>
                                             <th>{{ __('#') }}</th>
-                                            <th>{{ __('Order') }}</th>
+                                            <th style="min-width:140px;">{{ __('Arrange / Sequence') }}</th>
                                             <th>{{ __('Name') }}</th>
                                             <th>{{ __('Dzongkha Name') }}</th>
                                             <th>{{ __('Slug') }}</th>
@@ -69,12 +75,25 @@
                                             <th class="maanaction">{{ __('Action') }}</th>
                                         </tr>
                                         </thead>
-                                        <tbody>
+                                        <tbody id="cat-sortable-body">
 
                                         @foreach($categories as $key=>$category)
-                                            <tr>
-                                                <td>{{ $loop->iteration }}</td>
-                                                <td><span class="badge badge-light border">{{ $category->sort_order ?? 0 }}</span></td>
+                                            <tr class="cat-order-row" data-cat-id="{{ $category->id }}">
+                                                <td class="cat-row-idx">{{ $loop->iteration }}</td>
+                                                <td>
+                                                    <div class="d-flex align-items-center" style="gap:0.25rem;">
+                                                        <input type="number"
+                                                               form="cat-order-form"
+                                                               name="orders[{{ $category->id }}]"
+                                                               value="{{ $category->sort_order ?? $loop->iteration }}"
+                                                               min="0"
+                                                               class="form-control form-control-sm text-center cat-order-input"
+                                                               style="width:62px;"
+                                                               aria-label="Sequence order for {{ $category->name }}">
+                                                        <button type="button" class="btn btn-xs btn-outline-secondary cat-move-up" title="Move Up"><i class="fas fa-arrow-up"></i></button>
+                                                        <button type="button" class="btn btn-xs btn-outline-secondary cat-move-down" title="Move Down"><i class="fas fa-arrow-down"></i></button>
+                                                    </div>
+                                                </td>
                                                 <td><strong>{{ $category->name }}</strong></td>
                                                 <td style="font-family:'Jomolhari',serif;">{{ $category->dzongkha_name ?: '—' }}</td>
                                                 <td><code>{{ $category->slug }}</code></td>
@@ -119,9 +138,13 @@
 
                             </div>
                             <!-- /.card-body -->
-                            <div class="card-footer clearfix">
-                                {{ $categories->links() }}
-
+                            <div class="card-footer d-flex flex-wrap justify-content-between align-items-center">
+                                <div>{{ $categories->links() }}</div>
+                                @if(Auth::user()->hasPermission('edit'))
+                                    <button type="submit" form="cat-order-form" class="btn btn-sm btn-warning font-weight-bold">
+                                        <i class="fas fa-save mr-1"></i> {{ __('Save Sequence Order') }}
+                                    </button>
+                                @endif
                             </div>
                         </div>
                         <!-- /.card -->
@@ -313,6 +336,31 @@
                 })
 
 
+            });
+
+            function renumberCategoryRows() {
+                $('#cat-sortable-body tr.cat-order-row').each(function (idx) {
+                    $(this).find('.cat-row-idx').text(idx + 1);
+                    $(this).find('.cat-order-input').val(idx + 1);
+                });
+            }
+
+            $(document).on('click', '.cat-move-up', function () {
+                var row = $(this).closest('tr.cat-order-row');
+                var prev = row.prev('tr.cat-order-row');
+                if (prev.length) {
+                    row.insertBefore(prev);
+                    renumberCategoryRows();
+                }
+            });
+
+            $(document).on('click', '.cat-move-down', function () {
+                var row = $(this).closest('tr.cat-order-row');
+                var next = row.next('tr.cat-order-row');
+                if (next.length) {
+                    row.insertAfter(next);
+                    renumberCategoryRows();
+                }
             });
 
         });

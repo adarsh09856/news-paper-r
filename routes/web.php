@@ -223,6 +223,7 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function (){
         Route::get('/news/category',[NewscategoryController::class,'maanNewsCategoryIndex'])->name('news.category');
         //Route news category store
         Route::post('/news/category',[NewscategoryController::class,'maanNewsCategoryStore']);
+        Route::post('/news/category/reorder',[NewscategoryController::class,'maanNewsCategoryReorder'])->name('news.category.reorder');
         //Route news category update
         Route::match(['put', 'patch'],'/news/category/update/{newscategory}',[NewscategoryController::class,'maanNewsCategoryUpdate'])->name('news.category.update');
         //Route news category delete
@@ -343,6 +344,9 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function (){
 
         Route::get('/pages', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'pagesIndex'])->name('pages');
         Route::post('/pages', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'pagesUpdate'])->name('pages.update');
+
+        Route::get('/facebook', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'facebookIndex'])->name('facebook');
+        Route::post('/facebook', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'facebookUpdate'])->name('facebook.update');
 
         Route::get('/events', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'eventsIndex'])->name('events');
         Route::post('/events', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'eventsStore'])->name('events.store');

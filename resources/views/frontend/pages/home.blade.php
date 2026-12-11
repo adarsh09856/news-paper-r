@@ -41,8 +41,8 @@
     };
 
     $subCount = max(2, min(8, (int) newsroomSetting('home_subtiles_count', 4)));
-    $wireCount = max(3, min(14, (int) newsroomSetting('home_wire_count', 3)));
-    $updCount = max(3, min(10, (int) newsroomSetting('home_updates_count', 5)));
+    $wireCount = max(3, min(14, (int) newsroomSetting('home_wire_count', 6)));
+    $updCount = max(2, min(10, (int) newsroomSetting('home_updates_count', 3)));
     $popCount = max(3, min(10, (int) newsroomSetting('home_popular_count', 5)));
     $todayCount = max(4, min(30, (int) newsroomSetting('home_today_count', 15)));
     $videoCount = max(2, min(8, (int) newsroomSetting('home_video_grid_count', 4)));
@@ -270,7 +270,7 @@
             </div>
         </div>
 
-        {{-- Middle Column: THE LATEST NEWS WIRE (3 stories) + AUTOMATIC CURRENCY CARD --}}
+        {{-- Middle Column: THE LATEST NEWS WIRE (6 stories) --}}
         @php
             $wireTitleEn = newsroomSetting('label_wire_en', 'THE LATEST NEWS WIRE');
             $wireTitleDz = newsroomSetting('label_wire_dz', 'གསར་ཤོས་ཐད་སྟོན་གནས་ཚུལ།');
@@ -280,77 +280,44 @@
             $marketsDz = newsroomSetting('label_markets_dz', 'དངུལ་ཀྲམ་ཚད་གཞི།');
             $liveRates = liveCurrencyRates();
         @endphp
-        <div class="druk-wire-column">
-            <section class="druk-wire-box" aria-label="The latest live newsroom wire">
-                <div class="druk-wire-head">
-                    <div style="display:flex;align-items:center;gap:0.45rem;">
-                        <span class="druk-dot-red live-dot" aria-hidden="true"></span>
-                        <strong style="font-size:0.78rem;letter-spacing:0.12em;color:var(--maroon);text-transform:uppercase;" data-en="{{ $wireTitleEn }}" data-dz="{{ $wireTitleDz }}">{{ $lang === 'dz' ? $wireTitleDz : $wireTitleEn }}</strong>
-                    </div>
-                    <span class="font-dz" style="font-size:0.76rem;color:var(--gold-ink);" data-no-translate>གསར་ཤོས།</span>
+        <section class="druk-wire-box" aria-label="The latest live newsroom wire">
+            <div class="druk-wire-head">
+                <div style="display:flex;align-items:center;gap:0.45rem;">
+                    <span class="druk-dot-red live-dot" aria-hidden="true"></span>
+                    <strong style="font-size:0.78rem;letter-spacing:0.12em;color:var(--maroon);text-transform:uppercase;" data-en="{{ $wireTitleEn }}" data-dz="{{ $wireTitleDz }}">{{ $lang === 'dz' ? $wireTitleDz : $wireTitleEn }}</strong>
                 </div>
+                <span class="font-dz" style="font-size:0.76rem;color:var(--gold-ink);" data-no-translate>གསར་ཤོས།</span>
+            </div>
 
-                <div class="druk-wire-list">
-                    @foreach($wireStories as $wItem)
-                        @php
-                            $wImg = asset(primaryArticleImage($wItem->image, 'public/uploads/images/bhutan/hero-dzong.webp'));
-                            $wEnOnly = $isEnglishItem($wItem);
-                        @endphp
-                        <a href="{{ $articleUrl($wItem) }}" class="druk-wire-item">
-                            <div class="druk-wire-thumb">
-                                <img src="{{ $wImg }}" alt="{{ $wItem->title }}" loading="lazy" decoding="async">
+            <div class="druk-wire-list">
+                @foreach($wireStories as $wItem)
+                    @php
+                        $wImg = asset(primaryArticleImage($wItem->image, 'public/uploads/images/bhutan/hero-dzong.webp'));
+                        $wEnOnly = $isEnglishItem($wItem);
+                    @endphp
+                    <a href="{{ $articleUrl($wItem) }}" class="druk-wire-item">
+                        <div class="druk-wire-thumb">
+                            <img src="{{ $wImg }}" alt="{{ $wItem->title }}" loading="lazy" decoding="async">
+                        </div>
+                        <div style="min-width:0;">
+                            <div class="druk-wire-meta-row">
+                                <span class="druk-wire-tag" data-en="{{ $wItem->news_category ?: 'Desk' }}" data-dz="{{ $wEnOnly ? $wItem->news_category : ($wItem->news_category_dz ?: ($wItem->news_category ?: 'Desk')) }}">
+                                    {{ ($lang === 'dz' && !$wEnOnly) ? ($wItem->news_category_dz ?: $wItem->news_category) : ($wItem->news_category ?: 'Desk') }}
+                                </span>
+                                <span style="font-size:0.66rem;color:var(--muted);">{{ $wItem->date ? date('d M', strtotime($wItem->date)) : 'NOW' }} • {{ $wItem->location ?: 'Thimphu' }}</span>
                             </div>
-                            <div style="min-width:0;">
-                                <div class="druk-wire-meta-row">
-                                    <span class="druk-wire-tag" data-en="{{ $wItem->news_category ?: 'Desk' }}" data-dz="{{ $wEnOnly ? $wItem->news_category : ($wItem->news_category_dz ?: ($wItem->news_category ?: 'Desk')) }}">
-                                        {{ ($lang === 'dz' && !$wEnOnly) ? ($wItem->news_category_dz ?: $wItem->news_category) : ($wItem->news_category ?: 'Desk') }}
-                                    </span>
-                                    <span style="font-size:0.66rem;color:var(--muted);">{{ $wItem->date ? date('d M', strtotime($wItem->date)) : 'NOW' }} • {{ $wItem->location ?: 'Thimphu' }}</span>
-                                </div>
-                                <strong class="druk-wire-title" data-en="{{ $wItem->title }}" data-dz="{{ $wEnOnly ? $wItem->title : ($wItem->dzongkha_title ?: $wItem->title) }}">
-                                    {{ ($lang === 'dz' && !$wEnOnly && !empty($wItem->dzongkha_title)) ? $wItem->dzongkha_title : $wItem->title }}
-                                </strong>
-                            </div>
-                        </a>
-                    @endforeach
-                </div>
-            </section>
+                            <strong class="druk-wire-title" data-en="{{ $wItem->title }}" data-dz="{{ $wEnOnly ? $wItem->title : ($wItem->dzongkha_title ?: $wItem->title) }}">
+                                {{ ($lang === 'dz' && !$wEnOnly && !empty($wItem->dzongkha_title)) ? $wItem->dzongkha_title : $wItem->title }}
+                            </strong>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+        </section>
 
-            @if(newsroomFeature('enable_markets_box', true))
-            <section id="druk-markets-card" class="druk-rate-box druk-rate-card-wire" aria-label="Bhutan Ngultrum automatic exchange rates">
-                <div class="druk-rate-head">
-                    <div style="display:flex;align-items:center;gap:0.4rem;">
-                        <strong style="font-size:0.75rem;letter-spacing:0.12em;color:var(--maroon);text-transform:uppercase;" data-en="{{ $marketsEn }}" data-dz="{{ $marketsDz }}">{{ $lang === 'dz' ? $marketsDz : $marketsEn }}</strong>
-                    </div>
-                    <span class="druk-rate-badge" data-en="{{ $liveRates['auto'] ? 'AUTO FX' : 'RATES' }}" data-dz="དངུལ་ཀྲམ།">
-                        {{ $lang === 'dz' ? 'དངུལ་ཀྲམ།' : ($liveRates['auto'] ? 'AUTO FX' : 'RATES') }}
-                    </span>
-                </div>
-                <div class="druk-rate-row">
-                    <span>{{ $liveRates['usd_label'] }}</span>
-                    <strong data-rate-val="usd" data-no-translate>{{ $liveRates['usd'] }}</strong>
-                </div>
-                <div class="druk-rate-row">
-                    <span>{{ $liveRates['inr_label'] }}</span>
-                    <strong data-rate-val="inr" data-no-translate>{{ $liveRates['inr'] }}</strong>
-                </div>
-                <div class="druk-rate-row">
-                    <span>{{ $liveRates['eur_label'] }}</span>
-                    <strong data-rate-val="eur" data-no-translate>{{ $liveRates['eur'] }}</strong>
-                </div>
-                <div class="druk-rate-foot">
-                    <span data-en="{{ $liveRates['auto'] ? 'Auto-updated live BTN rates' : 'Official newsroom rates' }}" data-dz="རང་བཞིན་དངུལ་ཀྲམ་ཚད་གཞི་གསརཔ།">{{ $lang === 'dz' ? 'རང་བཞིན་དངུལ་ཀྲམ་ཚད་གཞི་གསརཔ།' : ($liveRates['auto'] ? 'Auto-updated live BTN rates' : 'Official newsroom rates') }}</span>
-                    @if(!empty($liveRates['synced_at']))
-                        <span data-rate-time data-no-translate>{{ $liveRates['synced_at'] }}</span>
-                    @endif
-                </div>
-            </section>
-            @endif
-        </div>
-
-        {{-- Right Column: Latest / Most Read Tabs --}}
+        {{-- Right Column: Latest (3) / Most Read Tabs + Automatic Currency Card --}}
         <div class="druk-command-sidebar" style="display:flex;flex-direction:column;gap:1rem;">
-            <aside class="druk-sidebar-box" data-tabs-root aria-label="Newsroom updates" style="flex:1;">
+            <aside class="druk-sidebar-box" data-tabs-root aria-label="Newsroom updates">
                 <div class="druk-sidebar-top">
                     <span style="font-size:0.68rem;font-weight:900;letter-spacing:0.16em;color:var(--maroon);" data-en="{{ $updatesEn }}" data-dz="{{ $updatesDz }}">{{ $lang === 'dz' ? $updatesDz : $updatesEn }}</span>
                     <span class="font-dz" style="font-size:0.74rem;color:var(--muted);" data-no-translate>གསར་ཤོས།</span>
@@ -387,6 +354,37 @@
 
                 <a href="#archive" class="druk-sidebar-cta" data-en="View all updates" data-dz="གནས་ཚུལ་ཆ་ཚང་ལྟ་བ།">{{ $lang === 'dz' ? 'གནས་ཚུལ་ཆ་ཚང་ལྟ་བ།' : 'View all updates' }}</a>
             </aside>
+
+            @if(newsroomFeature('enable_markets_box', true))
+            <section id="druk-markets-card" class="druk-rate-box druk-rate-card-wire" aria-label="Bhutan Ngultrum automatic exchange rates">
+                <div class="druk-rate-head">
+                    <div style="display:flex;align-items:center;gap:0.4rem;">
+                        <strong style="font-size:0.75rem;letter-spacing:0.12em;color:var(--maroon);text-transform:uppercase;" data-en="{{ $marketsEn }}" data-dz="{{ $marketsDz }}">{{ $lang === 'dz' ? $marketsDz : $marketsEn }}</strong>
+                    </div>
+                    <span class="druk-rate-badge" data-en="{{ $liveRates['auto'] ? 'AUTO FX' : 'RATES' }}" data-dz="དངུལ་ཀྲམ།">
+                        {{ $lang === 'dz' ? 'དངུལ་ཀྲམ།' : ($liveRates['auto'] ? 'AUTO FX' : 'RATES') }}
+                    </span>
+                </div>
+                <div class="druk-rate-row">
+                    <span>{{ $liveRates['usd_label'] }}</span>
+                    <strong data-rate-val="usd" data-no-translate>{{ $liveRates['usd'] }}</strong>
+                </div>
+                <div class="druk-rate-row">
+                    <span>{{ $liveRates['inr_label'] }}</span>
+                    <strong data-rate-val="inr" data-no-translate>{{ $liveRates['inr'] }}</strong>
+                </div>
+                <div class="druk-rate-row">
+                    <span>{{ $liveRates['eur_label'] }}</span>
+                    <strong data-rate-val="eur" data-no-translate>{{ $liveRates['eur'] }}</strong>
+                </div>
+                <div class="druk-rate-foot">
+                    <span data-en="{{ $liveRates['auto'] ? 'Auto-updated live BTN rates' : 'Official newsroom rates' }}" data-dz="རང་བཞིན་དངུལ་ཀྲམ་ཚད་གཞི་གསརཔ།">{{ $lang === 'dz' ? 'རང་བཞིན་དངུལ་ཀྲམ་ཚད་གཞི་གསརཔ།' : ($liveRates['auto'] ? 'Auto-updated live BTN rates' : 'Official newsroom rates') }}</span>
+                    @if(!empty($liveRates['synced_at']))
+                        <span data-rate-time data-no-translate>{{ $liveRates['synced_at'] }}</span>
+                    @endif
+                </div>
+            </section>
+            @endif
         </div>
     </section>
 
