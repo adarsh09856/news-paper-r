@@ -1900,6 +1900,7 @@ textarea:focus-visible {
   padding-block: 0.45rem;
   text-align: center;
   background: var(--paper);
+  color: var(--ink);
   cursor: pointer;
 }
 
