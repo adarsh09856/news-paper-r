@@ -145,6 +145,9 @@
                                         <iframe src="https://www.facebook.com/plugins/page.php?href={{ urlencode($fbPageUrlVal) }}&tabs=timeline&width=320&height=180&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false"
                                                 width="100%" height="180" style="border:none;overflow:hidden;display:block;" scrolling="no" frameborder="0" allowfullscreen="true"></iframe>
                                     </div>
+                                    <div style="font-size:0.68rem;color:#F2D98B;margin-bottom:0.45rem;opacity:0.85;">
+                                        Note: If your Facebook Page or browser blocks external iframes (⊘ icon), leave Embed OFF and use the Custom Facebook Feed Posts below.
+                                    </div>
                                 @endif
 
                                 @forelse($previewPosts as $fbP)
