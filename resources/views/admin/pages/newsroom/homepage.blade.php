@@ -141,7 +141,7 @@
                                     </div>
                                     <div class="col-4 form-group">
                                         <label>Wire Stories</label>
-                                        <input type="number" min="3" max="14" name="home_wire_count" class="form-control" value="{{ $settingsMap['home_wire_count'] ?? '8' }}">
+                                        <input type="number" min="3" max="14" name="home_wire_count" class="form-control" value="{{ $settingsMap['home_wire_count'] ?? '5' }}">
                                     </div>
                                     <div class="col-4 form-group">
                                         <label>Updates List</label>

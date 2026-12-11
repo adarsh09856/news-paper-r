@@ -41,7 +41,7 @@
     };
 
     $subCount = max(2, min(8, (int) newsroomSetting('home_subtiles_count', 4)));
-    $wireCount = max(3, min(14, (int) newsroomSetting('home_wire_count', 8)));
+    $wireCount = max(3, min(14, (int) newsroomSetting('home_wire_count', 5)));
     $updCount = max(3, min(10, (int) newsroomSetting('home_updates_count', 5)));
     $popCount = max(3, min(10, (int) newsroomSetting('home_popular_count', 5)));
     $todayCount = max(4, min(30, (int) newsroomSetting('home_today_count', 15)));
