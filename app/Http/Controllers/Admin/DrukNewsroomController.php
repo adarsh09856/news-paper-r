@@ -1246,20 +1246,24 @@ class DrukNewsroomController extends Controller
 
     public function facebookIndex()
     {
-        $settingsMap = newsroomSettingsAll();
-        $previewPosts = breakingnews()->take(max(2, min(5, (int) ($settingsMap['footer_fb_posts_count'] ?? 3))));
-        return view('admin.pages.newsroom.facebook', compact('settingsMap', 'previewPosts'));
+        $settingsMap = newsroomSettingsAll(true);
+        $feeds = Schema::hasTable('facebook_feeds')
+            ? \App\Models\FacebookFeed::orderBy('sort_order')->orderByDesc('post_date')->orderByDesc('id')->get()
+            : collect();
+        $previewCount = max(1, min(5, (int) ($settingsMap['footer_fb_posts_count'] ?? 3)));
+        $previewPosts = $feeds->where('status', true)->take($previewCount);
+        return view('admin.pages.newsroom.facebook', compact('settingsMap', 'feeds', 'previewPosts'));
     }
 
     public function facebookUpdate(Request $request)
     {
         NewsroomSetting::updateOrCreate(
             ['key' => 'enable_footer_facebook'],
-            ['value' => $request->boolean('enable_footer_facebook', true) ? '1' : '0', 'group_name' => 'features']
+            ['value' => $request->boolean('enable_footer_facebook') ? '1' : '0', 'group_name' => 'features']
         );
         NewsroomSetting::updateOrCreate(
             ['key' => 'footer_fb_embed_enabled'],
-            ['value' => $request->boolean('footer_fb_embed_enabled', false) ? '1' : '0', 'group_name' => 'features']
+            ['value' => $request->boolean('footer_fb_embed_enabled') ? '1' : '0', 'group_name' => 'features']
         );
 
         foreach ([
@@ -1272,14 +1276,17 @@ class DrukNewsroomController extends Controller
             'footer_fb_posts_count',
         ] as $k) {
             if ($request->has($k)) {
+                $val = trim((string) $request->input($k, ''));
+                if ($k === 'footer_fb_posts_count') {
+                    $val = (string) max(1, min(5, (int) $val ?: 3));
+                }
                 NewsroomSetting::updateOrCreate(
                     ['key' => $k],
-                    ['value' => trim((string) $request->input($k, '')), 'group_name' => 'homepage']
+                    ['value' => $val, 'group_name' => 'homepage']
                 );
             }
         }
 
-        // Sync active Facebook social link URL if configured
         $fbUrl = trim((string) $request->input('footer_fb_page_url', ''));
         if ($fbUrl !== '' && Schema::hasTable('socialshares')) {
             \App\Models\Socialshare::where('icon_code', 'like', '%facebook%')
@@ -1289,6 +1296,105 @@ class DrukNewsroomController extends Controller
         newsroomSettingsAll(true);
         recordNewsroomAudit('newsroom.facebook_updated', 'NewsroomSetting', 'facebook', 'Updated Footer Facebook Feed settings');
         $this->setSuccess('Updated');
+        return redirect()->route('admin.newsroom.facebook');
+    }
+
+    public function facebookFeedStore(Request $request)
+    {
+        $data = $request->validate([
+            'title' => 'required|string|max:240',
+            'dzongkha_title' => 'nullable|string|max:240',
+            'post_url' => 'nullable|url|max:500',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:4096',
+            'image_url' => 'nullable|string|max:500',
+            'post_date' => 'nullable|date',
+            'sort_order' => 'nullable|integer',
+        ]);
+
+        $imgPath = trim((string) ($data['image_url'] ?? '')) ?: null;
+        if ($request->hasFile('image')) {
+            $dir = base_path('public/uploads/images/facebook');
+            File::ensureDirectoryExists($dir);
+            $name = 'fb_' . date('YmdHis') . '_' . Str::random(4) . '.' . $request->file('image')->getClientOriginalExtension();
+            $request->file('image')->move($dir, $name);
+            $imgPath = 'public/uploads/images/facebook/' . $name;
+        }
+
+        $dzTitle = trim((string) ($data['dzongkha_title'] ?? ''));
+        if ($dzTitle === '' || ! preg_match('/[\x{0F00}-\x{0FFF}]/u', $dzTitle)) {
+            $dzTitle = drukAutoTranslate($data['title'], 'dz');
+        }
+
+        $feed = \App\Models\FacebookFeed::create([
+            'title' => trim($data['title']),
+            'dzongkha_title' => $dzTitle ?: null,
+            'post_url' => trim((string) ($data['post_url'] ?? '')) ?: null,
+            'image' => $imgPath,
+            'post_date' => ! empty($data['post_date']) ? $data['post_date'] : now()->toDateString(),
+            'sort_order' => (int) ($data['sort_order'] ?? 0),
+            'status' => $request->boolean('status', true),
+        ]);
+
+        recordNewsroomAudit('facebook_feed.created', 'FacebookFeed', $feed->id, 'Added Facebook feed post: ' . $feed->title);
+        $this->setSuccess('Inserted');
+        return redirect()->route('admin.newsroom.facebook');
+    }
+
+    public function facebookFeedUpdate(Request $request, \App\Models\FacebookFeed $feed)
+    {
+        $data = $request->validate([
+            'title' => 'required|string|max:240',
+            'dzongkha_title' => 'nullable|string|max:240',
+            'post_url' => 'nullable|url|max:500',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif|max:4096',
+            'image_url' => 'nullable|string|max:500',
+            'post_date' => 'nullable|date',
+            'sort_order' => 'nullable|integer',
+        ]);
+
+        $imgPath = $feed->image;
+        if (array_key_exists('image_url', $data) && trim((string) $data['image_url']) !== '') {
+            $imgPath = trim((string) $data['image_url']);
+        }
+        if ($request->hasFile('image')) {
+            if ($feed->image && str_starts_with($feed->image, 'public/uploads/images/facebook/') && File::exists(base_path($feed->image))) {
+                File::delete(base_path($feed->image));
+            }
+            $dir = base_path('public/uploads/images/facebook');
+            File::ensureDirectoryExists($dir);
+            $name = 'fb_' . date('YmdHis') . '_' . Str::random(4) . '.' . $request->file('image')->getClientOriginalExtension();
+            $request->file('image')->move($dir, $name);
+            $imgPath = 'public/uploads/images/facebook/' . $name;
+        }
+
+        $dzTitle = trim((string) ($data['dzongkha_title'] ?? ''));
+        if ($dzTitle === '' || ! preg_match('/[\x{0F00}-\x{0FFF}]/u', $dzTitle)) {
+            $dzTitle = drukAutoTranslate($data['title'], 'dz');
+        }
+
+        $feed->update([
+            'title' => trim($data['title']),
+            'dzongkha_title' => $dzTitle ?: null,
+            'post_url' => trim((string) ($data['post_url'] ?? '')) ?: null,
+            'image' => $imgPath,
+            'post_date' => ! empty($data['post_date']) ? $data['post_date'] : $feed->post_date,
+            'sort_order' => (int) ($data['sort_order'] ?? 0),
+            'status' => $request->boolean('status'),
+        ]);
+
+        recordNewsroomAudit('facebook_feed.updated', 'FacebookFeed', $feed->id, 'Updated Facebook feed post: ' . $feed->title);
+        $this->setSuccess('Updated');
+        return redirect()->route('admin.newsroom.facebook');
+    }
+
+    public function facebookFeedDestroy(\App\Models\FacebookFeed $feed)
+    {
+        if ($feed->image && str_starts_with($feed->image, 'public/uploads/images/facebook/') && File::exists(base_path($feed->image))) {
+            File::delete(base_path($feed->image));
+        }
+        recordNewsroomAudit('facebook_feed.deleted', 'FacebookFeed', $feed->id, 'Deleted Facebook feed post: ' . $feed->title);
+        $feed->delete();
+        $this->setSuccess('Deleted');
         return redirect()->route('admin.newsroom.facebook');
     }
 }

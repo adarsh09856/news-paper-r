@@ -351,6 +351,9 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function (){
 
         Route::get('/facebook', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'facebookIndex'])->name('facebook');
         Route::post('/facebook', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'facebookUpdate'])->name('facebook.update');
+        Route::post('/facebook/feeds', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'facebookFeedStore'])->name('facebook.feeds.store');
+        Route::put('/facebook/feeds/{feed}', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'facebookFeedUpdate'])->name('facebook.feeds.update');
+        Route::delete('/facebook/feeds/{feed}', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'facebookFeedDestroy'])->name('facebook.feeds.destroy');
 
         Route::get('/events', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'eventsIndex'])->name('events');
         Route::post('/events', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'eventsStore'])->name('events.store');

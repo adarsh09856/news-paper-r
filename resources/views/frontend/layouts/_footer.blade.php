@@ -128,8 +128,8 @@
                     $fbPageUrl = $fbSoc->url ?? 'https://www.facebook.com/';
                 }
                 $fbEmbedEnabled = newsroomFeature('footer_fb_embed_enabled', false);
-                $fbPostsCount = max(2, min(5, (int) newsroomSetting('footer_fb_posts_count', 3)));
-                $fbFeedPosts = breakingnews()->take($fbPostsCount);
+                $fbPostsCount = max(1, min(5, (int) newsroomSetting('footer_fb_posts_count', 3)));
+                $fbFeedPosts = facebookFeeds($fbPostsCount);
                 $nlTitleEn = newsroomSetting('footer_newsletter_title_en', 'Morning Newsletter');
                 $nlTitleDz = newsroomSetting('footer_newsletter_title_dz', 'དྲོ་པའི་གསར་འཕྲིན།');
                 $nlDescEn = newsroomSetting('footer_newsletter_desc_en', 'A short bilingual briefing, every weekday morning from Thimphu.');
@@ -162,26 +162,38 @@
                         </div>
                     @endif
 
-                    <div class="druk-fb-posts">
-                        @foreach($fbFeedPosts as $fbItem)
-                            @php
-                                $fbSlug = !empty($fbItem->news_categoryslug) ? strtolower($fbItem->news_categoryslug) : 'national-news';
-                                $fbHref = Route::has($fbSlug . '.details')
-                                    ? route($fbSlug . '.details', ['id' => $fbItem->id, 'slug' => \Illuminate\Support\Str::slug($fbItem->title)])
-                                    : url('/');
-                                $fbImg = asset(primaryArticleImage($fbItem->image, 'public/uploads/images/bhutan/hero-dzong.webp'));
-                            @endphp
-                            <a href="{{ $fbHref }}" class="druk-fb-post">
-                                <img src="{{ $fbImg }}" alt="{{ $fbItem->title }}" width="48" height="36" loading="lazy" decoding="async">
-                                <div style="min-width:0;flex:1;">
-                                    <span class="druk-fb-meta">{{ $fbItem->date ? date('d M', strtotime($fbItem->date)) : 'NOW' }} • Facebook</span>
-                                    <p class="druk-fb-title" data-en="{{ \Illuminate\Support\Str::limit($fbItem->title, 58) }}" data-dz="{{ \Illuminate\Support\Str::limit($fbItem->dzongkha_title ?: $fbItem->title, 58) }}">
-                                        {{ ($lang === 'dz' && !empty($fbItem->dzongkha_title)) ? \Illuminate\Support\Str::limit($fbItem->dzongkha_title, 58) : \Illuminate\Support\Str::limit($fbItem->title, 58) }}
-                                    </p>
-                                </div>
-                            </a>
-                        @endforeach
-                    </div>
+                    @if($fbFeedPosts->isNotEmpty())
+                        <div class="druk-fb-posts">
+                            @foreach($fbFeedPosts as $fbItem)
+                                @php
+                                    $fbHref = trim((string) ($fbItem->post_url ?? '')) ?: $fbPageUrl;
+                                    $fbImgRaw = trim((string) ($fbItem->image ?? ''));
+                                    $fbImg = $fbImgRaw !== ''
+                                        ? (str_starts_with($fbImgRaw, 'http') ? $fbImgRaw : asset($fbImgRaw))
+                                        : '';
+                                @endphp
+                                <a href="{{ $fbHref }}" target="_blank" rel="noopener noreferrer" class="druk-fb-post">
+                                    @if($fbImg !== '')
+                                        <img src="{{ $fbImg }}" alt="{{ $fbItem->title }}" width="48" height="36" loading="lazy" decoding="async">
+                                    @endif
+                                    <div style="min-width:0;flex:1;">
+                                        <span class="druk-fb-meta">{{ $fbItem->post_date ? $fbItem->post_date->format('d M') : 'RECENT' }} • Facebook</span>
+                                        <p class="druk-fb-title" data-en="{{ \Illuminate\Support\Str::limit($fbItem->title, 62) }}" data-dz="{{ \Illuminate\Support\Str::limit($fbItem->dzongkha_title ?: $fbItem->title, 62) }}">
+                                            {{ ($lang === 'dz' && !empty($fbItem->dzongkha_title)) ? \Illuminate\Support\Str::limit($fbItem->dzongkha_title, 62) : \Illuminate\Support\Str::limit($fbItem->title, 62) }}
+                                        </p>
+                                    </div>
+                                </a>
+                            @endforeach
+                        </div>
+                    @elseif(!$fbEmbedEnabled)
+                        <p style="margin:0;padding:0.55rem 0.65rem;font-size:0.78rem;color:rgba(255,255,255,0.74);background:rgba(0,0,0,0.18);border-radius:0.34rem;line-height:1.45;"
+                           data-en="Follow our official Facebook page for daily stories, announcements, and community updates."
+                           data-dz="ང་བཅས་ཀྱི་གཞུང་འབྲེལ་ཕེསི་བུག་ཤོག་ལེབ་ལུ་རྗེས་འཇུག་འབད་དེ་ ཉིན་ལྟར་གནས་ཚུལ་གསརཔ་གཟིགས།">
+                            {{ $lang === 'dz'
+                                ? 'ང་བཅས་ཀྱི་གཞུང་འབྲེལ་ཕེསི་བུག་ཤོག་ལེབ་ལུ་རྗེས་འཇུག་འབད་དེ་ ཉིན་ལྟར་གནས་ཚུལ་གསརཔ་གཟིགས།'
+                                : 'Follow our official Facebook page for daily stories, announcements, and community updates.' }}
+                        </p>
+                    @endif
 
                     <div class="druk-fb-foot">
                         <a href="{{ $fbPageUrl }}" target="_blank" rel="noopener noreferrer" data-en="Open Page Timeline on Facebook →" data-dz="ཕེསི་བུག་ཤོག་ལེབ་ལྟ་བ། →">

@@ -3253,12 +3253,9 @@ dialog.druk-dialog::backdrop {
 
 .druk-fb-name {
   display: block;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   color: #FFFFFF;
-  line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.22;
 }
 
 .druk-fb-handle {

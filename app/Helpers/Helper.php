@@ -500,6 +500,24 @@ function customPages()
     return collect();
 }
 
+function facebookFeeds(int $limit = 5)
+{
+    try {
+        if (drukHasTable('facebook_feeds')) {
+            return \App\Models\FacebookFeed::where('status', true)
+                ->orderBy('sort_order')
+                ->orderByDesc('post_date')
+                ->orderByDesc('id')
+                ->take(max(1, min(10, $limit)))
+                ->get();
+        }
+    } catch (Throwable) {
+        return collect();
+    }
+
+    return collect();
+}
+
 function recentNewsroomTipsCount(): int
 {
     try {
