@@ -22,6 +22,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class DrukNewsroomController extends Controller
@@ -429,7 +430,7 @@ class DrukNewsroomController extends Controller
     public function epapersSettingsUpdate(Request $request)
     {
         $request->validate([
-            'epaper_payment_qr_file' => 'nullable|file|mimes:jpeg,png,jpg,webp,svg|max:4096',
+            'epaper_payment_qr_file' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
             'epaper_bank_account' => 'nullable|string|max:250',
             'epaper_qr_caption_en' => 'nullable|string|max:400',
             'epaper_qr_caption_dz' => 'nullable|string|max:400',
@@ -470,6 +471,7 @@ class DrukNewsroomController extends Controller
             }
         }
 
+        newsroomSettingsAll(true);
         recordNewsroomAudit('epaper.settings_updated', 'NewsroomSetting', 'epaper', 'Updated paid e-Paper subscription gate, QR & pricing');
         $this->setSuccess('Updated');
         return redirect()->route('admin.newsroom.epapers');

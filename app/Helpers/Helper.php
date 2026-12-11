@@ -173,10 +173,10 @@ function themeActivation(){
     return null;
 }
 
-function newsroomSettingsAll(): array
+function newsroomSettingsAll(bool $refresh = false): array
 {
     static $cache = null;
-    if ($cache !== null) {
+    if ($cache !== null && ! $refresh) {
         return $cache;
     }
 
