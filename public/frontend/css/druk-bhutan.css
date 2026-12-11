@@ -405,7 +405,7 @@ textarea:focus-visible {
 }
 
 .druk-masthead-banner {
-  background: linear-gradient(180deg, #F6831E 0%, #F6831E 86%, #FDF200 86%, #FDF200 91.5%, #F6831E 91.5%, #F6831E 94%, #0E69B0 94%, #0E69B0 100%);
+  background: linear-gradient(90deg, #F47B1E 0%, #FBAD18 46%, #FFF100 100%);
   width: 100%;
   overflow: hidden;
 }

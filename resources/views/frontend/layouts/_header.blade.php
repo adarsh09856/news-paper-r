@@ -34,7 +34,7 @@
                              class="druk-masthead-banner-img"
                              fetchpriority="high"
                              width="2558"
-                             height="294">
+                             height="276">
                     </picture>
                 @else
                     <img src="{{ asset($bannerImage) }}"
