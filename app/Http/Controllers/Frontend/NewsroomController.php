@@ -14,6 +14,7 @@ use App\Models\PollOption;
 use App\Models\PollVote;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Session;
 
 class NewsroomController extends Controller
@@ -76,6 +77,14 @@ class NewsroomController extends Controller
             'contact_info' => $validated['contact_info'] ?? null,
             'tip_content' => trim($validated['tip_content']),
             'status' => 'new',
+        ]);
+
+        createNewsroomNotification([
+            'audience' => 'admin',
+            'category' => 'news_tip',
+            'title' => 'New Reader News Tip (' . ($tip->location ?: 'Bhutan') . ')',
+            'message' => 'From ' . $tip->sender_name . ': ' . \Illuminate\Support\Str::limit($tip->tip_content, 90),
+            'action_url' => route('admin.newsroom.tips'),
         ]);
 
         if ($request->expectsJson() || $request->ajax()) {
@@ -318,8 +327,12 @@ class NewsroomController extends Controller
         $activeSub = currentEpaperSubscription();
         $epapers = bhutanEpapers();
         $requestedEditionId = $request->query('edition');
+        $lookupEmail = Session::get('druk_last_epaper_sub_email') ?: Session::get('druk_epaper_subscriber_email');
+        $latestSubRecord = $lookupEmail
+            ? EpaperSubscription::whereRaw('LOWER(email) = ?', [strtolower($lookupEmail)])->orderByDesc('id')->first()
+            : null;
 
-        return view('frontend.pages.epaper_subscribe', compact('hasAccess', 'activeSub', 'epapers', 'requestedEditionId'));
+        return view('frontend.pages.epaper_subscribe', compact('hasAccess', 'activeSub', 'epapers', 'requestedEditionId', 'latestSubRecord'));
     }
 
     public function epaperSubscribeStore(Request $request)
@@ -330,21 +343,58 @@ class NewsroomController extends Controller
             'phone' => 'required|string|max:60',
             'payment_method' => 'nullable|string|max:80',
             'payment_reference' => 'required|string|max:160',
+            'payment_screenshot' => 'required|image|mimes:jpeg,png,jpg,webp|max:4096',
         ]);
 
+        $ssPath = null;
+        if ($request->hasFile('payment_screenshot')) {
+            $dir = base_path('public/uploads/epaper_payments');
+            File::ensureDirectoryExists($dir);
+            $file = $request->file('payment_screenshot');
+            $name = 'pay_' . date('YmdHis') . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $file->move($dir, $name);
+            $ssPath = 'public/uploads/epaper_payments/' . $name;
+        }
+
+        $email = strtolower(trim($validated['email']));
+        $txn = trim($validated['payment_reference']);
+        $subName = trim($validated['subscriber_name']);
+
         EpaperSubscription::create([
-            'subscriber_name' => trim($validated['subscriber_name']),
-            'email' => strtolower(trim($validated['email'])),
+            'subscriber_name' => $subName,
+            'email' => $email,
             'phone' => trim($validated['phone']),
             'plan_name' => newsroomSetting('epaper_plan_name_en', 'Annual Digital e-Paper Subscription'),
             'amount_ngultrum' => (int) preg_replace('/\D+/', '', (string) newsroomSetting('epaper_plan_price', '500')) ?: 500,
-            'payment_method' => ($validated['payment_method'] ?? '') ?: 'BoB mBoB',
-            'payment_reference' => trim($validated['payment_reference']),
+            'payment_method' => ($validated['payment_method'] ?? '') ?: 'QR Scan (mBoB / mPay)',
+            'payment_reference' => $txn,
+            'payment_screenshot' => $ssPath,
             'status' => 'pending',
         ]);
 
+        Session::put('druk_last_epaper_sub_email', $email);
+
+        createNewsroomNotification([
+            'audience' => 'admin',
+            'recipient_email' => $email,
+            'category' => 'epaper_request',
+            'title' => 'New Paid e-Paper Payment Proof (' . $txn . ')',
+            'message' => $subName . ' (' . $email . ') uploaded payment screenshot & Transaction ID ' . $txn . ' for verification.',
+            'action_url' => route('admin.newsroom.epapers'),
+        ]);
+
+        createNewsroomNotification([
+            'audience' => 'subscriber',
+            'recipient_email' => $email,
+            'category' => 'epaper_request',
+            'title' => 'e-Paper Payment Received (TXN: ' . $txn . ')',
+            'dzongkha_title' => 'གློག་རིག་ཚགས་པར་དངུལ་སྤྲོད་ཞུ་ཡིག་འབྱོར་ཡོད།',
+            'message' => 'Your screenshot and Transaction ID have been received and are pending Admin verification.',
+            'action_url' => route('epaper.subscribe'),
+        ]);
+
         return redirect()->route('epaper.subscribe')
-            ->with('epaper_success', 'Your paid subscription request has been received! Administration will verify your payment reference (' . $validated['payment_reference'] . ') and activate Read & Download access shortly.');
+            ->with('epaper_success', 'Payment proof uploaded (Transaction ID: ' . $txn . ')! Admin has been notified to verify and activate your e-Paper Read & Download access.');
     }
 
     public function epaperSubscriberVerify(Request $request)
@@ -443,5 +493,41 @@ class NewsroomController extends Controller
             'edition_date' => $epaper->edition_date ? $epaper->edition_date->format('d F Y') : '',
             'title' => $epaper->title,
         ]);
+    }
+
+    public function notificationsFeed(Request $request)
+    {
+        $subEmail = Session::get('druk_epaper_subscriber_email') ?: Session::get('druk_last_epaper_sub_email');
+        $items = publicNotificationsForReader($subEmail, 14)->map(function ($n) {
+            return [
+                'id' => $n->id,
+                'category' => $n->category,
+                'title' => $n->title,
+                'dzongkha_title' => $n->dzongkha_title ?: $n->title,
+                'message' => $n->message,
+                'action_url' => $n->action_url ?: route('home'),
+                'time' => optional($n->created_at)->diffForHumans() ?: 'Just now',
+                'ts' => optional($n->created_at)->timestamp ?: 0,
+                'is_personal' => $n->audience === 'subscriber',
+            ];
+        })->values();
+
+        return response()->json([
+            'ok' => true,
+            'items' => $items,
+            'subscriber_email' => $subEmail,
+        ]);
+    }
+
+    public function notificationsMarkRead(Request $request)
+    {
+        $subEmail = Session::get('druk_epaper_subscriber_email') ?: Session::get('druk_last_epaper_sub_email');
+        if ($subEmail && \Illuminate\Support\Facades\Schema::hasTable('newsroom_notifications')) {
+            \App\Models\NewsroomNotification::where('audience', 'subscriber')
+                ->whereRaw('LOWER(recipient_email) = ?', [strtolower($subEmail)])
+                ->where('is_read', false)
+                ->update(['is_read' => true, 'read_at' => now()]);
+        }
+        return response()->json(['ok' => true]);
     }
 }

@@ -144,6 +144,16 @@ class NewsController extends Controller
         }
 
         recordNewsroomAudit('news.created', 'News', $createdNews->id, 'Created article: ' . $createdNews->title);
+        if ($createdNews->status && $createdNews->breaking_news) {
+            createNewsroomNotification([
+                'audience' => 'public',
+                'category' => 'breaking',
+                'title' => 'Breaking: ' . $createdNews->title,
+                'dzongkha_title' => $createdNews->dzongkha_title ?: $createdNews->title,
+                'message' => \Illuminate\Support\Str::limit((string) $createdNews->summary, 110),
+                'action_url' => route('home'),
+            ]);
+        }
 
         //post count
         $postcount                  = Newscategory::where('id',$request->category_id)->value('post_counter');

@@ -10,6 +10,10 @@
     $planNameDz = newsroomSetting('epaper_plan_name_dz', 'ལོ་བསྟར་གློག་རིག་ཚགས་པར་མངགས་ཉོ།');
     $payInfoEn = newsroomSetting('epaper_payment_instructions_en', 'Pay Nu. 500 via Bank of Bhutan A/C 100915334 (mBoB / Bank Transfer) and submit your transaction reference below for instant activation.');
     $payInfoDz = newsroomSetting('epaper_payment_instructions_dz', 'འབྲུག་དངུལ་ཁང་རྩིས་ཨང་ 100915334 ཐོག་དངུལ་ཀྲམ་ ༥༠༠ བསྐྱལ་ཞིན་ན་ འོག་གི་འབྱོར་ཨང་བཙུགས་ཏེ་མངགས་ཉོ་འབད་གནང་།');
+    $qrImgUrl = asset(newsroomSetting('epaper_payment_qr', 'public/uploads/images/gyalchi/default-payment-qr.svg'));
+    $bankAccount = newsroomSetting('epaper_bank_account', 'Bank of Bhutan • A/C: 100915334 • Gyalchi Sarshog');
+    $qrCapEn = newsroomSetting('epaper_qr_caption_en', 'Scan QR with BoB mBoB / BNB mPay / TBank / DK Bank, upload payment screenshot & enter Transaction ID below.');
+    $qrCapDz = newsroomSetting('epaper_qr_caption_dz', 'འབྲུག་དངུལ་ཁང་ mBoB / mPay QR འདི་སྐེན་འབད་དེ་ དངུལ་སྤྲོད་དཔར་དང་འབྱོར་ཨང་བཙུགས་གནང་།');
 @endphp
 
 <nav aria-label="Breadcrumb" class="druk-breadcrumb">
@@ -31,6 +35,39 @@
     @if(session('epaper_success'))
         <div class="druk-alert-success" style="margin-bottom:1.25rem;">
             ✓ {{ session('epaper_success') }}
+        </div>
+    @endif
+    @if($errors->any())
+        <div style="background:#FEF2F2;border:1px solid #FCA5A5;color:#991B1B;padding:0.9rem 1.1rem;border-radius:0.45rem;margin-bottom:1.25rem;font-size:0.86rem;">
+            <ul style="margin:0;padding-left:1.2rem;">
+                @foreach($errors->all() as $err)
+                    <li>{{ $err }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+    @if(!$hasAccess && !empty($latestSubRecord) && $latestSubRecord->status !== 'active')
+        <div class="druk-panel-white" style="margin-bottom:1.25rem;border-left:4px solid {{ $latestSubRecord->status === 'rejected' ? '#DC2626' : '#D97706' }};">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.85rem;">
+                <div style="min-width:0;flex:1 1 240px;">
+                    <span class="druk-badge-gold" style="{{ $latestSubRecord->status === 'rejected' ? 'background:#FEE2E2;color:#991B1B;' : 'background:#FEF3C7;color:#92400E;' }}">
+                        {{ $latestSubRecord->status === 'rejected' ? '✗ VERIFICATION REJECTED' : '⏳ PENDING ADMIN VERIFICATION' }}
+                    </span>
+                    <div style="font-size:0.9rem;font-weight:700;margin-top:0.35rem;color:var(--ink);">
+                        {{ $latestSubRecord->subscriber_name }} ({{ $latestSubRecord->email }}) • TXN: {{ $latestSubRecord->payment_reference }}
+                    </div>
+                    <p style="margin:0.2rem 0 0;font-size:0.82rem;color:var(--muted);">
+                        {{ $latestSubRecord->status === 'rejected'
+                            ? ($latestSubRecord->admin_notes ?: 'Payment proof could not be verified. Please upload a clear payment screenshot and valid Transaction ID below.')
+                            : 'Your QR payment screenshot & Transaction ID are queued for verification. Once Admin activates your account, verify your email on the left to read & download.' }}
+                    </p>
+                </div>
+                @if(!empty($latestSubRecord->payment_screenshot))
+                    <a href="{{ asset($latestSubRecord->payment_screenshot) }}" target="_blank" rel="noopener noreferrer" style="flex-shrink:0;">
+                        <img src="{{ asset($latestSubRecord->payment_screenshot) }}" alt="Uploaded payment proof" style="width:74px;height:74px;object-fit:cover;border-radius:0.4rem;border:1px solid var(--line);">
+                    </a>
+                @endif
+            </div>
         </div>
     @endif
 
@@ -103,44 +140,64 @@
                 <div style="display:inline-block;background:var(--maroon);color:#FFFFFF;font-weight:900;padding:0.3rem 0.75rem;border-radius:0.3rem;font-size:0.9rem;margin-top:0.5rem;">
                     {{ $planPrice }}
                 </div>
-                <p style="font-size:0.86rem;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:0.35rem;padding:0.75rem;margin:0.85rem 0;"
+                <div class="druk-qr-card">
+                    <div class="druk-qr-frame">
+                        <img src="{{ $qrImgUrl }}" alt="Scan and Pay QR Code for {{ $bankAccount }}">
+                    </div>
+                    <div style="flex:1 1 190px;min-width:0;">
+                        <div style="font-size:0.72rem;font-weight:900;letter-spacing:0.1em;color:var(--maroon);text-transform:uppercase;" data-en="SCAN &amp; PAY VIA QR" data-dz="QR སྐེན་འབད་དེ་དངུལ་སྤྲོད།">
+                            {{ $lang === 'dz' ? 'QR སྐེན་འབད་དེ་དངུལ་སྤྲོད།' : 'SCAN & PAY VIA QR' }}
+                        </div>
+                        <div style="font-size:0.86rem;font-weight:800;color:var(--ink);margin-top:0.2rem;">{{ $bankAccount }}</div>
+                        <p style="font-size:0.8rem;color:var(--muted);margin:0.3rem 0 0;" data-en="{{ $qrCapEn }}" data-dz="{{ $qrCapDz }}">
+                            {{ $lang === 'dz' ? $qrCapDz : $qrCapEn }}
+                        </p>
+                    </div>
+                </div>
+
+                <p style="font-size:0.84rem;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:0.35rem;padding:0.7rem;margin:0.75rem 0;"
                    data-en="{{ $payInfoEn }}"
                    data-dz="{{ $payInfoDz }}">
                     {{ $lang === 'dz' ? $payInfoDz : $payInfoEn }}
                 </p>
 
-                <form action="{{ route('epaper.subscribe.store') }}" method="POST" style="display:grid;gap:0.75rem;">
+                <form action="{{ route('epaper.subscribe.store') }}" method="POST" enctype="multipart/form-data" style="display:grid;gap:0.75rem;">
                     @csrf
                     <div style="display:grid;gap:0.75rem;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));">
                         <div>
                             <label for="sub_name" style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:0.2rem;">Full Name</label>
-                            <input id="sub_name" type="text" name="subscriber_name" required class="druk-input" placeholder="Sonam Dorji">
+                            <input id="sub_name" type="text" name="subscriber_name" required value="{{ old('subscriber_name') }}" class="druk-input" placeholder="Sonam Dorji">
                         </div>
                         <div>
                             <label for="sub_email" style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:0.2rem;">Email Address</label>
-                            <input id="sub_email" type="email" name="email" required class="druk-input" placeholder="name@example.com">
+                            <input id="sub_email" type="email" name="email" required value="{{ old('email') }}" class="druk-input" placeholder="name@example.com">
                         </div>
                     </div>
                     <div style="display:grid;gap:0.75rem;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));">
                         <div>
                             <label for="sub_phone" style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:0.2rem;">Mobile Phone</label>
-                            <input id="sub_phone" type="text" name="phone" required class="druk-input" placeholder="17xxxxxx">
+                            <input id="sub_phone" type="text" name="phone" required value="{{ old('phone') }}" class="druk-input" placeholder="17xxxxxx">
                         </div>
                         <div>
                             <label for="sub_method" style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:0.2rem;">Payment Method</label>
                             <select id="sub_method" name="payment_method" class="druk-input">
-                                <option value="BoB mBoB">BoB mBoB (A/C 100915334)</option>
-                                <option value="BNB / TBank / Dk">BNB / TBank / Dk Transfer</option>
-                                <option value="Thimphu Office Cash">Thimphu Office Payment</option>
+                                <option value="BoB mBoB QR">BoB mBoB QR</option>
+                                <option value="BNB mPay QR">BNB / mPay QR</option>
+                                <option value="TBank / DK QR">TBank / DK / Bank Transfer</option>
                             </select>
                         </div>
                     </div>
                     <div>
-                        <label for="sub_ref" style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:0.2rem;">Payment Journal / Transaction Reference</label>
-                        <input id="sub_ref" type="text" name="payment_reference" required class="druk-input" placeholder="e.g. JR-2026-981234">
+                        <label for="sub_ref" style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:0.2rem;" data-en="Transaction ID / Journal Number *" data-dz="འབྱོར་ཨང་ / Transaction ID *">Transaction ID / Journal Number *</label>
+                        <input id="sub_ref" type="text" name="payment_reference" required value="{{ old('payment_reference') }}" class="druk-input" placeholder="e.g. JR-2026-981234">
                     </div>
-                    <button type="submit" class="druk-btn-gold" data-en="Submit Paid Subscription Request" data-dz="མངགས་ཉོ་ཞུ་ཡིག་ཕུལ།">
-                        {{ $lang === 'dz' ? 'མངགས་ཉོ་ཞུ་ཡིག་ཕུལ།' : 'Submit Paid Subscription Request' }}
+                    <div>
+                        <label for="sub_ss" style="font-size:0.76rem;font-weight:800;display:block;margin-bottom:0.2rem;" data-en="Upload Payment Screenshot (SS) *" data-dz="དངུལ་སྤྲོད་པར་ (Screenshot) *">Upload Payment Screenshot (SS) *</label>
+                        <input id="sub_ss" type="file" name="payment_screenshot" required accept="image/*" class="druk-input" style="padding:0.45rem;" onchange="var f=this.files&&this.files[0];var p=document.getElementById('druk-ss-preview');if(f&&p){p.src=URL.createObjectURL(f);p.hidden=false;}">
+                        <img id="druk-ss-preview" alt="Payment screenshot preview" hidden style="margin-top:0.5rem;max-height:140px;width:auto;border-radius:0.4rem;border:1px solid var(--line);">
+                    </div>
+                    <button type="submit" class="druk-btn-gold" data-en="Submit QR Payment Proof &amp; Transaction ID" data-dz="དངུལ་སྤྲོད་དཔར་དང་འབྱོར་ཨང་ཕུལ།">
+                        {{ $lang === 'dz' ? 'དངུལ་སྤྲོད་དཔར་དང་འབྱོར་ཨང་ཕུལ།' : 'Submit QR Payment Proof & Transaction ID' }}
                     </button>
                 </form>
             </section>

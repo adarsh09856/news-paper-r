@@ -10,6 +10,7 @@ use App\Models\News;
 use App\Models\Newscategory;
 use App\Models\Newscomment;
 use App\Models\NewsroomAuditLog;
+use App\Models\NewsroomNotification;
 use App\Models\NewsroomSetting;
 use App\Models\NewsTip;
 use App\Models\Permission;
@@ -427,12 +428,40 @@ class DrukNewsroomController extends Controller
 
     public function epapersSettingsUpdate(Request $request)
     {
+        $request->validate([
+            'epaper_payment_qr_file' => 'nullable|file|mimes:jpeg,png,jpg,webp,svg|max:4096',
+            'epaper_bank_account' => 'nullable|string|max:250',
+            'epaper_qr_caption_en' => 'nullable|string|max:400',
+            'epaper_qr_caption_dz' => 'nullable|string|max:400',
+        ]);
+
         NewsroomSetting::updateOrCreate(
             ['key' => 'epaper_require_subscription'],
             ['value' => $request->boolean('epaper_require_subscription') ? '1' : '0', 'group_name' => 'epaper']
         );
 
-        foreach (['epaper_plan_price', 'epaper_plan_name_en', 'epaper_plan_name_dz', 'epaper_payment_instructions_en', 'epaper_payment_instructions_dz'] as $k) {
+        if ($request->boolean('reset_default_qr')) {
+            NewsroomSetting::updateOrCreate(
+                ['key' => 'epaper_payment_qr'],
+                ['value' => 'public/uploads/images/gyalchi/default-payment-qr.svg', 'group_name' => 'epaper']
+            );
+        } elseif ($request->hasFile('epaper_payment_qr_file')) {
+            $dir = base_path('public/uploads/images/epapers_qr');
+            File::ensureDirectoryExists($dir);
+            $oldQr = newsroomSetting('epaper_payment_qr', '');
+            if ($oldQr && !str_starts_with($oldQr, 'public/uploads/images/gyalchi/') && File::exists(base_path($oldQr))) {
+                File::delete(base_path($oldQr));
+            }
+            $file = $request->file('epaper_payment_qr_file');
+            $name = 'qr_' . date('YmdHis') . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+            $file->move($dir, $name);
+            NewsroomSetting::updateOrCreate(
+                ['key' => 'epaper_payment_qr'],
+                ['value' => 'public/uploads/images/epapers_qr/' . $name, 'group_name' => 'epaper']
+            );
+        }
+
+        foreach (['epaper_plan_price', 'epaper_plan_name_en', 'epaper_plan_name_dz', 'epaper_payment_instructions_en', 'epaper_payment_instructions_dz', 'epaper_bank_account', 'epaper_qr_caption_en', 'epaper_qr_caption_dz'] as $k) {
             if ($request->has($k)) {
                 NewsroomSetting::updateOrCreate(
                     ['key' => $k],
@@ -441,7 +470,7 @@ class DrukNewsroomController extends Controller
             }
         }
 
-        recordNewsroomAudit('epaper.settings_updated', 'NewsroomSetting', 'epaper', 'Updated paid e-Paper subscription gate & pricing');
+        recordNewsroomAudit('epaper.settings_updated', 'NewsroomSetting', 'epaper', 'Updated paid e-Paper subscription gate, QR & pricing');
         $this->setSuccess('Updated');
         return redirect()->route('admin.newsroom.epapers');
     }
@@ -501,6 +530,12 @@ class DrukNewsroomController extends Controller
             ]);
         } elseif ($action === 'suspend') {
             $subscription->update(['status' => 'expired']);
+        } elseif ($action === 'reject') {
+            $subscription->update([
+                'status' => 'rejected',
+                'admin_notes' => trim((string) $request->input('admin_notes', 'Payment proof / Transaction ID could not be verified.')),
+                'approved_by' => trim(auth()->user()->first_name . ' ' . auth()->user()->last_name),
+            ]);
         } else {
             $validated = $request->validate([
                 'status' => 'required|in:pending,active,expired,rejected',
@@ -515,6 +550,34 @@ class DrukNewsroomController extends Controller
             ]);
         }
 
+        if ($subscription->status === 'active') {
+            createNewsroomNotification([
+                'audience' => 'subscriber',
+                'recipient_email' => $subscription->email,
+                'category' => 'epaper_activated',
+                'title' => 'Paid e-Paper Subscription Activated!',
+                'dzongkha_title' => 'གློག་རིག་ཚགས་པར་མངགས་ཉོ་ཆོག་ཐམ་ཁ་ཕྱེ་ཡོད།',
+                'message' => 'Your payment (TXN: ' . ($subscription->payment_reference ?: 'Verified') . ') is approved. Valid until ' . (optional($subscription->expires_at)->format('d M Y') ?: 'Unlimited') . '.',
+                'action_url' => route('epaper.subscribe'),
+            ]);
+            if (Schema::hasTable('newsroom_notifications')) {
+                NewsroomNotification::where('audience', 'admin')
+                    ->where('category', 'epaper_request')
+                    ->where('recipient_email', strtolower($subscription->email))
+                    ->update(['is_read' => true, 'read_at' => now()]);
+            }
+        } elseif ($subscription->status === 'rejected') {
+            createNewsroomNotification([
+                'audience' => 'subscriber',
+                'recipient_email' => $subscription->email,
+                'category' => 'epaper_rejected',
+                'title' => 'Payment Verification Update (Action Needed)',
+                'dzongkha_title' => 'དངུལ་སྤྲོད་བརྟག་དཔྱད་བརྡ་འཕྲིན།',
+                'message' => $subscription->admin_notes ?: 'Payment proof could not be verified. Please re-submit.',
+                'action_url' => route('epaper.subscribe'),
+            ]);
+        }
+
         recordNewsroomAudit('epaper_sub.updated', 'EpaperSubscription', $subscription->id, 'Updated e-Paper subscriber #' . $subscription->id . ' status=' . $subscription->status);
         $this->setSuccess('Updated');
         return redirect()->route('admin.newsroom.epapers');
@@ -522,6 +585,9 @@ class DrukNewsroomController extends Controller
 
     public function epaperSubscriberDestroy(EpaperSubscription $subscription)
     {
+        if ($subscription->payment_screenshot && File::exists(base_path($subscription->payment_screenshot))) {
+            File::delete(base_path($subscription->payment_screenshot));
+        }
         recordNewsroomAudit('epaper_sub.deleted', 'EpaperSubscription', $subscription->id, 'Deleted subscriber: ' . $subscription->email);
         $subscription->delete();
         $this->setSuccess('Deleted');
@@ -835,5 +901,54 @@ class DrukNewsroomController extends Controller
         }
 
         return redirect()->route('admin.super.control');
+    }
+
+    public function notificationsReadAll(Request $request)
+    {
+        NewsroomNotification::where('audience', 'admin')->where('is_read', false)->update([
+            'is_read' => true,
+            'read_at' => now(),
+        ]);
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true]);
+        }
+        return back()->with('success', 'All notifications marked as read.');
+    }
+
+    public function notificationsReadOne(Request $request, NewsroomNotification $notification)
+    {
+        if (! $notification->is_read) {
+            $notification->update(['is_read' => true, 'read_at' => now()]);
+        }
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true]);
+        }
+        if ($notification->action_url) {
+            return redirect($notification->action_url);
+        }
+        return back();
+    }
+
+    public function notificationsBroadcast(Request $request)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:180',
+            'dzongkha_title' => 'nullable|string|max:180',
+            'message' => 'nullable|string|max:500',
+            'action_url' => 'nullable|string|max:255',
+        ]);
+
+        createNewsroomNotification([
+            'audience' => 'public',
+            'category' => 'broadcast',
+            'title' => trim($validated['title']),
+            'dzongkha_title' => trim((string) ($validated['dzongkha_title'] ?? '')) ?: null,
+            'message' => trim((string) ($validated['message'] ?? '')) ?: null,
+            'action_url' => trim((string) ($validated['action_url'] ?? '')) ?: route('home'),
+        ]);
+
+        recordNewsroomAudit('notification.broadcast', 'NewsroomNotification', null, 'Sent public reader alert: ' . $validated['title']);
+        $this->setSuccess('Inserted');
+        return back();
     }
 }

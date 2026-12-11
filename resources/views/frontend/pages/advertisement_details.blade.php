@@ -84,7 +84,7 @@
                 @foreach($otherAds as $oAd)
                     <a href="{{ route('advertisements.show', $oAd->id) }}" class="druk-card">
                         <div class="druk-card-media">
-                            <img src="{{ asset($oAd->landscape_image ?: 'public/uploads/images/bhutan/hero-dzong.webp') }}" alt="{{ $oAd->title }}" style="display:block;width:100%;height:auto;">
+                            <img src="{{ asset($oAd->landscape_image ?: 'public/uploads/images/bhutan/hero-dzong.webp') }}" alt="{{ $oAd->title }}">
                         </div>
                         <div class="druk-card-body">
                             <strong class="font-display" style="font-size:0.94rem;color:var(--ink);" data-en="{{ $oAd->title }}" data-dz="{{ $oAd->dzongkha_title ?: $oAd->title }}">

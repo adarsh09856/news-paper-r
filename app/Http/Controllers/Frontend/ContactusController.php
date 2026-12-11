@@ -33,6 +33,13 @@ class ContactusController extends Controller
             $contacts->message                  = $request->message;
             //store data
             $contacts->save();
+            createNewsroomNotification([
+                'audience' => 'admin',
+                'category' => 'contact',
+                'title' => 'New Contact Message from ' . $request->name,
+                'message' => \Illuminate\Support\Str::limit($request->message, 90),
+                'action_url' => route('admin.contact'),
+            ]);
             //success message
             $this->setSuccess('Data Inserted Successfully');
             return redirect()->route('contactus');

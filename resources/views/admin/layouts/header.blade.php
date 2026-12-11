@@ -14,6 +14,56 @@
     </ul>
 
     <ul class="navbar-nav ml-auto align-items-center">
+        @php
+            $admUnread = adminUnreadNotificationsCount();
+            $admAlerts = adminRecentNotifications(10);
+        @endphp
+        <li class="nav-item dropdown mr-2">
+            <a class="nav-link" data-toggle="dropdown" href="#" title="Admin Notifications" aria-label="Admin Notifications">
+                <i class="fas fa-bell" style="color:#7A1C1C;"></i>
+                @if($admUnread > 0)
+                    <span class="badge badge-warning navbar-badge font-weight-bold">{{ $admUnread }}</span>
+                @endif
+            </a>
+            <div class="dropdown-menu dropdown-menu-right shadow border-0 p-0" style="width:330px;max-width:92vw;border-radius:12px;overflow:hidden;">
+                <div class="px-3 py-2 d-flex justify-content-between align-items-center" style="background:#7A1C1C;color:#FFFFFF;">
+                    <strong class="small"><i class="fas fa-bell mr-1"></i> Notifications ({{ $admUnread }} unread)</strong>
+                    @if($admUnread > 0)
+                        <form action="{{ route('admin.newsroom.notifications.read_all') }}" method="POST" class="m-0">
+                            @csrf
+                            <button type="submit" class="btn btn-xs btn-light font-weight-bold">Mark all read</button>
+                        </form>
+                    @endif
+                </div>
+                <div style="max-height:310px;overflow-y:auto;">
+                    @forelse($admAlerts as $al)
+                        <form action="{{ route('admin.newsroom.notifications.read_one', $al->id) }}" method="POST" class="m-0 border-bottom">
+                            @csrf
+                            <button type="submit" class="dropdown-item py-2 px-3 text-wrap {{ !$al->is_read ? 'bg-light font-weight-bold' : '' }}" style="white-space:normal;">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <span class="small text-dark">{{ $al->title }}</span>
+                                    @if(!$al->is_read)<span class="badge badge-danger ml-1">New</span>@endif
+                                </div>
+                                @if($al->message)
+                                    <div class="small text-muted mt-1">{{ \Illuminate\Support\Str::limit($al->message, 85) }}</div>
+                                @endif
+                                <small class="text-muted">{{ optional($al->created_at)->diffForHumans() }}</small>
+                            </button>
+                        </form>
+                    @empty
+                        <div class="p-3 text-center text-muted small">No notifications yet.</div>
+                    @endforelse
+                </div>
+                <div class="p-2 bg-light border-top">
+                    <form action="{{ route('admin.newsroom.notifications.broadcast') }}" method="POST" class="d-flex" style="gap:0.35rem;">
+                        @csrf
+                        <input type="text" name="title" required class="form-control form-control-sm" placeholder="Send quick alert to readers...">
+                        <button type="submit" class="btn btn-xs btn-druk">Send</button>
+                    </form>
+                </div>
+            </div>
+        </li>
+
         <li class="nav-item mr-2">
             <a href="{{ route('admin.newsroom.tips') }}" class="nav-link" title="Reader News Tips">
                 <i class="fas fa-inbox" style="color:#7A1C1C;"></i>

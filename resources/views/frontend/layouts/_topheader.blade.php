@@ -45,6 +45,14 @@
                 <span>🔖 <span data-en="Saved" data-dz="ཉར་ཚགས།">{{ $lang === 'dz' ? 'ཉར་ཚགས།' : 'Saved' }}</span> (<span id="druk-saved-count">0</span>)</span>
             </button>
 
+            <button type="button"
+                    id="druk-notif-btn"
+                    class="druk-topbar-btn"
+                    data-open-dialog="druk-notif-dialog"
+                    aria-label="Notifications and alerts">
+                <span>🔔 <span data-en="Alerts" data-dz="བརྡ་འཕྲིན།">{{ $lang === 'dz' ? 'བརྡ་འཕྲིན།' : 'Alerts' }}</span> (<span id="druk-notif-count">0</span>)</span>
+            </button>
+
             <a href="{{ route('home') }}#epaper" class="druk-btn-gold" data-en="e-Paper" data-dz="གློག་རིག་ཚགས་པར།">{{ $lang === 'dz' ? 'གློག་རིག་ཚགས་པར།' : 'e-Paper' }}</a>
             <a href="#newsletter" class="druk-link-underline" data-en="Subscribe" data-dz="མངགས་ཉོ།">{{ $lang === 'dz' ? 'མངགས་ཉོ།' : 'Subscribe' }}</a>
             @if(Auth::guard('maanuser')->check())

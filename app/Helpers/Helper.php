@@ -817,4 +817,80 @@ function drukAutoTranslate(string $text, string $target = 'en'): string
     return drukTranslateDzToEn($text);
 }
 
+function createNewsroomNotification(array $attrs)
+{
+    try {
+        if (! Schema::hasTable('newsroom_notifications')) {
+            return null;
+        }
+        return \App\Models\NewsroomNotification::create([
+            'audience' => $attrs['audience'] ?? 'admin',
+            'recipient_email' => !empty($attrs['recipient_email']) ? strtolower(trim((string) $attrs['recipient_email'])) : null,
+            'category' => $attrs['category'] ?? 'system',
+            'title' => mb_substr((string) ($attrs['title'] ?? 'Newsroom Update'), 0, 195),
+            'dzongkha_title' => !empty($attrs['dzongkha_title']) ? mb_substr((string) $attrs['dzongkha_title'], 0, 195) : null,
+            'message' => $attrs['message'] ?? null,
+            'action_url' => $attrs['action_url'] ?? null,
+            'is_read' => !empty($attrs['is_read']),
+            'read_at' => !empty($attrs['is_read']) ? now() : null,
+        ]);
+    } catch (\Throwable $e) {
+        return null;
+    }
+}
+
+function adminUnreadNotificationsCount(): int
+{
+    try {
+        if (! Schema::hasTable('newsroom_notifications')) {
+            return 0;
+        }
+        return (int) \App\Models\NewsroomNotification::where('audience', 'admin')
+            ->where('is_read', false)
+            ->count();
+    } catch (\Throwable $e) {
+        return 0;
+    }
+}
+
+function adminRecentNotifications(int $limit = 12)
+{
+    try {
+        if (! Schema::hasTable('newsroom_notifications')) {
+            return collect();
+        }
+        return \App\Models\NewsroomNotification::where('audience', 'admin')
+            ->orderBy('is_read')
+            ->orderByDesc('id')
+            ->limit($limit)
+            ->get();
+    } catch (\Throwable $e) {
+        return collect();
+    }
+}
+
+function publicNotificationsForReader(?string $subscriberEmail = null, int $limit = 12)
+{
+    try {
+        if (! Schema::hasTable('newsroom_notifications')) {
+            return collect();
+        }
+        $email = $subscriberEmail ? strtolower(trim($subscriberEmail)) : null;
+        return \App\Models\NewsroomNotification::where(function ($q) use ($email) {
+            $q->where('audience', 'public');
+            if ($email) {
+                $q->orWhere(function ($sq) use ($email) {
+                    $sq->where('audience', 'subscriber')
+                       ->whereRaw('LOWER(recipient_email) = ?', [$email]);
+                });
+            }
+        })
+        ->orderByDesc('id')
+        ->limit($limit)
+        ->get();
+    } catch (\Throwable $e) {
+        return collect();
+    }
+}
+
 

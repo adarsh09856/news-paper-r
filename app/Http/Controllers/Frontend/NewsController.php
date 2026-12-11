@@ -34,6 +34,13 @@ class NewsController extends Controller
         $newscomments->comment = $request->comment;
         $newscomments->status = 1;
         $newscomments->save();
+        createNewsroomNotification([
+            'audience' => 'admin',
+            'category' => 'comment',
+            'title' => 'New Reader Comment by ' . $request->name,
+            'message' => \Illuminate\Support\Str::limit($request->comment, 90),
+            'action_url' => route('admin.newsroom.comments'),
+        ]);
         return redirect()->back()->with('comment_success', 'Thank you! Your comment has been published.');
     }
 

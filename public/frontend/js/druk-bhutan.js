@@ -1100,4 +1100,69 @@
     clearTimeout(frameResizeTimer);
     frameResizeTimer = setTimeout(scanAdaptiveFrames, 140);
   }, { passive: true });
+
+  /* 17. Live Notification Feed & Subscriber Status Bell */
+  var notifBadge = document.getElementById('druk-notif-count');
+  var notifListEl = document.getElementById('druk-notif-list');
+  var notifBtn = document.getElementById('druk-notif-btn');
+  var notifItems = [];
+
+  function escapeNotifHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function renderNotifList() {
+    if (!notifListEl) return;
+    if (!notifItems.length) {
+      notifListEl.innerHTML = '<p style="margin:0;color:var(--muted);text-align:center;padding:1.25rem;">No new notifications right now.</p>';
+      return;
+    }
+    var useDz = document.documentElement.getAttribute('data-druk-lang') === 'dz';
+    notifListEl.innerHTML = notifItems.map(function (item) {
+      var ttl = (useDz && item.dzongkha_title) ? item.dzongkha_title : item.title;
+      return '<a href="' + escapeNotifHtml(item.action_url) + '" class="druk-notif-item ' + (item.is_personal ? 'is-personal' : '') + '">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">' +
+        '<strong style="font-size:0.88rem;color:var(--maroon);">' + escapeNotifHtml(ttl) + '</strong>' +
+        '<span style="font-size:0.7rem;color:var(--muted);white-space:nowrap;">' + escapeNotifHtml(item.time) + '</span>' +
+        '</div>' +
+        (item.message ? '<p style="margin:0.3rem 0 0;font-size:0.82rem;color:var(--ink);">' + escapeNotifHtml(item.message) + '</p>' : '') +
+        '</a>';
+    }).join('');
+  }
+
+  function refreshNotifFeed() {
+    if (!cfg.notificationsUrl || !notifBadge) return;
+    fetch(cfg.notificationsUrl, { headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (!data || !data.ok || !Array.isArray(data.items)) return;
+        notifItems = data.items;
+        var seenTs = 0;
+        try { seenTs = parseInt(localStorage.getItem('druk_notif_seen_ts') || '0', 10) || 0; } catch (_) {}
+        var unseenCount = notifItems.filter(function (i) { return (i.ts || 0) > seenTs; }).length;
+        notifBadge.textContent = String(unseenCount);
+        renderNotifList();
+      })
+      .catch(function () {});
+  }
+
+  if (notifBtn) {
+    notifBtn.addEventListener('click', function () {
+      var latestTs = notifItems.reduce(function (m, i) { return Math.max(m, i.ts || 0); }, Math.floor(Date.now() / 1000));
+      try { localStorage.setItem('druk_notif_seen_ts', String(latestTs)); } catch (_) {}
+      if (notifBadge) notifBadge.textContent = '0';
+      if (cfg.notificationsReadUrl) {
+        fetch(cfg.notificationsReadUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken() },
+          body: JSON.stringify({})
+        }).catch(function () {});
+      }
+      renderNotifList();
+    });
+  }
+
+  refreshNotifFeed();
 })();

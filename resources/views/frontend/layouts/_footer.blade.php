@@ -156,6 +156,18 @@
     <div id="druk-saved-list" class="druk-dialog-body"></div>
 </dialog>
 
+{{-- Global Notifications & Subscription Alerts <dialog> --}}
+<dialog id="druk-notif-dialog" class="druk-dialog" closedby="any" aria-labelledby="druk-notif-dialog-title">
+    <div class="druk-dialog-head">
+        <div>
+            <div style="font-size:0.68rem;letter-spacing:0.2em;color:var(--gold-light);font-weight:800;">NEWSROOM ALERTS • བརྡ་འཕྲིན།</div>
+            <h3 id="druk-notif-dialog-title" class="font-display" style="margin:0.2rem 0 0;font-size:1.3rem;" data-en="Notifications &amp; Subscription Status" data-dz="བརྡ་འཕྲིན་དང་མངགས་ཉོ་གནས་སྟངས།">Notifications &amp; Subscription Status</h3>
+        </div>
+        <button type="button" data-close-dialog style="background:rgba(255,255,255,0.15);color:#FFFFFF;border:0;width:36px;height:36px;border-radius:999px;cursor:pointer;font-size:1.1rem;" aria-label="Close notifications">✕</button>
+    </div>
+    <div id="druk-notif-list" class="druk-dialog-body"></div>
+</dialog>
+
 {{-- Global Paid e-Paper Subscription Gate <dialog> --}}
 <dialog id="druk-epaper-gate-dialog" class="druk-dialog" closedby="any" aria-labelledby="druk-epaper-gate-title">
     <div class="druk-dialog-head">

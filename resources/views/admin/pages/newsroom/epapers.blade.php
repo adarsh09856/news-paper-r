@@ -22,7 +22,7 @@
                         Open Public Subscribe Page ↗
                     </a>
                 </div>
-                <form action="{{ route('admin.newsroom.epapers.settings') }}" method="POST">
+                <form action="{{ route('admin.newsroom.epapers.settings') }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     <div class="card-body">
                         <div class="row align-items-center mb-3">
@@ -57,6 +57,29 @@
                             <div class="col-md-4 form-group">
                                 <label class="mb-1">Bank / mBoB Instructions (Dzongkha)</label>
                                 <textarea name="epaper_payment_instructions_dz" rows="2" class="form-control form-control-sm">{{ $settingsMap['epaper_payment_instructions_dz'] ?? '' }}</textarea>
+                            </div>
+                        </div>
+                        <div class="row align-items-center border-top pt-3 mt-1">
+                            <div class="col-md-4 form-group">
+                                <label class="mb-1"><i class="fas fa-qrcode mr-1 text-danger"></i> Upload Payment QR Code Image</label>
+                                <input type="file" name="epaper_payment_qr_file" accept="image/*" class="form-control form-control-sm">
+                                <div class="d-flex align-items-center mt-2" style="gap:0.6rem;">
+                                    @php $qrImgPath = $settingsMap['epaper_payment_qr'] ?? 'public/uploads/images/gyalchi/default-payment-qr.svg'; @endphp
+                                    <img src="{{ asset($qrImgPath) }}" alt="Current Payment QR" style="width:58px;height:58px;object-fit:contain;border:1px solid #ddd;border-radius:6px;background:#fff;padding:2px;">
+                                    <label class="small text-muted mb-0">
+                                        <input type="checkbox" name="reset_default_qr" value="1"> Reset to default QR
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label class="mb-1">Bank / mBoB Account Label</label>
+                                <input type="text" name="epaper_bank_account" class="form-control form-control-sm" value="{{ $settingsMap['epaper_bank_account'] ?? 'Bank of Bhutan • A/C: 100915334 • Gyalchi Sarshog' }}">
+                                <label class="mb-1 mt-2">QR Caption (English)</label>
+                                <input type="text" name="epaper_qr_caption_en" class="form-control form-control-sm" value="{{ $settingsMap['epaper_qr_caption_en'] ?? 'Scan QR with mBoB / mPay, upload screenshot & enter Transaction ID below.' }}">
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label class="mb-1">QR Caption (Dzongkha)</label>
+                                <textarea name="epaper_qr_caption_dz" rows="3" class="form-control form-control-sm">{{ $settingsMap['epaper_qr_caption_dz'] ?? 'འབྲུག་དངུལ་ཁང་ mBoB / mPay QR འདི་སྐེན་འབད་དེ་ དངུལ་སྤྲོད་དཔར་དང་འབྱོར་ཨང་བཙུགས་གནང་།' }}</textarea>
                             </div>
                         </div>
                         <div class="text-right">
@@ -258,7 +281,7 @@
                                     <thead>
                                         <tr>
                                             <th>Subscriber</th>
-                                            <th>Payment &amp; Ref</th>
+                                            <th>Payment, TXN &amp; Proof (SS)</th>
                                             <th>Validity</th>
                                             <th>Status</th>
                                             <th>Controls</th>
@@ -273,7 +296,12 @@
                                                 </td>
                                                 <td>
                                                     <span class="badge badge-light border">Nu. {{ $sub->amount_ngultrum }}</span>
-                                                    <div class="small text-muted">{{ $sub->payment_method }} • {{ $sub->payment_reference ?: 'N/A' }}</div>
+                                                    <div class="small text-muted">{{ $sub->payment_method }} • TXN: <strong>{{ $sub->payment_reference ?: 'N/A' }}</strong></div>
+                                                    @if(!empty($sub->payment_screenshot))
+                                                        <a href="{{ asset($sub->payment_screenshot) }}" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-outline-info mt-1">
+                                                            <i class="fas fa-image mr-1"></i> View SS
+                                                        </a>
+                                                    @endif
                                                 </td>
                                                 <td class="small">
                                                     {{ optional($sub->expires_at)->format('d M Y') ?: 'Unlimited' }}
@@ -283,6 +311,8 @@
                                                         <span class="badge badge-success">Active</span>
                                                     @elseif($sub->status === 'pending')
                                                         <span class="badge badge-warning">Pending</span>
+                                                    @elseif($sub->status === 'rejected')
+                                                        <span class="badge badge-danger">Rejected</span>
                                                     @else
                                                         <span class="badge badge-secondary">{{ ucfirst($sub->status) }}</span>
                                                     @endif
@@ -293,8 +323,16 @@
                                                             @csrf
                                                             @method('PUT')
                                                             <input type="hidden" name="quick_action" value="activate">
-                                                            <button type="submit" class="btn btn-xs btn-success" title="Approve & Activate">Approve</button>
+                                                            <button type="submit" class="btn btn-xs btn-success" title="Verify & Activate">Verify &amp; Activate</button>
                                                         </form>
+                                                        @if($sub->status === 'pending')
+                                                            <form action="{{ route('admin.newsroom.epapers.subscribers.update', $sub->id) }}" method="POST">
+                                                                @csrf
+                                                                @method('PUT')
+                                                                <input type="hidden" name="quick_action" value="reject">
+                                                                <button type="submit" class="btn btn-xs btn-outline-warning" title="Reject Proof">Reject</button>
+                                                            </form>
+                                                        @endif
                                                     @else
                                                         <form action="{{ route('admin.newsroom.epapers.subscribers.update', $sub->id) }}" method="POST">
                                                             @csrf

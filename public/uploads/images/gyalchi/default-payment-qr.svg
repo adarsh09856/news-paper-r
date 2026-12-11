@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="mBoB Scan to Pay QR Code">
+  <rect width="220" height="220" rx="14" fill="#FFFFFF"/>
+  <rect x="6" y="6" width="208" height="208" rx="10" fill="none" stroke="#7A1C1C" stroke-width="2" stroke-dasharray="6 4"/>
+  <g fill="#1A120E">
+    <!-- Top-left finder -->
+    <rect x="22" y="22" width="48" height="48" rx="6"/>
+    <rect x="29" y="29" width="34" height="34" rx="3" fill="#FFFFFF"/>
+    <rect x="36" y="36" width="20" height="20" rx="2"/>
+    <!-- Top-right finder -->
+    <rect x="150" y="22" width="48" height="48" rx="6"/>
+    <rect x="157" y="29" width="34" height="34" rx="3" fill="#FFFFFF"/>
+    <rect x="164" y="36" width="20" height="20" rx="2"/>
+    <!-- Bottom-left finder -->
+    <rect x="22" y="150" width="48" height="48" rx="6"/>
+    <rect x="29" y="157" width="34" height="34" rx="3" fill="#FFFFFF"/>
+    <rect x="36" y="164" width="20" height="20" rx="2"/>
+    <!-- Matrix blocks -->
+    <rect x="82" y="24" width="12" height="12"/><rect x="106" y="24" width="12" height="12"/><rect x="130" y="24" width="10" height="12"/>
+    <rect x="82" y="42" width="10" height="14"/><rect x="98" y="40" width="16" height="12"/><rect x="124" y="44" width="14" height="12"/>
+    <rect x="24" y="82" width="12" height="14"/><rect x="44" y="84" width="14" height="10"/><rect x="64" y="80" width="10" height="16"/>
+    <rect x="28" y="106" width="16" height="12"/><rect x="52" y="102" width="12" height="16"/><rect x="36" y="126" width="14" height="12"/>
+    <rect x="84" y="150" width="14" height="12"/><rect x="106" y="154" width="12" height="14"/><rect x="128" y="150" width="12" height="12"/>
+    <rect x="82" y="172" width="12" height="14"/><rect x="104" y="176" width="18" height="10"/><rect x="132" y="172" width="12" height="14"/>
+    <rect x="152" y="84" width="12" height="14"/><rect x="172" y="82" width="16" height="12"/><rect x="184" y="102" width="14" height="14"/>
+    <rect x="150" y="110" width="14" height="12"/><rect x="166" y="128" width="16" height="14"/><rect x="152" y="152" width="18" height="14"/>
+    <rect x="178" y="156" width="18" height="12"/><rect x="154" y="176" width="14" height="16"/><rect x="176" y="174" width="20" height="16"/>
+  </g>
+  <!-- Center seal -->
+  <rect x="78" y="82" width="64" height="56" rx="8" fill="#7A1C1C"/>
+  <text x="110" y="106" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="900" fill="#F2C14E" text-anchor="middle">mBoB QR</text>
+  <text x="110" y="124" font-family="Inter, Arial, sans-serif" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">A/C 100915334</text>
+</svg>

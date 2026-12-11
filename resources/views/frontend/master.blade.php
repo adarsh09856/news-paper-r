@@ -68,7 +68,9 @@
             autoTranslate: @json(newsroomFeature('enable_auto_translate', true)),
             pollVoteUrl: @json(route('poll.vote')),
             archiveUrl: @json(route('archive.search')),
-            subscribeUrl: @json(route('subscribe.post'))
+            subscribeUrl: @json(route('subscribe.post')),
+            notificationsUrl: @json(route('notifications.feed')),
+            notificationsReadUrl: @json(route('notifications.read'))
         };
     </script>
     @php

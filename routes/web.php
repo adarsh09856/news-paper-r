@@ -67,6 +67,8 @@ Route::post('/news-tip',[NewsroomController::class,'submitNewsTip'])->name('news
 Route::post('/poll/vote',[NewsroomController::class,'votePoll'])->name('poll.vote');
 Route::get('/archive/search',[NewsroomController::class,'searchArchive'])->name('archive.search');
 Route::get('/blog/read/{id}/{slug?}',[NewsroomController::class,'blogDetails'])->name('blog.details');
+Route::get('/notifications/feed',[NewsroomController::class,'notificationsFeed'])->name('notifications.feed');
+Route::post('/notifications/mark-read',[NewsroomController::class,'notificationsMarkRead'])->name('notifications.read');
 Route::get('/epaper/subscribe',[NewsroomController::class,'epaperSubscribeIndex'])->name('epaper.subscribe');
 Route::post('/epaper/subscribe-request',[NewsroomController::class,'epaperSubscribeStore'])->name('epaper.subscribe.store');
 Route::post('/epaper/subscriber-access',[NewsroomController::class,'epaperSubscriberVerify'])->name('epaper.subscriber.access');
@@ -358,6 +360,10 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function (){
         Route::get('/comments', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'commentsIndex'])->name('comments');
         Route::put('/comments/{comment}', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'commentsUpdate'])->name('comments.update');
         Route::delete('/comments/{comment}', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'commentsDestroy'])->name('comments.destroy');
+
+        Route::post('/notifications/read-all', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'notificationsReadAll'])->name('notifications.read_all');
+        Route::post('/notifications/{notification}/read', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'notificationsReadOne'])->name('notifications.read_one');
+        Route::post('/notifications/broadcast', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'notificationsBroadcast'])->name('notifications.broadcast');
     });
 
     // Reader News Tips Inbox (also accessible to Reporters for assigned tips)
