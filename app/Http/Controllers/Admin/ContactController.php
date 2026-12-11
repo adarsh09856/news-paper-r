@@ -10,14 +10,15 @@ class ContactController extends Controller
 {
     public function maancontact()
     {
-        $contacts = Contact::paginate(10);
+        $contacts = Contact::orderByDesc('id')->paginate(10);
         return view('admin.pages.contacts.index',compact('contacts'));
     }
     public function maancontactdestroy ($id)
     {
         $contact = Contact::find($id);// find data that will delete
-        //data delete
-        $contact->delete();
+        if ($contact) {
+            $contact->delete();
+        }
 
         //redirect route
         return redirect()->route('admin.contact');

@@ -10,7 +10,7 @@ class SubscriberController extends Controller
 {
     public function index()
     {
-        $subscribers = Maanuser::paginate(10);
+        $subscribers = Maanuser::orderByDesc('id')->paginate(10);
         return view('admin.pages.subscribers.index',compact('subscribers'));
     }
 
