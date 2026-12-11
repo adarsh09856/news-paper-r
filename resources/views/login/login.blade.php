@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Staff Console Login — Druk Gi Khabar</title>
+    <title>Staff Console Login — {{ newsroomSetting('masthead_en', 'Gyalchi Sarshog') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700;900&family=Inter:wght@400;500;600;700;800&family=Noto+Serif+Tibetan:wght@600;700&display=swap" rel="stylesheet">
@@ -84,8 +84,8 @@
     <main class="login-glass">
         <div class="brocade" aria-hidden="true"></div>
         <div class="login-body">
-            <div class="dz">{{ newsroomSetting('masthead_dz', 'འབྲུག་གི་གནས་ཚུལ།') }}</div>
-            <h1 class="title">DRUK GI KHABAR</h1>
+            <div class="dz">{{ newsroomSetting('masthead_dz', 'རྒྱལ་སྤྱི་གསར་ཤོག།') }}</div>
+            <h1 class="title">{{ strtoupper(newsroomSetting('masthead_en', 'Gyalchi Sarshog')) }}</h1>
             <p class="sub">Editorial &amp; Super Admin Command Console</p>
 
             @if(session('error'))
@@ -108,7 +108,7 @@
                 <button type="submit" class="btn-submit">Sign In to Console</button>
             </form>
 
-            <a href="{{ route('home') }}" class="back-link">← Return to Druk Gi Khabar Homepage</a>
+            <a href="{{ route('home') }}" class="back-link">← Return to Gyalchi Sarshog Homepage</a>
         </div>
     </main>
 </body>

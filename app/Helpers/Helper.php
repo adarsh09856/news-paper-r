@@ -259,8 +259,8 @@ function newsroomSettingsAll(bool $refresh = false): array
     }
 
     $defaults = [
-        'masthead_dz' => 'འབྲུག་གི་གནས་ཚུལ།',
-        'masthead_en' => 'DRUK GI KHABAR',
+        'masthead_dz' => 'རྒྱལ་སྤྱི་གསར་ཤོག།',
+        'masthead_en' => 'GYALCHI SARSHOG',
         'tagline_en' => 'Truth • Culture • Gross National Happiness',
         'tagline_dz' => 'བདེན་པ། ལམ་སྲོལ། དགའ་སྐྱིད།',
         'masthead_location' => 'THIMPHU • BHUTAN',
@@ -476,7 +476,26 @@ function activePoll()
     return null;
 }
 
-function recentNewsroomTipsCount(): int
+function customPages()
+{
+    static $cache = null;
+    static $loaded = false;
+    if ($loaded) {
+        return $cache;
+    }
+    $loaded = true;
+    try {
+        if (drukHasTable('custom_pages')) {
+            return $cache = \App\Models\CustomPage::where('status', true)
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get();
+        }
+    } catch (Throwable) {
+        return collect();
+    }
+    return collect();
+}
 {
     try {
         if (drukHasTable('news_tips')) {
@@ -615,7 +634,9 @@ function drukOfficialDzToEnDictionary(): array
         'གསར་ཤོས་གནས་ཚུལ' => 'Latest News',
         'མདུན་ཤོག' => 'Home',
         'ང་བཅས་ཀྱི་སྐོར' => 'About Us',
+        'ལྷག་མིའི་བསམ་འཆར' => 'Reader Voices',
         'ཀློག་པ་པོའི་བསམ་འཆར' => 'Reader Voices',
+        'གསར་ཤོག་འདི་ལུ་ ཧེ་མ་ར་ བསམ་འཆར་བཀོད' => 'Be the first reader to comment on this report.',
         'གནད་དོན་གཙོ་བོ' => 'Key Takeaways',
         'བཀྲ་ཤིས་ལེགས་སྨོན' => 'Felicitations',
         'མཆོད་རྟེན་བརྒྱ་དང་རྩ་བརྒྱད' => '108 Jangchub Chortens',
@@ -928,8 +949,9 @@ function drukTranslateHtmlDzToEn(string $html): string
 function drukOfficialEnToDzDictionary(): array
 {
     return [
-        'Reader Voices' => 'ཀློག་པ་པོའི་བསམ་འཆར།',
-        'Reader Voice' => 'ཀློག་པ་པོའི་བསམ་འཆར།',
+        'Reader Voices' => 'ལྷག་མིའི་བསམ་འཆར།',
+        'Reader Voice' => 'ལྷག་མིའི་བསམ་འཆར།',
+        'Be the first reader to comment on this report.' => 'གསར་ཤོག་འདི་ལུ་ ཧེ་མ་ར་ བསམ་འཆར་བཀོད།',
         'Reader Poll' => 'ཀློག་མཁན་འདྲི་བ།',
         'READER POLL' => 'ཀློག་མཁན་འདྲི་བ།',
         'Opinion Message' => 'བསམ་འཆར་གནས་འཕྲིན།',

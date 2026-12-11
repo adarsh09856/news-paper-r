@@ -91,6 +91,15 @@
                     </li>
                 @endforeach
                 <li><a href="{{ route('aboutus') }}" data-en="About Us" data-dz="ང་བཅས་ཀྱི་སྐོར།">{{ $lang === 'dz' ? 'ང་བཅས་ཀྱི་སྐོར།' : 'About Us' }}</a></li>
+                @foreach(customPages()->where('show_in_footer', true) as $fCustomPage)
+                    <li>
+                        <a href="{{ route('custom.page', $fCustomPage->slug) }}"
+                           data-en="{{ $fCustomPage->title }}"
+                           data-dz="{{ $fCustomPage->dzongkha_title ?: $fCustomPage->title }}">
+                            {{ ($lang === 'dz' && !empty($fCustomPage->dzongkha_title)) ? $fCustomPage->dzongkha_title : $fCustomPage->title }}
+                        </a>
+                    </li>
+                @endforeach
             </ul>
         </div>
 

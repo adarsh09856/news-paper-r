@@ -10,7 +10,7 @@
                 <div class="row align-items-center">
                     <div class="col-md-8">
                         <div style="font-size:0.72rem;letter-spacing:0.18em;color:#F2D98B;font-weight:800;">
-                            འབྲུག་གི་གནས་ཚུལ། • BUREAU CORRESPONDENT DESK
+                            རྒྱལ་སྤྱི་གསར་ཤོག། • BUREAU CORRESPONDENT DESK
                         </div>
                         <h1 class="m-0 mt-1" style="font-family:'Fraunces',serif;font-weight:800;font-size:1.75rem;color:#FFFFFF;">
                             {{ Auth::user()->first_name }} {{ Auth::user()->last_name }}
@@ -43,7 +43,7 @@
                 <div class="druk-kpi-card">
                     <div class="druk-kpi-label">Published Live</div>
                     <div class="druk-kpi-value">{{ number_format($myPublishedCount) }}</div>
-                    <div class="druk-kpi-sub">Approved on Druk Gi Khabar</div>
+                    <div class="druk-kpi-sub">Approved on Gyalchi Sarshog</div>
                 </div>
                 <div class="druk-kpi-card">
                     <div class="druk-kpi-label">My Readership Reach</div>

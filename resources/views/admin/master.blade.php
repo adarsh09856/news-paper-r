@@ -9,7 +9,7 @@
     <!-- favicon -->
     <link rel="icon" href="{{ asset($settings->favicon) }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ optional($settings)->title ?: 'Druk Gi Khabar • འབྲུག་གི་གནས་ཚུལ།' }}</title>
+    <title>{{ optional($settings)->title ?: 'Gyalchi Sarshog • རྒྱལ་སྤྱི་གསར་ཤོག།' }}</title>
     <!-- Google Font: Source Sans Pro -->
     <link rel="stylesheet" href="{{ asset('public/admin/fonts/google-font-sans-pro.css') }}">
     <!-- Font Awesome -->

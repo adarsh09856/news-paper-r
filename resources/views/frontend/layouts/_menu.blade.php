@@ -82,6 +82,14 @@
                     {{ $lang === 'dz' ? 'འབྲེལ་བ།' : 'Contact' }}
                 </a>
             @endif
+            @foreach(customPages()->where('show_in_menu', true) as $cPage)
+                <a href="{{ route('custom.page', $cPage->slug) }}"
+                   class="druk-nav-link {{ request()->is('page/' . $cPage->slug) ? 'is-active' : '' }}"
+                   data-en="{{ $cPage->title }}"
+                   data-dz="{{ $cPage->dzongkha_title ?: $cPage->title }}">
+                    {{ ($lang === 'dz' && !empty($cPage->dzongkha_title)) ? $cPage->dzongkha_title : $cPage->title }}
+                </a>
+            @endforeach
         </div>
 
         <div class="druk-nav-right">
@@ -148,6 +156,11 @@
             @if($showContact)
                 <a href="{{ route('contactus') }}" class="druk-mobile-link" data-en="Contact Desk" data-dz="འབྲེལ་བ།">{{ $lang === 'dz' ? 'འབྲེལ་བ།' : 'Contact Desk' }}</a>
             @endif
+            @foreach(customPages()->where('show_in_menu', true) as $cPage)
+                <a href="{{ route('custom.page', $cPage->slug) }}" class="druk-mobile-link" data-en="{{ $cPage->title }}" data-dz="{{ $cPage->dzongkha_title ?: $cPage->title }}">
+                    {{ ($lang === 'dz' && !empty($cPage->dzongkha_title)) ? $cPage->dzongkha_title : $cPage->title }}
+                </a>
+            @endforeach
             <a href="{{ route('signin') }}" class="druk-mobile-link" data-en="Reader Portal" data-dz="ཀློག་མཁན་ཁང་།">{{ $lang === 'dz' ? 'ཀློག་མཁན་ཁང་།' : 'Reader Portal' }}</a>
             @if(Auth::check())
                 <a href="{{ route('admin.dashboard') }}" class="druk-mobile-link" data-en="Admin Console" data-dz="བཀོད་ཁྱབ།">{{ $lang === 'dz' ? 'བཀོད་ཁྱབ།' : 'Admin Console' }}</a>

@@ -233,7 +233,7 @@
             @if(newsroomFeature('enable_reader_comments', true))
                 <section style="margin-top:2rem;padding-top:1.5rem;border-top:2px solid var(--line);" aria-label="Reader comments">
                     <h3 class="font-display" style="font-size:1.4rem;margin:0 0 1rem;">
-                        <span data-en="Reader Voices" data-dz="ཀློག་པ་པོའི་བསམ་འཆར།">{{ $lang === 'dz' ? 'ཀློག་པ་པོའི་བསམ་འཆར།' : 'Reader Voices' }}</span> ({{ $newscomments->total() }})
+                        <span data-en="Reader Voices" data-dz="ལྷག་མིའི་བསམ་འཆར།">{{ $lang === 'dz' ? 'ལྷག་མིའི་བསམ་འཆར།' : 'Reader Voices' }}</span> ({{ $newscomments->total() }})
                     </h3>
 
                     @if(session('comment_success'))
@@ -256,28 +256,28 @@
                                 @endif
                             </div>
                         @empty
-                            <p style="font-size:0.86rem;color:var(--muted);margin:0;" data-en="Be the first reader to comment on this report." data-dz="གསར་འགྱུར་འདི་ལ་ཐོག་མར་བསམ་འཆར་བཀོད།">{{ $lang === 'dz' ? 'གསར་འགྱུར་འདི་ལ་ཐོག་མར་བསམ་འཆར་བཀོད།' : 'Be the first reader to comment on this report.' }}</p>
+                            <p style="font-size:0.86rem;color:var(--muted);margin:0;" data-en="Be the first reader to comment on this report." data-dz="གསར་ཤོག་འདི་ལུ་ ཧེ་མ་ར་ བསམ་འཆར་བཀོད།">{{ $lang === 'dz' ? 'གསར་ཤོག་འདི་ལུ་ ཧེ་མ་ར་ བསམ་འཆར་བཀོད།' : 'Be the first reader to comment on this report.' }}</p>
                         @endforelse
                     </div>
 
                     <form action="{{ route('news.comment', $getnews->id) }}" method="POST" style="background:var(--paper);border:1px solid var(--line);border-radius:0.45rem;padding:1.15rem;">
                         @csrf
-                        <strong style="display:block;margin-bottom:0.75rem;color:var(--maroon);" data-en="Add a comment" data-dz="བསམ་འཆར་ཁ་སྐོང་།">Add a comment</strong>
+                        <strong style="display:block;margin-bottom:0.75rem;color:var(--maroon);" data-en="Add a comment" data-dz="བསམ་འཆར་བཀོད་གནང་།">{{ $lang === 'dz' ? 'བསམ་འཆར་བཀོད་གནང་།' : 'Add a comment' }}</strong>
                         <div class="druk-tip-inputs" style="margin-bottom:0.65rem;">
                             <div>
                                 <label for="comment-name" class="visually-hidden">Your Name</label>
-                                <input type="text" id="comment-name" name="name" required class="druk-input" data-en-placeholder="Your Name" data-dz-placeholder="ཁྱེད་ཀྱི་མིང་།" placeholder="Your Name">
+                                <input type="text" id="comment-name" name="name" required class="druk-input" data-en-placeholder="Your Name" data-dz-placeholder="ཁྱོད་ཀྱི་མིང་།" placeholder="{{ $lang === 'dz' ? 'ཁྱོད་ཀྱི་མིང་།' : 'Your Name' }}">
                             </div>
                             <div>
                                 <label for="comment-email" class="visually-hidden">Your Email</label>
-                                <input type="email" id="comment-email" name="email" required class="druk-input" data-en-placeholder="Your Email" data-dz-placeholder="གློག་འཕྲིན་ཁ་བྱང་།" placeholder="Your Email">
+                                <input type="email" id="comment-email" name="email" required class="druk-input" data-en-placeholder="Your Email" data-dz-placeholder="གློག་འཕྲིན་ཁ་བྱང་།" placeholder="{{ $lang === 'dz' ? 'གློག་འཕྲིན་ཁ་བྱང་།' : 'Your Email' }}">
                             </div>
                         </div>
                         <div style="margin-bottom:0.65rem;">
                             <label for="comment-text" class="visually-hidden">Your Comment</label>
-                            <textarea id="comment-text" name="comment" required class="druk-input" style="min-height:86px;padding-top:0.55rem;" data-en-placeholder="Share your perspective..." data-dz-placeholder="ཁྱེད་ཀྱི་བསམ་འཆར་འབྲི..." placeholder="Share your perspective..."></textarea>
+                            <textarea id="comment-text" name="comment" required class="druk-input" style="min-height:86px;padding-top:0.55rem;" data-en-placeholder="Share your perspective..." data-dz-placeholder="ཁྱོད་ཀྱི་བསམ་འཆར་འབྲི་གནང་།..." placeholder="{{ $lang === 'dz' ? 'ཁྱོད་ཀྱི་བསམ་འཆར་འབྲི་གནང་།...' : 'Share your perspective...' }}"></textarea>
                         </div>
-                        <button type="submit" class="druk-btn-maroon" data-en="Publish Comment" data-dz="བསམ་འཆར་སྤེལ།">Publish Comment</button>
+                        <button type="submit" class="druk-btn-maroon" data-en="Publish Comment" data-dz="བསམ་འཆར་སྤེལ་གནང་།">{{ $lang === 'dz' ? 'བསམ་འཆར་སྤེལ་གནང་།' : 'Publish Comment' }}</button>
                     </form>
                 </section>
             @endif

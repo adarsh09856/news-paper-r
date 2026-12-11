@@ -105,6 +105,7 @@ Route::post('news/comment/{id?}',[\App\Http\Controllers\Frontend\NewsController:
 Route::get('/contactus',[\App\Http\Controllers\Frontend\ContactusController::class,'maanNewsContactus'])->name('contactus');
 Route::post('/contactus',[\App\Http\Controllers\Frontend\ContactusController::class,'maanNewsContactusStore'])->name('contactus.store');
 Route::get('/aboutus',[\App\Http\Controllers\Frontend\AboutusController::class,'maanNewsAboutus'])->name('aboutus');
+Route::get('/page/{slug}',[NewsroomController::class,'showCustomPage'])->name('custom.page');
 
 //route signup
 Route::get('/signup',[SignupController::class,'maanSignupIndex'])->name('signup');
@@ -344,6 +345,9 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function (){
 
         Route::get('/pages', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'pagesIndex'])->name('pages');
         Route::post('/pages', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'pagesUpdate'])->name('pages.update');
+        Route::post('/pages/custom', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'customPagesStore'])->name('pages.custom.store');
+        Route::put('/pages/custom/{customPage}', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'customPagesUpdate'])->name('pages.custom.update');
+        Route::delete('/pages/custom/{customPage}', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'customPagesDestroy'])->name('pages.custom.destroy');
 
         Route::get('/facebook', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'facebookIndex'])->name('facebook');
         Route::post('/facebook', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'facebookUpdate'])->name('facebook.update');

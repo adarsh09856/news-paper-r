@@ -10,7 +10,7 @@
                 <div class="row align-items-center">
                     <div class="col-lg-8">
                         <div style="font-size:0.72rem;letter-spacing:0.18em;color:#F2D98B;font-weight:800;">
-                            འབྲུག་གི་གནས་ཚུལ། • DRUK GI KHABAR COMMAND CONSOLE
+                            རྒྱལ་སྤྱི་གསར་ཤོག། • GYALCHI SARSHOG COMMAND CONSOLE
                         </div>
                         <h1 class="m-0 mt-1" style="font-family:'Fraunces',serif;font-weight:800;font-size:1.85rem;color:#FFFFFF;">
                             Welcome, {{ Auth::user()->first_name }} {{ Auth::user()->last_name }}

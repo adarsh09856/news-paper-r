@@ -20,7 +20,7 @@
                             👑 SUPER ADMIN EXCLUSIVE GOVERNANCE
                         </div>
                         <h1 class="m-0 mt-1" style="font-family:'Fraunces',serif;font-weight:800;font-size:1.85rem;color:#FFFFFF;">
-                            Druk Gi Khabar Super Command Center
+                            Gyalchi Sarshog Super Command Center
                         </h1>
                         <p class="m-0 mt-1" style="color:rgba(255,255,255,0.8);font-size:0.88rem;">
                             Control live website feature modules, staff RBAC roles, announcement banners, caches, and audit security telemetry.

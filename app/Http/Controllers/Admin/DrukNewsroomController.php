@@ -1014,7 +1014,134 @@ class DrukNewsroomController extends Controller
     {
         $settingsMap = newsroomSettingsAll();
         $company = \App\Models\Company::first();
-        return view('admin.pages.newsroom.pages', compact('settingsMap', 'company'));
+        $customPages = Schema::hasTable('custom_pages')
+            ? \App\Models\CustomPage::orderBy('sort_order')->orderByDesc('id')->get()
+            : collect();
+        return view('admin.pages.newsroom.pages', compact('settingsMap', 'company', 'customPages'));
+    }
+
+    public function customPagesStore(Request $request)
+    {
+        $data = $request->validate([
+            'title' => 'required|string|max:190',
+            'dzongkha_title' => 'nullable|string|max:190',
+            'slug' => 'nullable|string|max:190',
+            'kicker' => 'nullable|string|max:140',
+            'dzongkha_kicker' => 'nullable|string|max:140',
+            'content' => 'required|string',
+            'dzongkha_content' => 'nullable|string',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
+            'sort_order' => 'nullable|integer',
+        ]);
+
+        $slug = Str::slug((string) ($data['slug'] ?? '') ?: $data['title']);
+        if ($slug === '') {
+            $slug = 'page-' . time();
+        }
+        $baseSlug = $slug;
+        $n = 1;
+        while (\App\Models\CustomPage::where('slug', $slug)->exists()) {
+            $slug = $baseSlug . '-' . (++$n);
+        }
+
+        $imgPath = null;
+        if ($request->hasFile('image')) {
+            $dir = base_path('public/uploads/images/gyalchi');
+            File::ensureDirectoryExists($dir);
+            $name = 'page_' . date('YmdHis') . '.' . $request->file('image')->getClientOriginalExtension();
+            $request->file('image')->move($dir, $name);
+            $imgPath = 'public/uploads/images/gyalchi/' . $name;
+        }
+
+        $dzTitle = trim((string) ($data['dzongkha_title'] ?? ''));
+        if ($dzTitle === '' || ! preg_match('/[\x{0F00}-\x{0FFF}]/u', $dzTitle)) {
+            $dzTitle = drukAutoTranslate($data['title'], 'dz');
+        }
+
+        $page = \App\Models\CustomPage::create([
+            'title' => trim($data['title']),
+            'dzongkha_title' => $dzTitle ?: null,
+            'slug' => $slug,
+            'kicker' => trim((string) ($data['kicker'] ?? '')) ?: null,
+            'dzongkha_kicker' => trim((string) ($data['dzongkha_kicker'] ?? '')) ?: null,
+            'content' => $data['content'],
+            'dzongkha_content' => trim((string) ($data['dzongkha_content'] ?? '')) ?: null,
+            'image' => $imgPath,
+            'show_in_menu' => $request->boolean('show_in_menu', false),
+            'show_in_footer' => $request->boolean('show_in_footer', true),
+            'status' => $request->boolean('status', true),
+            'sort_order' => (int) ($data['sort_order'] ?? 0),
+        ]);
+
+        recordNewsroomAudit('custom_page.created', 'CustomPage', $page->id, 'Created custom page: ' . $page->title . ' (/' . $page->slug . ')');
+        $this->setSuccess('Inserted');
+        return redirect()->route('admin.newsroom.pages');
+    }
+
+    public function customPagesUpdate(Request $request, \App\Models\CustomPage $customPage)
+    {
+        $data = $request->validate([
+            'title' => 'required|string|max:190',
+            'dzongkha_title' => 'nullable|string|max:190',
+            'slug' => 'nullable|string|max:190',
+            'kicker' => 'nullable|string|max:140',
+            'dzongkha_kicker' => 'nullable|string|max:140',
+            'content' => 'required|string',
+            'dzongkha_content' => 'nullable|string',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
+            'sort_order' => 'nullable|integer',
+        ]);
+
+        $slug = Str::slug((string) ($data['slug'] ?? '') ?: $data['title']) ?: $customPage->slug;
+        if (\App\Models\CustomPage::where('slug', $slug)->where('id', '!=', $customPage->id)->exists()) {
+            $slug .= '-' . $customPage->id;
+        }
+
+        if ($request->hasFile('image')) {
+            if ($customPage->image && File::exists(base_path($customPage->image))) {
+                File::delete(base_path($customPage->image));
+            }
+            $dir = base_path('public/uploads/images/gyalchi');
+            File::ensureDirectoryExists($dir);
+            $name = 'page_' . date('YmdHis') . '.' . $request->file('image')->getClientOriginalExtension();
+            $request->file('image')->move($dir, $name);
+            $customPage->image = 'public/uploads/images/gyalchi/' . $name;
+        }
+
+        $dzTitle = trim((string) ($data['dzongkha_title'] ?? ''));
+        if ($dzTitle === '' || ! preg_match('/[\x{0F00}-\x{0FFF}]/u', $dzTitle)) {
+            $dzTitle = drukAutoTranslate($data['title'], 'dz');
+        }
+
+        $customPage->update([
+            'title' => trim($data['title']),
+            'dzongkha_title' => $dzTitle ?: null,
+            'slug' => $slug,
+            'kicker' => trim((string) ($data['kicker'] ?? '')) ?: null,
+            'dzongkha_kicker' => trim((string) ($data['dzongkha_kicker'] ?? '')) ?: null,
+            'content' => $data['content'],
+            'dzongkha_content' => trim((string) ($data['dzongkha_content'] ?? '')) ?: null,
+            'image' => $customPage->image,
+            'show_in_menu' => $request->boolean('show_in_menu'),
+            'show_in_footer' => $request->boolean('show_in_footer'),
+            'status' => $request->boolean('status'),
+            'sort_order' => (int) ($data['sort_order'] ?? 0),
+        ]);
+
+        recordNewsroomAudit('custom_page.updated', 'CustomPage', $customPage->id, 'Updated custom page: ' . $customPage->title);
+        $this->setSuccess('Updated');
+        return redirect()->route('admin.newsroom.pages');
+    }
+
+    public function customPagesDestroy(\App\Models\CustomPage $customPage)
+    {
+        if ($customPage->image && File::exists(base_path($customPage->image))) {
+            File::delete(base_path($customPage->image));
+        }
+        recordNewsroomAudit('custom_page.deleted', 'CustomPage', $customPage->id, 'Deleted custom page: ' . $customPage->title);
+        $customPage->delete();
+        $this->setSuccess('Deleted');
+        return redirect()->route('admin.newsroom.pages');
     }
 
     public function pagesUpdate(Request $request)

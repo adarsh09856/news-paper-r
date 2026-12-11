@@ -555,4 +555,16 @@ class NewsroomController extends Controller
             'stats' => $stats,
         ]);
     }
+
+    public function showCustomPage(string $slug)
+    {
+        if (! \Illuminate\Support\Facades\Schema::hasTable('custom_pages')) {
+            abort(404);
+        }
+        $page = \App\Models\CustomPage::where('slug', $slug)
+            ->where('status', true)
+            ->firstOrFail();
+
+        return view('frontend.pages.custom_page', compact('page'));
+    }
 }

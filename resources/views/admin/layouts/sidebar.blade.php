@@ -1,11 +1,11 @@
 <aside class="main-sidebar sidebar-dark-primary elevation-4">
     <a href="{{ route('admin.dashboard') }}" class="brand-link d-flex align-items-center">
         <div style="width:36px;height:36px;border-radius:9px;background:linear-gradient(135deg,#C99A2B,#E6BA4E);color:#211815;font-family:'Fraunces',serif;font-weight:900;font-size:1.1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-right:0.75rem;">
-            D
+            G
         </div>
         <div style="line-height:1.15;">
-            <span class="d-block" style="font-family:'Noto Serif Tibetan',serif;color:#F2D98B;font-size:0.88rem;font-weight:700;">འབྲུག་གི་གནས་ཚུལ།</span>
-            <span class="brand-text font-weight-bold" style="font-family:'Fraunces',serif;font-size:0.86rem;letter-spacing:0.1em;color:#FFFDF6;">DRUK GI KHABAR</span>
+            <span class="d-block" style="font-family:'Noto Serif Tibetan',serif;color:#F2D98B;font-size:0.88rem;font-weight:700;">{{ newsroomSetting('masthead_dz', 'རྒྱལ་སྤྱི་གསར་ཤོག།') }}</span>
+            <span class="brand-text font-weight-bold" style="font-family:'Fraunces',serif;font-size:0.86rem;letter-spacing:0.1em;color:#FFFDF6;">{{ strtoupper(newsroomSetting('masthead_en', 'GYALCHI SARSHOG')) }}</span>
         </div>
     </a>
 
@@ -55,7 +55,7 @@
                     </li>
                 @endif
 
-                <li class="nav-header">DRUK NEWSROOM</li>
+                <li class="nav-header">GYALCHI SARSHOG NEWSROOM</li>
                 @if(Auth::user()->hasRole('super-admin', 'admin', 'editor'))
                     <li class="nav-item">
                         <a href="{{ route('admin.newsroom.settings') }}" class="nav-link {{ Request::routeIs('admin.newsroom.settings*') ? 'active' : '' }}">
@@ -77,7 +77,7 @@
                     </li>
                     <li class="nav-item">
                         <a href="{{ route('admin.newsroom.facebook') }}" class="nav-link {{ Request::routeIs('admin.newsroom.facebook*') ? 'active' : '' }}">
-                            <i class="nav-icon fab fa-facebook"></i>
+                            <i class="nav-icon fas fa-share-square"></i>
                             <p>{{ __('Facebook Feed') }}</p>
                         </a>
                     </li>
