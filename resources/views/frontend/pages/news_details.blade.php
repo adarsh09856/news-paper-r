@@ -136,20 +136,7 @@
             @endif
 
             {{-- Admin Dynamic Share Bar --}}
-            @if(newsroomFeature('enable_article_share', true))
-                <div class="druk-share-bar">
-                    <strong style="font-size:0.86rem;color:var(--maroon);">{{ newsroomSetting('article_share_label', 'Share this dispatch') }}</strong>
-                    <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
-                        <a href="https://api.whatsapp.com/send?text={{ urlencode($getnews->title . ' ' . $storyHref) }}" target="_blank" rel="noopener noreferrer" class="druk-pill" style="padding:0.3rem 0.72rem;font-size:0.74rem;">WhatsApp</a>
-                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode($storyHref) }}" target="_blank" rel="noopener noreferrer" class="druk-pill" style="padding:0.3rem 0.72rem;font-size:0.74rem;">Facebook</a>
-                        <a href="https://twitter.com/intent/tweet?text={{ urlencode($getnews->title) }}&url={{ urlencode($storyHref) }}" target="_blank" rel="noopener noreferrer" class="druk-pill" style="padding:0.3rem 0.72rem;font-size:0.74rem;">X / Twitter</a>
-                        <span class="druk-copy-wrap">
-                            <button type="button" class="druk-pill" style="padding:0.3rem 0.72rem;font-size:0.74rem;" command="--copy" commandfor="druk-share-url" aria-label="Copy link from share strip" data-en="Copy URL" data-dz="འབྲེལ་ཐག">Copy URL</button>
-                            <span class="druk-copy-tip" role="status"></span>
-                        </span>
-                    </div>
-                </div>
-            @endif
+            @include('frontend.partials._share_bar', ['shareUrl' => $storyHref, 'shareTitle' => $getnews->title])
 
             {{-- Dynamic Correspondent / Author Profile Card --}}
             @if(newsroomFeature('enable_article_author_box', true))

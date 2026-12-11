@@ -70,6 +70,12 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a href="{{ route('admin.newsroom.pages') }}" class="nav-link {{ Request::routeIs('admin.newsroom.pages*') ? 'active' : '' }}">
+                            <i class="nav-icon fas fa-file-alt"></i>
+                            <p>{{ __('Pages Manager (About/All)') }}</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a href="{{ route('admin.newsroom.polls') }}" class="nav-link {{ Request::routeIs('admin.newsroom.polls*') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-poll"></i>
                             <p>{{ __('Reader Polls') }}</p>

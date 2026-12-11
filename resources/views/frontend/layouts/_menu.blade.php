@@ -6,6 +6,7 @@
     $lang = session('druk_locale', 'dz');
     $showGallery = newsroomFeature('nav_show_gallery', true);
     $showArchive = newsroomFeature('nav_show_archive', true);
+    $showAboutUs = newsroomFeature('nav_show_aboutus', true);
     $showContact = newsroomFeature('nav_show_contact', true);
     $showLive = newsroomFeature('nav_show_live', true);
     $showEpaperBtn = newsroomFeature('nav_show_epaper', true);
@@ -61,6 +62,15 @@
             @if($showArchive)
                 <a href="{{ route('home') }}#archive" class="druk-nav-link" data-en="Archive" data-dz="མཛོད་ཁང་།">
                     {{ $lang === 'dz' ? 'མཛོད་ཁང་།' : 'Archive' }}
+                </a>
+            @endif
+            @if($showAboutUs)
+                <a href="{{ route('aboutus') }}"
+                   class="druk-nav-link {{ request()->routeIs('aboutus') ? 'is-active' : '' }}"
+                   @if(request()->routeIs('aboutus')) aria-current="page" @endif
+                   data-en="About Us"
+                   data-dz="ང་བཅས་ཀྱི་སྐོར།">
+                    {{ $lang === 'dz' ? 'ང་བཅས་ཀྱི་སྐོར།' : 'About Us' }}
                 </a>
             @endif
             @if($showContact)
@@ -131,6 +141,9 @@
             @endif
             @if($showArchive)
                 <a href="{{ route('home') }}#archive" class="druk-mobile-link" data-en="Archive" data-dz="མཛོད་ཁང་།">{{ $lang === 'dz' ? 'མཛོད་ཁང་།' : 'Archive' }}</a>
+            @endif
+            @if($showAboutUs)
+                <a href="{{ route('aboutus') }}" class="druk-mobile-link" data-en="About Us" data-dz="ང་བཅས་ཀྱི་སྐོར།">{{ $lang === 'dz' ? 'ང་བཅས་ཀྱི་སྐོར།' : 'About Us' }}</a>
             @endif
             @if($showContact)
                 <a href="{{ route('contactus') }}" class="druk-mobile-link" data-en="Contact Desk" data-dz="འབྲེལ་བ།">{{ $lang === 'dz' ? 'འབྲེལ་བ།' : 'Contact Desk' }}</a>

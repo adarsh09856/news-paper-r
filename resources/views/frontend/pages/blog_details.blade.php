@@ -73,16 +73,7 @@
                 @endif
             </div>
 
-            @if(newsroomFeature('enable_article_share', true))
-                <div class="druk-share-bar">
-                    <strong style="font-size:0.86rem;color:var(--maroon);">{{ newsroomSetting('article_share_label', 'Share this dispatch') }}</strong>
-                    <div style="display:flex;flex-wrap:wrap;gap:0.45rem;">
-                        <a href="https://api.whatsapp.com/send?text={{ urlencode($blog->title . ' ' . $postHref) }}" target="_blank" rel="noopener noreferrer" class="druk-pill" style="padding:0.3rem 0.72rem;font-size:0.74rem;">WhatsApp</a>
-                        <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode($postHref) }}" target="_blank" rel="noopener noreferrer" class="druk-pill" style="padding:0.3rem 0.72rem;font-size:0.74rem;">Facebook</a>
-                        <a href="https://twitter.com/intent/tweet?text={{ urlencode($blog->title) }}&url={{ urlencode($postHref) }}" target="_blank" rel="noopener noreferrer" class="druk-pill" style="padding:0.3rem 0.72rem;font-size:0.74rem;">X / Twitter</a>
-                    </div>
-                </div>
-            @endif
+            @include('frontend.partials._share_bar', ['shareUrl' => $postHref, 'shareTitle' => $blog->title])
 
             @if(newsroomFeature('enable_article_author_box', true))
                 <section class="druk-author-card" aria-label="Essay author profile">

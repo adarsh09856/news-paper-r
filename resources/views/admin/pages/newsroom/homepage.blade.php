@@ -202,7 +202,7 @@
                                 <hr>
                                 <label class="d-block font-weight-bold mb-2">Top Navigation Bar Links</label>
                                 <div class="d-flex flex-wrap" style="gap:0.75rem 1.25rem;">
-                                    @foreach(['nav_show_gallery' => 'Gallery Link', 'nav_show_archive' => 'Archive Link', 'nav_show_contact' => 'Contact Link', 'nav_show_live' => 'LIVE Pill', 'nav_show_epaper' => 'e-Paper Button'] as $nKey => $nLabel)
+                                    @foreach(['nav_show_aboutus' => 'About Us Link', 'nav_show_gallery' => 'Gallery Link', 'nav_show_archive' => 'Archive Link', 'nav_show_contact' => 'Contact Link', 'nav_show_live' => 'LIVE Pill', 'nav_show_epaper' => 'e-Paper Button'] as $nKey => $nLabel)
                                         <div class="custom-control custom-checkbox">
                                             <input type="checkbox" class="custom-control-input" id="hp_{{ $nKey }}" name="{{ $nKey }}" value="1" {{ (($settingsMap[$nKey] ?? '1') === '1') ? 'checked' : '' }}>
                                             <label class="custom-control-label" for="hp_{{ $nKey }}">{{ $nLabel }}</label>

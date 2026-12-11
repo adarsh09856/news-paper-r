@@ -158,6 +158,7 @@ class DrukNewsroomController extends Controller
             'enable_footer_facebook',
             'footer_fb_embed_enabled',
             'rate_auto_sync',
+            'nav_show_aboutus',
             'nav_show_gallery',
             'nav_show_archive',
             'nav_show_contact',
@@ -1007,5 +1008,112 @@ class DrukNewsroomController extends Controller
         recordNewsroomAudit('notification.broadcast', 'NewsroomNotification', null, 'Sent public reader alert: ' . $validated['title']);
         $this->setSuccess('Inserted');
         return back();
+    }
+
+    public function pagesIndex()
+    {
+        $settingsMap = newsroomSettingsAll();
+        $company = \App\Models\Company::first();
+        return view('admin.pages.newsroom.pages', compact('settingsMap', 'company'));
+    }
+
+    public function pagesUpdate(Request $request)
+    {
+        $navFlags = [
+            'nav_show_aboutus',
+            'nav_show_contact',
+            'nav_show_gallery',
+            'nav_show_archive',
+            'nav_show_live',
+            'nav_show_epaper',
+        ];
+        foreach ($navFlags as $flag) {
+            NewsroomSetting::updateOrCreate(
+                ['key' => $flag],
+                ['value' => $request->boolean($flag) ? '1' : '0', 'group_name' => 'features']
+            );
+        }
+
+        $pageKeys = [
+            'about_kicker_en' => 'editorial',
+            'about_kicker_dz' => 'editorial',
+            'about_headline' => 'editorial',
+            'about_headline_dz' => 'editorial',
+            'editor_body' => 'editorial',
+            'editor_body_dz' => 'editorial',
+            'editor_quote' => 'editorial',
+            'editor_quote_dz' => 'editorial',
+            'about_mission' => 'editorial',
+            'about_mission_dz' => 'editorial',
+            'about_bureaus_note' => 'editorial',
+            'about_bureaus_note_dz' => 'editorial',
+            'contact_kicker_en' => 'pages',
+            'contact_kicker_dz' => 'pages',
+            'contact_title_en' => 'pages',
+            'contact_title_dz' => 'pages',
+            'contact_form_title_en' => 'pages',
+            'contact_form_title_dz' => 'pages',
+            'ads_page_kicker_en' => 'pages',
+            'ads_page_kicker_dz' => 'pages',
+            'ads_page_title_en' => 'pages',
+            'ads_page_title_dz' => 'pages',
+            'ads_page_cta_en' => 'pages',
+            'ads_page_cta_dz' => 'pages',
+            'gallery_kicker_en' => 'pages',
+            'gallery_kicker_dz' => 'pages',
+            'gallery_title_en' => 'pages',
+            'gallery_title_dz' => 'pages',
+        ];
+
+        foreach ($pageKeys as $k => $grp) {
+            if ($request->has($k)) {
+                NewsroomSetting::updateOrCreate(
+                    ['key' => $k],
+                    ['value' => trim((string) $request->input($k, '')), 'group_name' => $grp]
+                );
+            }
+        }
+
+        if ($request->hasFile('about_lead_image')) {
+            $request->validate([
+                'about_lead_image' => 'image|mimes:jpeg,png,jpg,webp|max:4096',
+            ]);
+            $dir = base_path('public/uploads/images/gyalchi');
+            File::ensureDirectoryExists($dir);
+            $file = $request->file('about_lead_image');
+            $name = 'about_lead_' . date('YmdHis') . '.' . $file->getClientOriginalExtension();
+            $file->move($dir, $name);
+            NewsroomSetting::updateOrCreate(
+                ['key' => 'about_lead_image'],
+                ['value' => 'public/uploads/images/gyalchi/' . $name, 'group_name' => 'editorial']
+            );
+        }
+
+        // Sync Company Bureau info cleanly if provided
+        if ($request->hasAny(['company_name', 'company_address', 'company_phone', 'company_email', 'company_message'])) {
+            $company = \App\Models\Company::first() ?: new \App\Models\Company();
+            if ($request->filled('company_name')) {
+                $company->name = trim((string) $request->input('company_name'));
+            }
+            if ($request->has('company_address')) {
+                $company->address_line1 = trim((string) $request->input('company_address'));
+            }
+            if ($request->has('company_phone')) {
+                $company->phone = trim((string) $request->input('company_phone'));
+            }
+            if ($request->has('company_email')) {
+                $company->email = trim((string) $request->input('company_email'));
+            }
+            if ($request->has('company_message')) {
+                $company->message = trim((string) $request->input('company_message'));
+            }
+            $company->status = $company->status ?? 1;
+            $company->save();
+        }
+
+        newsroomSettingsAll(true);
+        recordNewsroomAudit('newsroom.pages_updated', 'NewsroomSetting', 'pages', 'Updated About Us, Contact, Advertising, Photo Gallery & Navigation Pages');
+        $this->setSuccess('Updated');
+        return redirect()->route('admin.newsroom.pages');
     }
 }

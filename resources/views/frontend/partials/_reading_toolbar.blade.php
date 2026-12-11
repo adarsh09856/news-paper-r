@@ -36,6 +36,18 @@
                     </button>
                     <span class="druk-copy-tip" role="status"></span>
                 </span>
+                <span class="druk-copy-wrap">
+                    <button type="button"
+                            class="druk-tool-btn"
+                            data-tiktok-share
+                            data-share-url="{{ $bookmarkUrl ?? url()->current() }}"
+                            data-share-title="{{ $bookmarkTitle ?? 'Gyalchi Sarshog' }}"
+                            aria-label="Share to TikTok">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.34 0 .66.06.96.16V9.01a6.34 6.34 0 0 0-.96-.08A6.33 6.33 0 0 0 3 15.26 6.33 6.33 0 0 0 9.33 21.6a6.33 6.33 0 0 0 6.34-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.76a4.85 4.85 0 0 1-.86-.07z"/></svg>
+                        <span>TikTok</span>
+                    </button>
+                    <span class="druk-copy-tip" role="status"></span>
+                </span>
             @endif
 
             <button type="button" class="druk-tool-btn" data-print-article aria-label="Print this article">

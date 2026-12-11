@@ -280,6 +280,7 @@ function newsroomSettingsAll(bool $refresh = false): array
         'rate_eur' => 'Nu. 100.32',
         'rate_last_synced_at' => '',
         'home_wire_count' => '3',
+        'nav_show_aboutus' => '1',
         'enable_footer_facebook' => '1',
         'footer_col4_mode' => 'facebook',
         'footer_fb_title_en' => 'Follow Us on Facebook',

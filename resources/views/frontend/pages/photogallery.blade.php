@@ -3,12 +3,19 @@
 @section('title', 'Photo Gallery — Druk Gi Khabar')
 
 @section('main_content')
+@php
+    $lang = session('druk_locale', 'dz');
+    $gKickerEn = newsroomSetting('gallery_kicker_en', 'VISUAL STORIES');
+    $gKickerDz = newsroomSetting('gallery_kicker_dz', 'པར་རིས་ལོ་རྒྱུས།');
+    $gTitleEn = newsroomSetting('gallery_title_en', 'Photo Gallery');
+    $gTitleDz = newsroomSetting('gallery_title_dz', 'པར་རིས་དང་ལོ་རྒྱུས།');
+@endphp
 <nav aria-label="Breadcrumb" class="druk-breadcrumb">
     <div class="druk-container">
         <ol>
-            <li><a href="{{ route('home') }}" style="color:var(--maroon);font-weight:700;">Home</a></li>
+            <li><a href="{{ route('home') }}" style="color:var(--maroon);font-weight:700;" data-en="Home" data-dz="མདུན་ཤོག">{{ $lang === 'dz' ? 'མདུན་ཤོག' : 'Home' }}</a></li>
             <li aria-hidden="true">/</li>
-            <li aria-current="page">Photo Gallery</li>
+            <li aria-current="page" data-en="{{ $gTitleEn }}" data-dz="{{ $gTitleDz }}">{{ $lang === 'dz' ? $gTitleDz : $gTitleEn }}</li>
         </ol>
     </div>
 </nav>
@@ -16,9 +23,9 @@
 <main class="druk-container" style="padding-block:2rem 3rem;">
     <div class="druk-section-head">
         <div>
-            <div class="druk-kicker">VISUAL STORIES</div>
-            <h2 class="druk-sec-title">Photo Gallery</h2>
-            <div class="druk-sec-dz">པར་རིས་དང་ལོ་རྒྱུས།</div>
+            <div class="druk-kicker" data-en="{{ $gKickerEn }}" data-dz="{{ $gKickerDz }}">{{ $lang === 'dz' ? $gKickerDz : $gKickerEn }}</div>
+            <h2 class="druk-sec-title" data-en="{{ $gTitleEn }}" data-dz="{{ $gTitleDz }}">{{ $lang === 'dz' ? $gTitleDz : $gTitleEn }}</h2>
+            <div class="druk-sec-dz" data-no-translate>{{ $gTitleDz }}</div>
         </div>
     </div>
 

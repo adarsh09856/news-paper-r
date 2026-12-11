@@ -341,6 +341,9 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function (){
         Route::get('/homepage', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'homepageIndex'])->name('homepage');
         Route::post('/homepage', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'homepageUpdate'])->name('homepage.update');
 
+        Route::get('/pages', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'pagesIndex'])->name('pages');
+        Route::post('/pages', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'pagesUpdate'])->name('pages.update');
+
         Route::get('/events', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'eventsIndex'])->name('events');
         Route::post('/events', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'eventsStore'])->name('events.store');
         Route::put('/events/{event}', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'eventsUpdate'])->name('events.update');

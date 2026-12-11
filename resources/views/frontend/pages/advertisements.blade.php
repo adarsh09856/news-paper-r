@@ -3,7 +3,15 @@
 @section('title', 'Advertisements & Partner Notices — Gyalchi Sarshog')
 
 @section('main_content')
-@php $lang = session('druk_locale', 'dz'); @endphp
+@php
+    $lang = session('druk_locale', 'dz');
+    $adsKickerEn = newsroomSetting('ads_page_kicker_en', 'COMMERCIAL DESK & PUBLIC NOTICES');
+    $adsKickerDz = newsroomSetting('ads_page_kicker_dz', 'ཚོང་བསྒྲགས་དང་གཞུང་འབྲེལ་ཁྲོམ་བསྒྲགས།');
+    $adsTitleEn = newsroomSetting('ads_page_title_en', 'Featured Advertisements & Tenders');
+    $adsTitleDz = newsroomSetting('ads_page_title_dz', 'ཚོང་བསྒྲགས་དང་ཁྲོམ་བསྒྲགས་ཁག');
+    $adsCtaEn = newsroomSetting('ads_page_cta_en', 'Book Ad Space');
+    $adsCtaDz = newsroomSetting('ads_page_cta_dz', 'ཚོང་བསྒྲགས་འཇོག་ནི།');
+@endphp
 <nav aria-label="Breadcrumb" class="druk-breadcrumb">
     <div class="druk-container">
         <ol>
@@ -17,15 +25,15 @@
 <main class="druk-container" style="padding-block:2rem 3rem;">
     <div class="druk-section-head">
         <div>
-            <div class="druk-kicker" data-en="COMMERCIAL DESK & PUBLIC NOTICES" data-dz="ཚོང་བསྒྲགས་དང་གཞུང་འབྲེལ་ཁྲོམ་བསྒྲགས།">
-                {{ $lang === 'dz' ? 'ཚོང་བསྒྲགས་དང་གཞུང་འབྲེལ་ཁྲོམ་བསྒྲགས།' : 'COMMERCIAL DESK & PUBLIC NOTICES' }}
+            <div class="druk-kicker" data-en="{{ $adsKickerEn }}" data-dz="{{ $adsKickerDz }}">
+                {{ $lang === 'dz' ? $adsKickerDz : $adsKickerEn }}
             </div>
-            <h1 class="druk-sec-title" data-en="Featured Advertisements &amp; Tenders" data-dz="ཚོང་བསྒྲགས་དང་ཁྲོམ་བསྒྲགས་ཁག">
-                {{ $lang === 'dz' ? 'ཚོང་བསྒྲགས་དང་ཁྲོམ་བསྒྲགས་ཁག' : 'Featured Advertisements & Tenders' }}
+            <h1 class="druk-sec-title" data-en="{{ $adsTitleEn }}" data-dz="{{ $adsTitleDz }}">
+                {{ $lang === 'dz' ? $adsTitleDz : $adsTitleEn }}
             </h1>
         </div>
-        <a href="{{ route('contactus') }}" class="druk-btn-maroon" data-en="Book Ad Space" data-dz="ཚོང་བསྒྲགས་འཇོག་ནི།">
-            {{ $lang === 'dz' ? 'ཚོང་བསྒྲགས་འཇོག་ནི།' : 'Book Ad Space' }}
+        <a href="{{ route('contactus') }}" class="druk-btn-maroon" data-en="{{ $adsCtaEn }}" data-dz="{{ $adsCtaDz }}">
+            {{ $lang === 'dz' ? $adsCtaDz : $adsCtaEn }}
         </a>
     </div>
 

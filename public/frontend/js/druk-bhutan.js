@@ -1086,12 +1086,12 @@
   var copyTimers = new WeakMap();
   var lastCopyMessage = '';
 
-  function reportCopyStatus(button, ok) {
+  function reportCopyStatus(button, ok, customMsg) {
     var tip = button.nextElementSibling;
     clearTimeout(copyTimers.get(button));
     button.removeAttribute('data-copied');
     button.removeAttribute('data-failed');
-    var msg = ok ? 'Copied' : 'Copy failed';
+    var msg = customMsg || (ok ? 'Copied' : 'Copy failed');
     if (msg === lastCopyMessage) msg += '\u00A0';
     lastCopyMessage = msg;
     if (tip) tip.textContent = '';
@@ -1104,7 +1104,7 @@
       button.removeAttribute('data-copied');
       button.removeAttribute('data-failed');
       if (tip) tip.textContent = '';
-    }, 2000));
+    }, 2400));
   }
 
   function legacyCopyText(text) {
@@ -1155,6 +1155,31 @@
       if (target) handleCopyCommand(btn, target);
     });
   }
+
+  /* TikTok Share Action (Copies link cleanly + launches native share sheet or TikTok) */
+  document.addEventListener('click', function (e) {
+    var ttBtn = e.target.closest('[data-tiktok-share]');
+    if (!ttBtn) return;
+    var url = ttBtn.getAttribute('data-share-url') || window.location.href;
+    var title = ttBtn.getAttribute('data-share-title') || document.title;
+    var ttMsg = activeLang === 'dz' ? 'འབྲེལ་ཐག་འདྲ་བཤུས་ཟིན — ཊིག་ཊོག་ནང་སྤེལ།' : 'Link copied for TikTok!';
+
+    var finishCopy = function (ok) {
+      reportCopyStatus(ttBtn, ok, ttMsg);
+    };
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(url).then(function () { finishCopy(true); }).catch(function () { finishCopy(legacyCopyText(url)); });
+    } else {
+      finishCopy(legacyCopyText(url));
+    }
+
+    if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
+      navigator.share({ title: title, text: title, url: url }).catch(function () {});
+    } else {
+      window.open('https://www.tiktok.com/upload', '_blank', 'noopener,noreferrer');
+    }
+  });
 
   /* 16. Smart Adaptive Aspect Framing Across Card, Lead, Video, Ad & e-Paper Media */
   var frameSelector = '.druk-card-media, .druk-desk-lead-img, .druk-video-mini-thumb, .druk-gallery-fig, .druk-epaper-cover, .druk-ad-slide-media, .druk-subtile-img, .druk-wire-thumb, .druk-bullet-thumb';
