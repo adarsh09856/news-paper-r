@@ -41,18 +41,26 @@ class NewsroomController extends Controller
         }
 
         $validated = $request->validate([
-            'target' => 'nullable|in:en',
+            'target' => 'nullable|in:en,dz',
             'texts' => 'required|array|min:1|max:30',
             'texts.*' => 'nullable|string|max:2000',
         ]);
 
-        // Direction is strictly Dzongkha -> English
-        $results = drukTranslateDzToEnBatch($validated['texts']);
+        $target = ($validated['target'] ?? 'en') === 'dz' ? 'dz' : 'en';
+        $results = drukAutoTranslateBatch($validated['texts'], $target);
 
         return response()->json([
             'ok' => true,
-            'target' => 'en',
+            'target' => $target,
             'translations' => $results,
+        ]);
+    }
+
+    public function liveRates(Request $request)
+    {
+        return response()->json([
+            'ok' => true,
+            'rates' => liveCurrencyRates($request->boolean('refresh', false)),
         ]);
     }
 

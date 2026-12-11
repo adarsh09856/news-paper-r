@@ -51,28 +51,33 @@
     </div>
 
     {{-- 2. Dynamic Ngultrum Markets & Weather --}}
+    @php $sideRates = liveCurrencyRates(); @endphp
     <div class="druk-rate-box">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.45rem;">
-            <strong style="font-size:0.78rem;letter-spacing:0.12em;color:var(--maroon);text-transform:uppercase;" data-en="NGULTRUM & VALLEYS" data-dz="དངུལ་ཀྲམ་དང་གནམ་གཤིས།">NGULTRUM &amp; VALLEYS</strong>
-            <span class="font-dz" style="font-size:0.76rem;color:var(--gold-ink);">དངུལ་ཀྲམ།</span>
+            <strong style="font-size:0.78rem;letter-spacing:0.12em;color:var(--maroon);text-transform:uppercase;" data-en="NGULTRUM & VALLEYS" data-dz="དངུལ་ཀྲམ་དང་གནམ་གཤིས།">{{ $lang === 'dz' ? 'དངུལ་ཀྲམ་དང་གནམ་གཤིས།' : 'NGULTRUM & VALLEYS' }}</strong>
+            <span class="font-dz" style="font-size:0.76rem;color:var(--gold-ink);" data-no-translate>དངུལ་ཀྲམ།</span>
         </div>
-        <div class="druk-rate-row"><span>{{ newsroomSetting('rate_usd_label', '1 USD ⇄ BTN') }}</span><strong>{{ newsroomSetting('rate_usd', 'Nu. 84.40') }}</strong></div>
-        <div class="druk-rate-row"><span>{{ newsroomSetting('rate_inr_label', '1 INR ⇄ BTN') }}</span><strong>{{ newsroomSetting('rate_inr', 'Nu. 1.00') }}</strong></div>
-        <div class="druk-rate-row"><span>{{ newsroomSetting('rate_eur_label', '1 EUR ⇄ BTN') }}</span><strong>{{ newsroomSetting('rate_eur', 'Nu. 89.20') }}</strong></div>
-        <div class="druk-rate-row"><span>☀ Thimphu / Paro</span><strong>{{ newsroomSetting('weather_thimphu', '8°C') }} • {{ newsroomSetting('weather_paro', '9°C') }}</strong></div>
+        <div class="druk-rate-row"><span>{{ $sideRates['usd_label'] }}</span><strong data-no-translate>{{ $sideRates['usd'] }}</strong></div>
+        <div class="druk-rate-row"><span>{{ $sideRates['inr_label'] }}</span><strong data-no-translate>{{ $sideRates['inr'] }}</strong></div>
+        <div class="druk-rate-row"><span>{{ $sideRates['eur_label'] }}</span><strong data-no-translate>{{ $sideRates['eur'] }}</strong></div>
+        <div class="druk-rate-row"><span>☀ Thimphu / Paro</span><strong data-no-translate>{{ newsroomSetting('weather_thimphu', '8°C') }} • {{ newsroomSetting('weather_paro', '9°C') }}</strong></div>
     </div>
 
     {{-- 3. Live Reader Poll --}}
     @if(newsroomFeature('enable_reader_polls', true) && $sidePoll && $sidePoll->options->isNotEmpty())
         @php $sideTotalVotes = max(1, (int) $sidePoll->options->sum('votes_count')); @endphp
         <div class="druk-poll-box">
-            <div style="font-size:0.7rem;font-weight:900;letter-spacing:0.14em;color:var(--maroon);" data-en="{{ $sidePoll->kicker ?: 'READER POLL' }}" data-dz="ཀློག་མི་དྲི་བ།">{{ $lang === 'dz' ? 'ཀློག་མི་དྲི་བ།' : ($sidePoll->kicker ?: 'READER POLL') }}</div>
-            <h3 class="font-display" style="font-size:1.1rem;margin:0.35rem 0 0.65rem;" data-en="{{ $sidePoll->question }}" data-dz="{{ $sidePoll->dzongkha_question ?: $sidePoll->question }}">{{ $lang === 'dz' && !empty($sidePoll->dzongkha_question) ? $sidePoll->dzongkha_question : $sidePoll->question }}</h3>
+            <div style="font-size:0.7rem;font-weight:900;letter-spacing:0.14em;color:var(--maroon);" data-en="{{ $sidePoll->kicker ?: 'READER POLL' }}" data-dz="ཀློག་མཁན་འདྲི་བ།">{{ $lang === 'dz' ? 'ཀློག་མཁན་འདྲི་བ།' : ($sidePoll->kicker ?: 'READER POLL') }}</div>
+            <h3 class="font-display" style="font-size:1.1rem;margin:0.35rem 0 0.65rem;" data-voice-translate data-en="{{ $sidePoll->question }}" data-dz="{{ $sidePoll->dzongkha_question ?: $sidePoll->question }}">{{ $lang === 'dz' && !empty($sidePoll->dzongkha_question) ? $sidePoll->dzongkha_question : $sidePoll->question }}</h3>
             @foreach($sidePoll->options as $opt)
-                @php $pct = round(($opt->votes_count / $sideTotalVotes) * 100); @endphp
+                @php
+                    $pct = round(($opt->votes_count / $sideTotalVotes) * 100);
+                    $optDz = !empty($opt->dzongkha_label) ? trim((string) $opt->dzongkha_label) : '';
+                    $hasOptDz = $optDz !== '' && preg_match('/[\x{0F00}-\x{0FFF}]/u', $optDz);
+                @endphp
                 <div>
                     <button type="button" class="druk-poll-opt" data-poll-id="{{ $sidePoll->id }}" data-poll-option="{{ $opt->id }}">
-                        <span data-en="{{ $opt->label }}" data-dz="{{ $opt->dzongkha_label ?: $opt->label }}">{{ ($lang === 'dz' && !empty($opt->dzongkha_label)) ? $opt->dzongkha_label : $opt->label }}</span>
+                        <span data-voice-translate data-en="{{ $opt->label }}" data-dz="{{ $hasOptDz ? $optDz : $opt->label }}">{{ ($hasOptDz && $lang === 'dz') ? $optDz : $opt->label }}</span>
                         <span data-poll-pct style="font-size:0.74rem;font-weight:800;">{{ $pct }}%</span>
                     </button>
                     <div class="druk-poll-bar"><div class="druk-poll-bar-fill" data-poll-bar="{{ $opt->id }}" style="width:{{ $pct }}%;"></div></div>

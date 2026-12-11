@@ -57,8 +57,12 @@
                             str_contains($socKey, 'youtube') => 'youtube',
                             default => 'default',
                         };
+                        $socUrl = trim((string) ($soc->url ?? ''));
+                        if ($brand === 'facebook' && ($socUrl === '' || rtrim($socUrl, '/') === 'https://www.facebook.com')) {
+                            $socUrl = newsroomSetting('footer_fb_page_url', 'https://www.facebook.com/gyalchisarshog') ?: $socUrl;
+                        }
                     @endphp
-                    <a href="{{ $soc->url ?: '#' }}"
+                    <a href="{{ $socUrl ?: '#' }}"
                        target="_blank"
                        rel="noopener noreferrer"
                        class="druk-social-circle"
@@ -100,32 +104,107 @@
             </ul>
         </div>
 
-        <div id="newsletter">
+        <div id="footer-community">
             @php
+                $col4Mode = newsroomSetting('footer_col4_mode', 'facebook');
+                $showFacebookFeed = newsroomFeature('enable_footer_facebook', true) && in_array($col4Mode, ['facebook', 'both'], true);
+                $showNewsletterBox = in_array($col4Mode, ['newsletter', 'both'], true);
+                $fbTitleEn = newsroomSetting('footer_fb_title_en', 'Follow Us on Facebook');
+                $fbTitleDz = newsroomSetting('footer_fb_title_dz', 'ཕེསི་བུག་ཐད་སྟོན།');
+                $fbPageName = newsroomSetting('footer_fb_page_name', 'Gyalchi Sarshog Weekly');
+                $fbHandle = newsroomSetting('footer_fb_handle', '@gyalchisarshog');
+                $fbPageUrl = trim((string) newsroomSetting('footer_fb_page_url', ''));
+                if ($fbPageUrl === '') {
+                    $fbSoc = collect($socialItems ?? [])->first(fn ($s) => str_contains(strtolower(($s->icon_code ?? '') . ($s->url ?? '')), 'facebook'));
+                    $fbPageUrl = $fbSoc->url ?? 'https://www.facebook.com/';
+                }
+                $fbEmbedEnabled = newsroomFeature('footer_fb_embed_enabled', false);
+                $fbPostsCount = max(2, min(5, (int) newsroomSetting('footer_fb_posts_count', 3)));
+                $fbFeedPosts = breakingnews()->take($fbPostsCount);
                 $nlTitleEn = newsroomSetting('footer_newsletter_title_en', 'Morning Newsletter');
                 $nlTitleDz = newsroomSetting('footer_newsletter_title_dz', 'དྲོ་པའི་གསར་འཕྲིན།');
                 $nlDescEn = newsroomSetting('footer_newsletter_desc_en', 'A short bilingual briefing, every weekday morning from Thimphu.');
                 $nlDescDz = newsroomSetting('footer_newsletter_desc_dz', 'ཐིམ་ཕུག་ལས་ བདུན་ཕྲག་ཨ་རྟག་ར་ དྲོ་པ་སྐད་གཉིས་གནས་ཚུལ་མདོར་བསྡུས།');
             @endphp
-            <h4 style="font-weight:700;color:#FFFFFF;font-size:0.9rem;margin:0;" data-en="{{ $nlTitleEn }}" data-dz="{{ $nlTitleDz }}">{{ $lang === 'dz' ? $nlTitleDz : $nlTitleEn }}</h4>
-            <p style="font-size:0.86rem;color:rgba(255,255,255,0.74);margin:0.65rem 0 0;" data-en="{{ $nlDescEn }}" data-dz="{{ $nlDescDz }}">{{ $lang === 'dz' ? $nlDescDz : $nlDescEn }}</p>
-            @if(newsroomFeature('enable_newsletter', true))
-                <form id="druk-newsletter-form" action="{{ route('subscribe.post') }}" method="POST" style="display:flex;margin-top:0.85rem;">
-                    @csrf
-                    <label for="newsletter-email" class="visually-hidden">Email address</label>
-                    <input type="email"
-                           id="newsletter-email"
-                           name="email"
-                           required
-                           data-en-placeholder="Email address"
-                           data-dz-placeholder="གློག་འཕྲིན་ཁ་བྱང་།"
-                           placeholder="Email address"
-                           style="min-width:0;flex:1;min-height:44px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.22);border-radius:0.25rem 0 0 0.25rem;padding:0.55rem 0.8rem;color:#FFFFFF;font-size:max(1rem, 0.86rem);">
-                    <button type="submit" style="background:var(--gold);color:#1A120E;border:0;padding-inline:0.95rem;font-weight:800;font-size:0.85rem;border-radius:0 0.25rem 0.25rem 0;cursor:pointer;" data-en="Join" data-dz="འཛུལ་ཞུགས།">{{ $lang === 'dz' ? 'འཛུལ་ཞུགས།' : 'Join' }}</button>
-                </form>
-                <div id="druk-newsletter-status" role="status" aria-live="polite" hidden style="font-size:0.78rem;margin-top:0.5rem;"></div>
-            @else
-                <p style="font-size:0.78rem;color:rgba(255,255,255,0.5);margin-top:0.5rem;">Newsletter signups are paused by newsroom administration.</p>
+
+            @if($showFacebookFeed)
+                <h4 style="font-weight:700;color:#FFFFFF;font-size:0.9rem;margin:0 0 0.65rem;" data-en="{{ $fbTitleEn }}" data-dz="{{ $fbTitleDz }}">
+                    {{ $lang === 'dz' ? $fbTitleDz : $fbTitleEn }}
+                </h4>
+                <div class="druk-fb-card" data-fb-url="{{ $fbPageUrl }}" data-fb-embed="{{ $fbEmbedEnabled ? '1' : '0' }}">
+                    <div class="druk-fb-head">
+                        <div class="druk-fb-brand">
+                            <span class="druk-fb-icon" aria-hidden="true">f</span>
+                            <div style="min-width:0;">
+                                <strong class="druk-fb-name">{{ $fbPageName }}</strong>
+                                <span class="druk-fb-handle">{{ $fbHandle }}</span>
+                            </div>
+                        </div>
+                        <a href="{{ $fbPageUrl }}" target="_blank" rel="noopener noreferrer" class="druk-fb-follow" data-en="Follow ↗" data-dz="རྗེས་འཇུག ↗">
+                            {{ $lang === 'dz' ? 'རྗེས་འཇུག ↗' : 'Follow ↗' }}
+                        </a>
+                    </div>
+
+                    @if($fbEmbedEnabled)
+                        <div class="druk-fb-iframe-slot" data-fb-lazy-iframe="https://www.facebook.com/plugins/page.php?href={{ urlencode($fbPageUrl) }}&tabs=timeline&width=320&height=210&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false">
+                            <span class="druk-fb-loading" data-en="Loading Facebook feed…" data-dz="ཕེསི་བུག་གནས་ཚུལ་མངོན་བཞིན་པ།">
+                                {{ $lang === 'dz' ? 'ཕེསི་བུག་གནས་ཚུལ་མངོན་བཞིན་པ།' : 'Loading Facebook feed…' }}
+                            </span>
+                        </div>
+                    @endif
+
+                    <div class="druk-fb-posts">
+                        @foreach($fbFeedPosts as $fbItem)
+                            @php
+                                $fbSlug = !empty($fbItem->news_categoryslug) ? strtolower($fbItem->news_categoryslug) : 'national-news';
+                                $fbHref = Route::has($fbSlug . '.details')
+                                    ? route($fbSlug . '.details', ['id' => $fbItem->id, 'slug' => \Illuminate\Support\Str::slug($fbItem->title)])
+                                    : url('/');
+                                $fbImg = asset(primaryArticleImage($fbItem->image, 'public/uploads/images/bhutan/hero-dzong.webp'));
+                            @endphp
+                            <a href="{{ $fbHref }}" class="druk-fb-post">
+                                <img src="{{ $fbImg }}" alt="{{ $fbItem->title }}" width="48" height="36" loading="lazy" decoding="async">
+                                <div style="min-width:0;flex:1;">
+                                    <span class="druk-fb-meta">{{ $fbItem->date ? date('d M', strtotime($fbItem->date)) : 'NOW' }} • Facebook</span>
+                                    <p class="druk-fb-title" data-en="{{ \Illuminate\Support\Str::limit($fbItem->title, 58) }}" data-dz="{{ \Illuminate\Support\Str::limit($fbItem->dzongkha_title ?: $fbItem->title, 58) }}">
+                                        {{ ($lang === 'dz' && !empty($fbItem->dzongkha_title)) ? \Illuminate\Support\Str::limit($fbItem->dzongkha_title, 58) : \Illuminate\Support\Str::limit($fbItem->title, 58) }}
+                                    </p>
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+
+                    <div class="druk-fb-foot">
+                        <a href="{{ $fbPageUrl }}" target="_blank" rel="noopener noreferrer" data-en="Open Page Timeline on Facebook →" data-dz="ཕེསི་བུག་ཤོག་ལེབ་ལྟ་བ། →">
+                            {{ $lang === 'dz' ? 'ཕེསི་བུག་ཤོག་ལེབ་ལྟ་བ། →' : 'Open Page Timeline on Facebook →' }}
+                        </a>
+                    </div>
+                </div>
+            @endif
+
+            @if($showNewsletterBox)
+                <div id="newsletter" style="{{ $showFacebookFeed ? 'margin-top:1.1rem;' : '' }}">
+                    <h4 style="font-weight:700;color:#FFFFFF;font-size:0.9rem;margin:0;" data-en="{{ $nlTitleEn }}" data-dz="{{ $nlTitleDz }}">{{ $lang === 'dz' ? $nlTitleDz : $nlTitleEn }}</h4>
+                    <p style="font-size:0.86rem;color:rgba(255,255,255,0.74);margin:0.65rem 0 0;" data-en="{{ $nlDescEn }}" data-dz="{{ $nlDescDz }}">{{ $lang === 'dz' ? $nlDescDz : $nlDescEn }}</p>
+                    @if(newsroomFeature('enable_newsletter', true))
+                        <form id="druk-newsletter-form" action="{{ route('subscribe.post') }}" method="POST" style="display:flex;margin-top:0.85rem;">
+                            @csrf
+                            <label for="newsletter-email" class="visually-hidden">Email address</label>
+                            <input type="email"
+                                   id="newsletter-email"
+                                   name="email"
+                                   required
+                                   data-en-placeholder="Email address"
+                                   data-dz-placeholder="གློག་འཕྲིན་ཁ་བྱང་།"
+                                   placeholder="Email address"
+                                   style="min-width:0;flex:1;min-height:44px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.22);border-radius:0.25rem 0 0 0.25rem;padding:0.55rem 0.8rem;color:#FFFFFF;font-size:max(1rem, 0.86rem);">
+                            <button type="submit" style="background:var(--gold);color:#1A120E;border:0;padding-inline:0.95rem;font-weight:800;font-size:0.85rem;border-radius:0 0.25rem 0.25rem 0;cursor:pointer;" data-en="Join" data-dz="འཛུལ་ཞུགས།">{{ $lang === 'dz' ? 'འཛུལ་ཞུགས།' : 'Join' }}</button>
+                        </form>
+                        <div id="druk-newsletter-status" role="status" aria-live="polite" hidden style="font-size:0.78rem;margin-top:0.5rem;"></div>
+                    @else
+                        <p style="font-size:0.78rem;color:rgba(255,255,255,0.5);margin-top:0.5rem;">Newsletter signups are paused by newsroom administration.</p>
+                    @endif
+                </div>
             @endif
         </div>
     </div>

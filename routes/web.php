@@ -71,6 +71,7 @@ Route::get('/notifications/feed',[NewsroomController::class,'notificationsFeed']
 Route::post('/notifications/mark-read',[NewsroomController::class,'notificationsMarkRead'])->name('notifications.read');
 Route::get('/visitors/stats',[NewsroomController::class,'visitorsStats'])->name('visitors.stats');
 Route::post('/visitors/ping',[NewsroomController::class,'visitorsPing'])->name('visitors.ping');
+Route::get('/markets/rates',[NewsroomController::class,'liveRates'])->name('markets.rates');
 Route::get('/epaper/subscribe',[NewsroomController::class,'epaperSubscribeIndex'])->name('epaper.subscribe');
 Route::post('/epaper/subscribe-request',[NewsroomController::class,'epaperSubscribeStore'])->name('epaper.subscribe.store');
 Route::post('/epaper/subscriber-access',[NewsroomController::class,'epaperSubscriberVerify'])->name('epaper.subscriber.access');
@@ -335,6 +336,7 @@ Route::prefix('admin')->middleware('auth')->name('admin.')->group(function (){
     Route::group(['middleware' => ['role:super-admin,admin,editor'], 'prefix' => 'newsroom', 'as' => 'newsroom.'], function () {
         Route::get('/settings', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'settingsIndex'])->name('settings');
         Route::post('/settings', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'settingsUpdate'])->name('settings.update');
+        Route::post('/rates-sync', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'syncLiveRates'])->name('rates.sync');
 
         Route::get('/homepage', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'homepageIndex'])->name('homepage');
         Route::post('/homepage', [\App\Http\Controllers\Admin\DrukNewsroomController::class, 'homepageUpdate'])->name('homepage.update');

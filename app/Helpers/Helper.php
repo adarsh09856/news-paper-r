@@ -271,8 +271,27 @@ function newsroomSettingsAll(bool $refresh = false): array
         'weather_punakha' => '14°C',
         'weather_bumthang' => '5°C',
         'weather_condition' => 'Clear morning',
+        'rate_auto_sync' => '1',
+        'rate_usd_label' => '1 USD ⇄ BTN',
+        'rate_inr_label' => '1 INR ⇄ BTN (Pegged)',
+        'rate_eur_label' => '1 EUR ⇄ BTN',
+        'rate_usd' => 'Nu. 92.84',
+        'rate_inr' => 'Nu. 1.00',
+        'rate_eur' => 'Nu. 100.32',
+        'rate_last_synced_at' => '',
+        'home_wire_count' => '3',
+        'enable_footer_facebook' => '1',
+        'footer_col4_mode' => 'facebook',
+        'footer_fb_title_en' => 'Follow Us on Facebook',
+        'footer_fb_title_dz' => 'ཕེསི་བུག་ཐད་སྟོན།',
+        'footer_fb_page_name' => 'Gyalchi Sarshog Weekly',
+        'footer_fb_handle' => '@gyalchisarshog',
+        'footer_fb_page_url' => 'https://www.facebook.com/gyalchisarshog',
+        'footer_fb_embed_enabled' => '0',
+        'footer_fb_posts_count' => '3',
         'editor_name' => 'Dorji Wangchuk',
         'editor_role' => 'Editor-in-Chief',
+        'editor_role_dz' => 'རྩོམ་སྒྲིག་འགོ་འཛིན།',
         'editor_initial' => 'D',
         'editor_title' => 'A paper that listens first',
         'editor_quote' => '“Good journalism begins in the village, the classroom and the market — not only in the capital.”',
@@ -437,10 +456,16 @@ function activePoll()
     $loaded = true;
     try {
         if (drukHasTable('polls') && drukHasTable('poll_options')) {
-            return $cache = \App\Models\Poll::with('options')
+            $poll = \App\Models\Poll::with('options')
                 ->where('is_active', true)
                 ->latest('id')
                 ->first();
+            if (! $poll) {
+                $poll = \App\Models\Poll::with('options')
+                    ->latest('id')
+                    ->first();
+            }
+            return $cache = $poll;
         }
     } catch (Throwable) {
         return null;
@@ -898,15 +923,248 @@ function drukTranslateHtmlDzToEn(string $html): string
     return implode("\n", $htmlOut);
 }
 
+function drukOfficialEnToDzDictionary(): array
+{
+    return [
+        'Reader Voices' => 'ཀློག་པ་པོའི་བསམ་འཆར།',
+        'Reader Voice' => 'ཀློག་པ་པོའི་བསམ་འཆར།',
+        'Reader Poll' => 'ཀློག་མཁན་འདྲི་བ།',
+        'READER POLL' => 'ཀློག་མཁན་འདྲི་བ།',
+        'Opinion Message' => 'བསམ་འཆར་གནས་འཕྲིན།',
+        'Editor-in-Chief' => 'རྩོམ་སྒྲིག་འགོ་འཛིན།',
+        'Chief Opinion Columnist' => 'བསམ་འཆར་རྩོམ་སྒྲིག་གཙོ་འཛིན།',
+        'Editor’s reply' => 'རྩོམ་སྒྲིག་པའི་ལན་གསལ།',
+        'Valley walks & heritage trails' => 'རང་ལུགས་ལམ་འགྲུལ་དང་སྲོལ་རྒྱུན་ས་ཁོངས།',
+        'Local food & family kitchens' => 'རང་ལུགས་བཟའ་བཏུང་དང་ཁྱིམ་ཚང་ཐབ་ཚང་།',
+        'Arts, books & young makers' => 'སྒྱུ་རྩལ་དང་ཀི་དེབ་ དེ་ལས་ན་གཞོན་ལག་ཤེས་པ།',
+        'Digital & Print e-Paper Coverage' => 'གློག་རིག་དང་དཔར་སྐྲུན་ཚགས་པར་གནས་ཚུལ།',
+        'Parliament, Pay Revision & Civic Policy' => 'སྤྱི་ཚོགས་དང་དངུལ་ཕོགས་སྲིད་བྱུས།',
+        'Gelephu Mindfulness City & Economy' => 'དགེ་ལེགས་ཕུག་དྲན་ཤེས་ཁྲོམ་ཚོགས་དང་དཔལ་འབྱོར།',
+        'Dzongkhag & Rural Infrastructure' => 'རྫོང་ཁག་དང་གཡུས་ཚན་ཡར་རྒྱས།',
+    ];
+}
+
+function drukTranslateEnToDzBatch(array $texts): array
+{
+    $dictionary = drukOfficialEnToDzDictionary();
+    $parsed = [];
+    $resolved = [];
+    $missingChunks = [];
+
+    foreach ($texts as $idx => $raw) {
+        $text = (string) $raw;
+        if (! preg_match('/^(\s*)(.*?)(\s*)$/us', $text, $ws)) {
+            $parsed[$idx] = ['passthrough' => $text];
+            continue;
+        }
+        $lead = $ws[1];
+        $core = trim($ws[2]);
+        $trail = $ws[3];
+
+        if ($core === '' || ! preg_match('/[A-Za-z]/', $core) || preg_match('/[\x{0F00}-\x{0FFF}]/u', $core)) {
+            $parsed[$idx] = ['passthrough' => $text];
+            continue;
+        }
+        if (filter_var($core, FILTER_VALIDATE_EMAIL) || str_starts_with($core, 'http://') || str_starts_with($core, 'https://')) {
+            $parsed[$idx] = ['passthrough' => $text];
+            continue;
+        }
+
+        if (isset($dictionary[$core])) {
+            $parsed[$idx] = ['exact' => $lead . $dictionary[$core] . $trail];
+            continue;
+        }
+
+        $chunk = mb_strlen($core) > 400 ? mb_substr($core, 0, 400) : $core;
+        $cacheKey = 'druk_en2dz_v1_' . md5($chunk);
+        $cached = \Illuminate\Support\Facades\Cache::get($cacheKey);
+        if (is_string($cached) && $cached !== '') {
+            $resolved[$cacheKey] = $cached;
+        } else {
+            $missingChunks[$cacheKey] = $chunk;
+        }
+
+        $parsed[$idx] = [
+            'lead' => $lead,
+            'trail' => $trail,
+            'key' => $cacheKey,
+            'source' => $chunk,
+        ];
+    }
+
+    foreach (array_chunk($missingChunks, 6, true) as $wave) {
+        try {
+            $responses = \Illuminate\Support\Facades\Http::pool(function (\Illuminate\Http\Client\Pool $pool) use ($wave) {
+                foreach ($wave as $cacheKey => $chunkText) {
+                    $pool->as($cacheKey)
+                        ->timeout(6)
+                        ->get('https://api.mymemory.translated.net/get', [
+                            'q' => $chunkText,
+                            'langpair' => 'en|dz',
+                            'de' => 'newsroom@drukgikhabar.bt',
+                        ]);
+                }
+            });
+
+            foreach ($wave as $cacheKey => $chunkText) {
+                $resp = $responses[$cacheKey] ?? null;
+                if ($resp instanceof \Illuminate\Http\Client\Response && $resp->successful()) {
+                    $json = $resp->json();
+                    $translated = trim((string) ($json['responseData']['translatedText'] ?? ''));
+                    $status = (int) ($json['responseStatus'] ?? 0);
+                    if ($status === 200 && $translated !== '' && preg_match('/[\x{0F00}-\x{0FFF}]/u', $translated) && ! str_contains(strtoupper($translated), 'MYMEMORY WARNING')) {
+                        $sanitized = drukSanitizeDzongkhaText($translated);
+                        \Illuminate\Support\Facades\Cache::put($cacheKey, $sanitized, now()->addDays(30));
+                        $resolved[$cacheKey] = $sanitized;
+                    }
+                }
+            }
+        } catch (Throwable) {
+            // Preserve original text silently if upstream translator is unreachable
+        }
+    }
+
+    $results = [];
+    foreach ($parsed as $item) {
+        if (array_key_exists('passthrough', $item)) {
+            $results[] = $item['passthrough'];
+            continue;
+        }
+        if (array_key_exists('exact', $item)) {
+            $results[] = $item['exact'];
+            continue;
+        }
+        $out = $resolved[$item['key']] ?? $item['source'];
+        $results[] = $item['lead'] . $out . $item['trail'];
+    }
+
+    return $results;
+}
+
 function drukAutoTranslateBatch(array $texts, string $target = 'en'): array
 {
-    // Enforce corrected direction: Dzongkha -> English only
+    if ($target === 'dz') {
+        return drukTranslateEnToDzBatch($texts);
+    }
     return drukTranslateDzToEnBatch($texts);
 }
 
 function drukAutoTranslate(string $text, string $target = 'en'): string
 {
+    if ($target === 'dz') {
+        return drukTranslateEnToDzBatch([$text])[0] ?? $text;
+    }
     return drukTranslateDzToEn($text);
+}
+
+function liveCurrencyRates(bool $forceRefresh = false): array
+{
+    $autoSync = newsroomFeature('rate_auto_sync', true);
+    $fallback = [
+        'auto' => $autoSync,
+        'usd_label' => newsroomSetting('rate_usd_label', '1 USD ⇄ BTN'),
+        'inr_label' => newsroomSetting('rate_inr_label', '1 INR ⇄ BTN (Pegged)'),
+        'eur_label' => newsroomSetting('rate_eur_label', '1 EUR ⇄ BTN'),
+        'usd' => newsroomSetting('rate_usd', 'Nu. 92.84'),
+        'inr' => newsroomSetting('rate_inr', 'Nu. 1.00'),
+        'eur' => newsroomSetting('rate_eur', 'Nu. 100.32'),
+        'source' => 'Newsroom Manual',
+        'synced_at' => (string) newsroomSetting('rate_last_synced_at', ''),
+    ];
+
+    if (! $autoSync) {
+        return $fallback;
+    }
+
+    $cacheKey = 'druk_live_fx_rates_v1';
+    if (! $forceRefresh) {
+        $cached = \Illuminate\Support\Facades\Cache::get($cacheKey);
+        if (is_array($cached) && ! empty($cached['usd'])) {
+            return array_merge($fallback, $cached);
+        }
+    }
+
+    $fetched = null;
+    try {
+        $resp = \Illuminate\Support\Facades\Http::timeout(4)->acceptJson()->get('https://open.er-api.com/v6/latest/USD');
+        if ($resp->successful()) {
+            $rates = $resp->json('rates');
+            if (is_array($rates) && ! empty($rates['EUR'])) {
+                $btnPerUsd = (float) ($rates['BTN'] ?? $rates['INR'] ?? 0);
+                $eurPerUsd = (float) $rates['EUR'];
+                if ($btnPerUsd > 10 && $eurPerUsd > 0) {
+                    $fetched = [
+                        'usd' => 'Nu. ' . number_format($btnPerUsd, 2),
+                        'inr' => 'Nu. 1.00',
+                        'eur' => 'Nu. ' . number_format($btnPerUsd / $eurPerUsd, 2),
+                        'source' => 'Live FX Auto',
+                        'synced_at' => now()->format('d M Y, H:i'),
+                    ];
+                }
+            }
+        }
+    } catch (Throwable) {
+        // Fallback below
+    }
+
+    if (! $fetched) {
+        try {
+            $resp2 = \Illuminate\Support\Facades\Http::timeout(4)->acceptJson()->get('https://api.frankfurter.app/latest', [
+                'from' => 'USD',
+                'to' => 'INR,EUR',
+            ]);
+            if ($resp2->successful()) {
+                $rates2 = $resp2->json('rates');
+                if (is_array($rates2) && ! empty($rates2['INR']) && ! empty($rates2['EUR'])) {
+                    $btnPerUsd = (float) $rates2['INR'];
+                    $eurPerUsd = (float) $rates2['EUR'];
+                    if ($btnPerUsd > 10 && $eurPerUsd > 0) {
+                        $fetched = [
+                            'usd' => 'Nu. ' . number_format($btnPerUsd, 2),
+                            'inr' => 'Nu. 1.00',
+                            'eur' => 'Nu. ' . number_format($btnPerUsd / $eurPerUsd, 2),
+                            'source' => 'Live FX Auto',
+                            'synced_at' => now()->format('d M Y, H:i'),
+                        ];
+                    }
+                }
+            }
+        } catch (Throwable) {
+            // Preserve last known rate safely
+        }
+    }
+
+    if ($fetched) {
+        \Illuminate\Support\Facades\Cache::put($cacheKey, $fetched, now()->addHours(4));
+        \Illuminate\Support\Facades\Cache::forever('druk_live_fx_last_good', $fetched);
+        try {
+            if (drukHasTable('newsroom_settings')) {
+                \App\Models\NewsroomSetting::updateOrCreate(['key' => 'rate_usd'], ['value' => $fetched['usd'], 'group_name' => 'weather']);
+                \App\Models\NewsroomSetting::updateOrCreate(['key' => 'rate_inr'], ['value' => $fetched['inr'], 'group_name' => 'weather']);
+                \App\Models\NewsroomSetting::updateOrCreate(['key' => 'rate_eur'], ['value' => $fetched['eur'], 'group_name' => 'weather']);
+                \App\Models\NewsroomSetting::updateOrCreate(['key' => 'rate_last_synced_at'], ['value' => $fetched['synced_at'], 'group_name' => 'weather']);
+                newsroomSettingsAll(true);
+            }
+        } catch (Throwable) {
+        }
+        return array_merge($fallback, $fetched);
+    }
+
+    $lastGood = \Illuminate\Support\Facades\Cache::get('druk_live_fx_last_good');
+    if (is_array($lastGood) && ! empty($lastGood['usd'])) {
+        \Illuminate\Support\Facades\Cache::put($cacheKey, $lastGood, now()->addMinutes(30));
+        return array_merge($fallback, $lastGood);
+    }
+
+    \Illuminate\Support\Facades\Cache::put($cacheKey, [
+        'usd' => $fallback['usd'],
+        'inr' => $fallback['inr'],
+        'eur' => $fallback['eur'],
+        'source' => 'Live FX Cached',
+        'synced_at' => $fallback['synced_at'],
+    ], now()->addMinutes(15));
+
+    return $fallback;
 }
 
 function createNewsroomNotification(array $attrs)

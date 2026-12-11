@@ -288,17 +288,24 @@ class GyalchiFiveEditionsSeeder extends Seeder
             }
         }
 
-        // 5. Ensure Reader Poll options carry Dzongkha labels too
-        $activePoll = Poll::with('options')->where('is_active', true)->latest('id')->first();
+        // 5. Ensure Reader Poll options carry Dzongkha labels too & Poll #1 is active
+        $activePoll = Poll::with('options')->where('is_active', true)->latest('id')->first()
+            ?: Poll::with('options')->latest('id')->first();
         if ($activePoll) {
+            if (! $activePoll->is_active) {
+                $activePoll->update(['is_active' => true]);
+            }
             $pollDzDefaults = [
+                'Valley walks & heritage trails' => 'རང་ལུགས་ལམ་འགྲུལ་དང་སྲོལ་རྒྱུན་ས་ཁོངས།',
+                'Local food & family kitchens' => 'རང་ལུགས་བཟའ་བཏུང་དང་ཁྱིམ་ཚང་ཐབ་ཚང་།',
+                'Arts, books & young makers' => 'སྒྱུ་རྩལ་དང་ཀི་དེབ་ དེ་ལས་ན་གཞོན་ལག་ཤེས་པ།',
                 'Digital & Print e-Paper Coverage' => 'གློག་རིག་དང་དཔར་སྐྲུན་ཚགས་པར་གནས་ཚུལ།',
                 'Parliament, Pay Revision & Civic Policy' => 'སྤྱི་ཚོགས་དང་དངུལ་ཕོགས་སྲིད་བྱུས།',
                 'Gelephu Mindfulness City & Economy' => 'དགེ་ལེགས་ཕུག་དྲན་ཤེས་ཁྲོམ་ཚོགས་དང་དཔལ་འབྱོར།',
                 'Dzongkhag & Rural Infrastructure' => 'རྫོང་ཁག་དང་གཡུས་ཚན་ཡར་རྒྱས།',
             ];
             foreach ($activePoll->options as $opt) {
-                if (empty($opt->dzongkha_label)) {
+                if (empty($opt->dzongkha_label) || ! preg_match('/[\x{0F00}-\x{0FFF}]/u', (string) $opt->dzongkha_label)) {
                     $opt->dzongkha_label = $pollDzDefaults[$opt->label] ?? $opt->label;
                     $opt->save();
                 }

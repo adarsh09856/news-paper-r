@@ -74,6 +74,8 @@
                                         'enable_live_video' => 'Dark Live Video & 4-Video Showcase',
                                         'enable_reader_comments' => 'Article Detail Reader Comment Threads',
                                         'enable_newsletter' => 'Morning Newsletter Signups',
+                                        'enable_footer_facebook' => 'Footer Facebook Feed Card',
+                                        'rate_auto_sync' => 'Automatic Live FX Currency Rates (BTN)',
                                         'enable_article_reading_tools' => 'Article Progress Bar, Read Time, Font Size & Bookmark',
                                         'enable_article_share' => 'Article Social Share & Copy Link Toolbar',
                                         'enable_article_author_box' => 'Article Author / Correspondent Profile Box',

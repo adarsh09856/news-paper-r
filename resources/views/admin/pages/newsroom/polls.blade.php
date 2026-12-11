@@ -69,7 +69,10 @@
                                     <div class="d-flex justify-content-between align-items-start">
                                         <div>
                                             <span class="badge badge-{{ $poll->is_active ? 'success' : 'secondary' }}">{{ $poll->is_active ? 'ACTIVE LIVE' : 'ARCHIVED' }}</span>
-                                            <h5 class="font-weight-bold mt-2 mb-1">{{ $poll->question }}</h5>
+                                            <h5 class="font-weight-bold mt-2 mb-0">{{ $poll->question }}</h5>
+                                            @if(!empty($poll->dzongkha_question))
+                                                <div class="small text-muted mt-1">{{ $poll->dzongkha_question }}</div>
+                                            @endif
                                         </div>
                                         <div class="d-flex" style="gap:0.3rem;">
                                             <button type="button"
@@ -100,7 +103,7 @@
                                         @foreach($poll->options as $o)
                                             @php $pct = round(($o->votes_count / $sumVotes) * 100); @endphp
                                             <div class="small d-flex justify-content-between">
-                                                <span>{{ $o->label }}</span>
+                                                <span>{{ $o->label }} @if(!empty($o->dzongkha_label) && $o->dzongkha_label !== $o->label)<span class="text-muted">• {{ $o->dzongkha_label }}</span>@endif</span>
                                                 <strong>{{ $pct }}% ({{ $o->votes_count }})</strong>
                                             </div>
                                         @endforeach

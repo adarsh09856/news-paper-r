@@ -3159,6 +3159,202 @@ dialog.druk-dialog::backdrop {
   }
 }
 
+/* Middle Wire Column + Currency Card */
+.druk-wire-column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  min-inline-size: 0;
+}
+
+.druk-rate-card-wire {
+  padding: 0.9rem 1rem;
+  box-shadow: var(--shadow-card);
+}
+
+.druk-rate-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.45rem;
+  margin-bottom: 0.35rem;
+  border-bottom: 1px solid rgba(201, 154, 43, 0.38);
+}
+
+.druk-rate-badge {
+  font-size: 0.65rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--gold-ink);
+  background: rgba(201, 154, 43, 0.16);
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.druk-rate-row strong {
+  font-variant-numeric: tabular-nums;
+  color: var(--maroon-deep);
+}
+
+.druk-rate-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.45rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid rgba(201, 154, 43, 0.25);
+  font-size: 0.67rem;
+  color: var(--muted);
+}
+
+/* Footer Facebook Feed Card */
+.druk-fb-card {
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(242, 217, 139, 0.24);
+  border-radius: 0.48rem;
+  padding: 0.78rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.druk-fb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.druk-fb-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.druk-fb-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: #1877F2;
+  color: #FFFFFF;
+  font-weight: 900;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.druk-fb-name {
+  display: block;
+  font-size: 0.78rem;
+  color: #FFFFFF;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.druk-fb-handle {
+  display: block;
+  font-size: 0.66rem;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.druk-fb-follow {
+  background: #1877F2;
+  color: #FFFFFF;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.28rem 0.58rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: opacity 0.16s;
+}
+
+.druk-fb-follow:hover {
+  opacity: 0.9;
+}
+
+.druk-fb-iframe-slot {
+  border-radius: 0.3rem;
+  overflow: hidden;
+}
+
+.druk-fb-loading {
+  display: block;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.6);
+  text-align: center;
+  padding: 0.5rem;
+}
+
+.druk-fb-posts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.druk-fb-post {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.42rem;
+  border-radius: 0.34rem;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 0.16s, background-color 0.16s;
+}
+
+.druk-fb-post:hover {
+  border-color: var(--gold);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.druk-fb-post img {
+  width: 48px;
+  height: 36px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 0.24rem;
+  flex-shrink: 0;
+}
+
+.druk-fb-meta {
+  display: block;
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: var(--gold-light);
+  letter-spacing: 0.04em;
+}
+
+.druk-fb-title {
+  margin: 0.1rem 0 0;
+  font-size: 0.74rem;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.9);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  overflow: clip;
+}
+
+.druk-fb-foot {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--gold-light);
+  text-align: right;
+  padding-top: 0.15rem;
+}
+
 @media print {
   .druk-topbar, .druk-nav, .druk-ticker-bar, .druk-article-toolbar,
   .druk-back-top, .druk-read-progress, footer.druk-footer {

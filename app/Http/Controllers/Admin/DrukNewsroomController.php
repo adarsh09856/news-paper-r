@@ -43,11 +43,13 @@ class DrukNewsroomController extends Controller
             'weather_thimphu', 'weather_paro', 'weather_punakha',
             'weather_bumthang', 'weather_condition',
             'rate_usd', 'rate_inr', 'rate_eur',
-            'editor_name', 'editor_role', 'editor_initial',
+            'editor_name', 'editor_role', 'editor_role_dz', 'editor_initial',
             'opinion_kicker_en', 'opinion_kicker_dz',
             'editor_title', 'editor_title_dz',
             'editor_quote', 'editor_quote_dz',
             'editor_body', 'editor_body_dz',
+            'footer_col4_mode', 'footer_fb_title_en', 'footer_fb_title_dz',
+            'footer_fb_page_name', 'footer_fb_handle', 'footer_fb_page_url', 'footer_fb_posts_count',
             'home_desk_1_cat', 'home_desk_2_cat', 'home_desk_3_cat', 'home_desk_4_cat',
             'about_headline', 'about_mission', 'about_bureaus_note',
             'article_takeaways_label', 'article_share_label',
@@ -64,6 +66,7 @@ class DrukNewsroomController extends Controller
             'opinion_' => 'editorial',
             'home_desk_' => 'editorial',
             'about_' => 'editorial',
+            'footer_' => 'homepage',
             'article_' => 'article',
             'top_sponsor_' => 'sponsor',
             'bottom_sponsor_' => 'sponsor',
@@ -105,6 +108,15 @@ class DrukNewsroomController extends Controller
             ['value' => $request->boolean('masthead_use_image_banner') ? '1' : '0', 'group_name' => 'features']
         );
 
+        NewsroomSetting::updateOrCreate(
+            ['key' => 'rate_auto_sync'],
+            ['value' => $request->boolean('rate_auto_sync', true) ? '1' : '0', 'group_name' => 'weather']
+        );
+
+        if ($request->boolean('rate_auto_sync', true)) {
+            liveCurrencyRates(true);
+        }
+
         newsroomSettingsAll(true);
         recordNewsroomAudit('newsroom.settings_updated', 'NewsroomSetting', 'all', 'Updated Druk Gi Khabar masthead, weather & editor content');
         $this->setSuccess('Updated');
@@ -142,6 +154,10 @@ class DrukNewsroomController extends Controller
             'enable_live_video',
             'enable_epaper_section',
             'enable_archive_section',
+            'enable_newsletter',
+            'enable_footer_facebook',
+            'footer_fb_embed_enabled',
+            'rate_auto_sync',
             'nav_show_gallery',
             'nav_show_archive',
             'nav_show_contact',
@@ -227,6 +243,8 @@ class DrukNewsroomController extends Controller
             'footer_desks_en', 'footer_desks_dz', 'footer_bureaus_en', 'footer_bureaus_dz',
             'footer_desc_dz', 'footer_newsletter_title_en', 'footer_newsletter_title_dz',
             'footer_newsletter_desc_en', 'footer_newsletter_desc_dz',
+            'footer_col4_mode', 'footer_fb_title_en', 'footer_fb_title_dz',
+            'footer_fb_page_name', 'footer_fb_handle', 'footer_fb_page_url', 'footer_fb_posts_count',
         ];
 
         foreach ($textKeys as $k) {
@@ -238,10 +256,27 @@ class DrukNewsroomController extends Controller
             }
         }
 
+        if ($request->boolean('rate_auto_sync', false)) {
+            liveCurrencyRates(true);
+        }
+
         newsroomSettingsAll(true);
         recordNewsroomAudit('newsroom.homepage_updated', 'NewsroomSetting', 'homepage', 'Updated complete homepage layout, order, limits & bilingual labels');
         $this->setSuccess('Updated');
         return redirect()->route('admin.newsroom.homepage');
+    }
+
+    public function syncLiveRates()
+    {
+        NewsroomSetting::updateOrCreate(
+            ['key' => 'rate_auto_sync'],
+            ['value' => '1', 'group_name' => 'weather']
+        );
+        $rates = liveCurrencyRates(true);
+        newsroomSettingsAll(true);
+        recordNewsroomAudit('newsroom.rates_synced', 'NewsroomSetting', 'rates', 'Synced live FX rates: USD ' . $rates['usd'] . ', EUR ' . $rates['eur']);
+        $this->setSuccess('Updated');
+        return back()->with('success', 'Synced Live Currency Rates: USD ' . $rates['usd'] . ' • INR ' . $rates['inr'] . ' • EUR ' . $rates['eur']);
     }
 
     public function eventsIndex()
@@ -330,10 +365,15 @@ class DrukNewsroomController extends Controller
                 Poll::query()->update(['is_active' => false]);
             }
 
+            $dzQuestion = trim((string) $request->dzongkha_question);
+            if ($dzQuestion === '' || ! preg_match('/[\x{0F00}-\x{0FFF}]/u', $dzQuestion)) {
+                $dzQuestion = drukAutoTranslate($request->question, 'dz');
+            }
+
             $poll = Poll::create([
                 'kicker' => $request->input('kicker') ?: 'READER POLL',
                 'question' => $request->question,
-                'dzongkha_question' => $request->dzongkha_question,
+                'dzongkha_question' => $dzQuestion,
                 'is_active' => $request->boolean('is_active', true),
             ]);
 
@@ -346,6 +386,9 @@ class DrukNewsroomController extends Controller
                 }
                 $idxCounter++;
                 $dzLabel = trim((string) ($dzOpts[$origIdx] ?? ''));
+                if ($dzLabel === '' || ! preg_match('/[\x{0F00}-\x{0FFF}]/u', $dzLabel)) {
+                    $dzLabel = drukAutoTranslate($cleanLabel, 'dz');
+                }
                 PollOption::create([
                     'poll_id' => $poll->id,
                     'label' => $cleanLabel,
@@ -384,21 +427,28 @@ class DrukNewsroomController extends Controller
         ]);
 
         DB::transaction(function () use ($request, $poll) {
+            $dzQuestion = trim((string) $request->dzongkha_question);
+            if ($dzQuestion === '' || ! preg_match('/[\x{0F00}-\x{0FFF}]/u', $dzQuestion)) {
+                $dzQuestion = drukAutoTranslate($request->question, 'dz');
+            }
+
             $poll->update([
                 'kicker' => $request->input('kicker') ?: 'READER POLL',
                 'question' => $request->question,
-                'dzongkha_question' => $request->dzongkha_question,
+                'dzongkha_question' => $dzQuestion,
             ]);
 
             $dzOptions = (array) $request->input('options_dz', []);
             if (is_array($request->options)) {
                 foreach ($request->options as $optId => $optLabel) {
                     if (is_numeric($optId) && trim((string) $optLabel) !== '') {
-                        $updateData = ['label' => trim((string) $optLabel)];
-                        if (array_key_exists($optId, $dzOptions)) {
-                            $dzVal = trim((string) $dzOptions[$optId]);
-                            $updateData['dzongkha_label'] = $dzVal !== '' ? drukSanitizeDzongkhaText($dzVal) : null;
+                        $cleanOpt = trim((string) $optLabel);
+                        $updateData = ['label' => $cleanOpt];
+                        $dzVal = array_key_exists($optId, $dzOptions) ? trim((string) $dzOptions[$optId]) : '';
+                        if ($dzVal === '' || ! preg_match('/[\x{0F00}-\x{0FFF}]/u', $dzVal)) {
+                            $dzVal = drukAutoTranslate($cleanOpt, 'dz');
                         }
+                        $updateData['dzongkha_label'] = $dzVal !== '' ? drukSanitizeDzongkhaText($dzVal) : null;
                         PollOption::where('poll_id', $poll->id)
                             ->where('id', (int) $optId)
                             ->update($updateData);
@@ -824,6 +874,8 @@ class DrukNewsroomController extends Controller
             'enable_archive_section',
             'enable_reader_comments',
             'enable_newsletter',
+            'enable_footer_facebook',
+            'rate_auto_sync',
             'enable_article_reading_tools',
             'enable_article_share',
             'enable_article_author_box',

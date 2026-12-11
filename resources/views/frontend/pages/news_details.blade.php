@@ -246,7 +246,7 @@
             @if(newsroomFeature('enable_reader_comments', true))
                 <section style="margin-top:2rem;padding-top:1.5rem;border-top:2px solid var(--line);" aria-label="Reader comments">
                     <h3 class="font-display" style="font-size:1.4rem;margin:0 0 1rem;">
-                        <span data-en="Reader Voices" data-dz="ཀློག་པ་པོའི་བསམ་འཆར།">Reader Voices</span> ({{ $newscomments->total() }})
+                        <span data-en="Reader Voices" data-dz="ཀློག་པ་པོའི་བསམ་འཆར།">{{ $lang === 'dz' ? 'ཀློག་པ་པོའི་བསམ་འཆར།' : 'Reader Voices' }}</span> ({{ $newscomments->total() }})
                     </h3>
 
                     @if(session('comment_success'))
@@ -260,16 +260,16 @@
                                     <strong style="color:var(--maroon);">{{ $comment->name }}</strong>
                                     <span>{{ optional($comment->created_at)->format('d M Y') }}</span>
                                 </div>
-                                <p style="margin:0.35rem 0 0;font-size:0.9rem;">{{ $comment->comment }}</p>
+                                <p style="margin:0.35rem 0 0;font-size:0.9rem;" data-voice-translate>{{ $comment->comment }}</p>
                                 @if(!empty($comment->editor_reply))
                                     <div style="margin-top:0.65rem;border-left:4px solid var(--gold);background:#FFFFFF;padding:0.55rem 0.85rem;">
-                                        <strong style="font-size:0.76rem;color:var(--maroon);">{{ $comment->replied_by ?: 'Editor’s reply' }}</strong>
-                                        <p style="margin:0.2rem 0 0;font-size:0.85rem;">{{ $comment->editor_reply }}</p>
+                                        <strong style="font-size:0.76rem;color:var(--maroon);" @if(empty($comment->replied_by)) data-en="Editor’s reply" data-dz="རྩོམ་སྒྲིག་པའི་ལན་གསལ།" @endif>{{ $comment->replied_by ?: ($lang === 'dz' ? 'རྩོམ་སྒྲིག་པའི་ལན་གསལ།' : 'Editor’s reply') }}</strong>
+                                        <p style="margin:0.2rem 0 0;font-size:0.85rem;" data-voice-translate>{{ $comment->editor_reply }}</p>
                                     </div>
                                 @endif
                             </div>
                         @empty
-                            <p style="font-size:0.86rem;color:var(--muted);margin:0;" data-en="Be the first reader to comment on this report." data-dz="གསར་འགྱུར་འདི་ལ་ཐོག་མར་བསམ་འཆར་བཀོད།">Be the first reader to comment on this report.</p>
+                            <p style="font-size:0.86rem;color:var(--muted);margin:0;" data-en="Be the first reader to comment on this report." data-dz="གསར་འགྱུར་འདི་ལ་ཐོག་མར་བསམ་འཆར་བཀོད།">{{ $lang === 'dz' ? 'གསར་འགྱུར་འདི་ལ་ཐོག་མར་བསམ་འཆར་བཀོད།' : 'Be the first reader to comment on this report.' }}</p>
                         @endforelse
                     </div>
 

@@ -110,6 +110,24 @@
                                             <label class="custom-control-label font-weight-bold" for="hp_edition_pills">5-Edition Date Filter Pills</label>
                                         </div>
                                     </div>
+                                    <div class="col-sm-6 mb-2">
+                                        <div class="custom-control custom-switch">
+                                            <input type="checkbox" class="custom-control-input" id="hp_rate_auto" name="rate_auto_sync" value="1" {{ (($settingsMap['rate_auto_sync'] ?? '1') === '1') ? 'checked' : '' }}>
+                                            <label class="custom-control-label font-weight-bold" for="hp_rate_auto">Auto Live Currency FX Rates</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 mb-2">
+                                        <div class="custom-control custom-switch">
+                                            <input type="checkbox" class="custom-control-input" id="hp_footer_fb" name="enable_footer_facebook" value="1" {{ (($settingsMap['enable_footer_facebook'] ?? '1') === '1') ? 'checked' : '' }}>
+                                            <label class="custom-control-label font-weight-bold" for="hp_footer_fb">Footer Facebook Feed Card</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 mb-2">
+                                        <div class="custom-control custom-switch">
+                                            <input type="checkbox" class="custom-control-input" id="hp_newsletter" name="enable_newsletter" value="1" {{ (($settingsMap['enable_newsletter'] ?? '1') === '1') ? 'checked' : '' }}>
+                                            <label class="custom-control-label font-weight-bold" for="hp_newsletter">Newsletter Signup Box</label>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -141,7 +159,7 @@
                                     </div>
                                     <div class="col-4 form-group">
                                         <label>Wire Stories</label>
-                                        <input type="number" min="3" max="14" name="home_wire_count" class="form-control" value="{{ $settingsMap['home_wire_count'] ?? '5' }}">
+                                        <input type="number" min="3" max="14" name="home_wire_count" class="form-control" value="{{ $settingsMap['home_wire_count'] ?? '3' }}">
                                     </div>
                                     <div class="col-4 form-group">
                                         <label>Updates List</label>
@@ -293,6 +311,45 @@
                                     <div class="col-md-6 form-group">
                                         <label>Masthead Language Badge (Dzongkha)</label>
                                         <input type="text" name="masthead_lang_badge_dz" class="form-control druk-dz-input" value="{{ $settingsMap['masthead_lang_badge_dz'] ?? 'རྫོང་ཁ་དང་ཨིང་སྐད།' }}">
+                                    </div>
+                                    <div class="col-12"><hr class="my-2"><strong class="small text-uppercase" style="color:#7A1C1C;">Footer Column 4 — Facebook Feed &amp; Newsletter</strong></div>
+                                    <div class="col-md-6 form-group">
+                                        <label>Footer Right Column Mode</label>
+                                        <select name="footer_col4_mode" class="form-control">
+                                            <option value="facebook" {{ ($settingsMap['footer_col4_mode'] ?? 'facebook') === 'facebook' ? 'selected' : '' }}>Facebook Feed Card Only (Recommended)</option>
+                                            <option value="both" {{ ($settingsMap['footer_col4_mode'] ?? 'facebook') === 'both' ? 'selected' : '' }}>Facebook Feed + Morning Newsletter</option>
+                                            <option value="newsletter" {{ ($settingsMap['footer_col4_mode'] ?? 'facebook') === 'newsletter' ? 'selected' : '' }}>Morning Newsletter Only</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 form-group">
+                                        <label>Facebook Feed Posts Count (2–5)</label>
+                                        <input type="number" min="2" max="5" name="footer_fb_posts_count" class="form-control" value="{{ $settingsMap['footer_fb_posts_count'] ?? '3' }}">
+                                    </div>
+                                    <div class="col-md-6 form-group">
+                                        <label>Facebook Feed Page Name</label>
+                                        <input type="text" name="footer_fb_page_name" class="form-control" value="{{ $settingsMap['footer_fb_page_name'] ?? 'Gyalchi Sarshog Weekly' }}">
+                                    </div>
+                                    <div class="col-md-6 form-group">
+                                        <label>Facebook Handle</label>
+                                        <input type="text" name="footer_fb_handle" class="form-control" value="{{ $settingsMap['footer_fb_handle'] ?? '@gyalchisarshog' }}">
+                                    </div>
+                                    <div class="col-md-8 form-group">
+                                        <label>Official Facebook Page URL</label>
+                                        <input type="url" name="footer_fb_page_url" class="form-control" value="{{ $settingsMap['footer_fb_page_url'] ?? 'https://www.facebook.com/gyalchisarshog' }}" placeholder="https://www.facebook.com/yourpage">
+                                    </div>
+                                    <div class="col-md-4 form-group d-flex align-items-end">
+                                        <div class="custom-control custom-switch mb-2">
+                                            <input type="checkbox" class="custom-control-input" id="hp_fb_embed" name="footer_fb_embed_enabled" value="1" {{ (($settingsMap['footer_fb_embed_enabled'] ?? '0') === '1') ? 'checked' : '' }}>
+                                            <label class="custom-control-label font-weight-bold" for="hp_fb_embed">Embed Live FB Plugin Iframe</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 form-group">
+                                        <label>Facebook Heading (English)</label>
+                                        <input type="text" name="footer_fb_title_en" class="form-control" value="{{ $settingsMap['footer_fb_title_en'] ?? 'Follow Us on Facebook' }}">
+                                    </div>
+                                    <div class="col-md-6 form-group">
+                                        <label>Facebook Heading (Dzongkha)</label>
+                                        <input type="text" name="footer_fb_title_dz" class="form-control druk-dz-input" value="{{ $settingsMap['footer_fb_title_dz'] ?? 'ཕེསི་བུག་ཐད་སྟོན།' }}">
                                     </div>
                                 </div>
                             </div>

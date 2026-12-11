@@ -137,6 +137,86 @@
     }
   }
 
+  var voiceOriginalEn = new WeakMap();
+
+  function applyDzVoiceValue(el, translatedCore) {
+    if (!el || !translatedCore) return;
+    el.textContent = translatedCore.trim();
+    el.classList.add('font-dz');
+  }
+
+  function runAutoTranslateEnToDz(myGen) {
+    if (!cfg.autoTranslate || !cfg.translateUrl) return;
+    var els = document.querySelectorAll('[data-voice-translate]');
+    if (!els.length) return;
+
+    var uncachedMap = Object.create(null);
+    var uncachedList = [];
+
+    els.forEach(function (el) {
+      if (!voiceOriginalEn.has(el)) {
+        voiceOriginalEn.set(el, el.getAttribute('data-en') || el.textContent || '');
+      }
+      var enSrc = (voiceOriginalEn.get(el) || '').trim();
+      var attrDz = (el.getAttribute('data-dz') || '').trim();
+      if (attrDz && /[\u0F00-\u0FFF]/.test(attrDz) && attrDz !== enSrc) {
+        applyDzVoiceValue(el, attrDz);
+        return;
+      }
+      if (!enSrc || !/[A-Za-z]{2,}/.test(enSrc)) return;
+      if (/[\u0F00-\u0FFF]/.test(enSrc) && !attrDz) return;
+
+      var cacheKey = 'dz:' + enSrc;
+      if (typeof trMemCache[cacheKey] === 'string' && /[\u0F00-\u0FFF]/.test(trMemCache[cacheKey])) {
+        el.setAttribute('data-dz', trMemCache[cacheKey]);
+        applyDzVoiceValue(el, trMemCache[cacheKey]);
+      } else {
+        if (!uncachedMap[enSrc]) {
+          uncachedMap[enSrc] = [];
+          uncachedList.push(enSrc);
+        }
+        uncachedMap[enSrc].push(el);
+      }
+    });
+
+    if (!uncachedList.length) return;
+
+    var batches = [];
+    for (var i = 0; i < uncachedList.length; i += 10) {
+      batches.push(uncachedList.slice(i, i + 10));
+    }
+
+    batches.forEach(function (batch) {
+      fetch(cfg.translateUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': csrfToken(),
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ target: 'dz', texts: batch })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (myGen !== langGen || activeLang !== 'dz') return;
+          if (data && Array.isArray(data.translations)) {
+            batch.forEach(function (srcText, idx) {
+              var tr = data.translations[idx];
+              if (typeof tr === 'string' && tr.trim() && /[\u0F00-\u0FFF]/.test(tr)) {
+                trMemCache['dz:' + srcText] = tr.trim();
+                (uncachedMap[srcText] || []).forEach(function (el) {
+                  el.setAttribute('data-dz', tr.trim());
+                  applyDzVoiceValue(el, tr.trim());
+                });
+              }
+            });
+            persistTrCache();
+          }
+        })
+        .catch(function () {});
+    });
+  }
+
   function runAutoTranslateDzToEn(myGen) {
     if (!cfg.autoTranslate || !cfg.translateUrl) return;
     var nodes = collectAutoTranslatableDzNodes();
@@ -249,6 +329,16 @@
       el.classList.toggle('font-dz', safeLang === 'dz');
     });
 
+    document.querySelectorAll('[data-voice-translate]:not([data-en])').forEach(function (el) {
+      if (!voiceOriginalEn.has(el)) {
+        voiceOriginalEn.set(el, el.textContent || '');
+      }
+      if (safeLang === 'en') {
+        el.textContent = voiceOriginalEn.get(el);
+        el.classList.remove('font-dz');
+      }
+    });
+
     document.querySelectorAll('[data-en-placeholder][data-dz-placeholder]').forEach(function (el) {
       el.setAttribute(
         'placeholder',
@@ -262,6 +352,7 @@
       runAutoTranslateDzToEn(myGen);
     } else {
       restorePrimaryDzongkhaNodes();
+      runAutoTranslateEnToDz(myGen);
       setTranslateStatus('');
     }
   }
@@ -629,7 +720,11 @@
           if (barEl) barEl.style.width = opt.percentage + '%';
         });
         if (statusEl) {
-          statusEl.textContent = 'Thank you for voting! Total reader votes: ' + res.d.total_votes;
+          var enMsg = 'Thank you for voting! Total reader votes: ' + res.d.total_votes;
+          var dzMsg = 'ཚོགས་རྒྱན་བཙུགས་གནང་བར་བཀའ་དྲིན་ཆེ། ཀློག་མིའི་ཚོགས་རྒྱན་བསྡོམས། ' + res.d.total_votes;
+          statusEl.setAttribute('data-en', enMsg);
+          statusEl.setAttribute('data-dz', dzMsg);
+          statusEl.textContent = activeLang === 'dz' ? dzMsg : enMsg;
         }
       })
       .catch(function () {});
@@ -1197,5 +1292,40 @@
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden) pingRealtimeVisitors();
     });
+  }
+
+  /* 19. Deferred IntersectionObserver Loader for Optional Facebook Page Plugin */
+  var fbLazySlots = document.querySelectorAll('[data-fb-lazy-iframe]');
+  if (fbLazySlots.length) {
+    var mountFbSlot = function (slot) {
+      if (slot.getAttribute('data-fb-mounted') === '1') return;
+      slot.setAttribute('data-fb-mounted', '1');
+      var src = slot.getAttribute('data-fb-lazy-iframe');
+      if (!src) return;
+      var ifr = document.createElement('iframe');
+      ifr.src = src;
+      ifr.title = 'Gyalchi Sarshog Facebook Feed';
+      ifr.loading = 'lazy';
+      ifr.width = '320';
+      ifr.height = '210';
+      ifr.style.cssText = 'border:none;overflow:hidden;width:100%;height:210px;border-radius:0.3rem;background:#FFFFFF;';
+      ifr.setAttribute('allowfullscreen', 'true');
+      ifr.setAttribute('allow', 'autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share');
+      slot.innerHTML = '';
+      slot.appendChild(ifr);
+    };
+    if ('IntersectionObserver' in window) {
+      var fbObs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            mountFbSlot(entry.target);
+            fbObs.unobserve(entry.target);
+          }
+        });
+      }, { rootMargin: '250px' });
+      fbLazySlots.forEach(function (el) { fbObs.observe(el); });
+    } else {
+      fbLazySlots.forEach(mountFbSlot);
+    }
   }
 })();

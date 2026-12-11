@@ -102,17 +102,31 @@
                                         <label>Sunrise Note</label>
                                         <input type="text" name="sunrise_time" class="form-control" value="{{ $settingsMap['sunrise_time'] ?? 'Sunrise 6:42 AM' }}">
                                     </div>
-                                    <div class="col-md-4 form-group mb-0">
+                                    <div class="col-md-4 form-group mb-2">
                                         <label>USD / BTN</label>
-                                        <input type="text" name="rate_usd" class="form-control" value="{{ $settingsMap['rate_usd'] ?? 'Nu. 84.40' }}">
+                                        <input type="text" name="rate_usd" class="form-control" value="{{ $settingsMap['rate_usd'] ?? 'Nu. 92.84' }}">
                                     </div>
-                                    <div class="col-md-4 form-group mb-0">
+                                    <div class="col-md-4 form-group mb-2">
                                         <label>INR / BTN</label>
-                                        <input type="text" name="rate_inr" class="form-control" value="{{ $settingsMap['rate_inr'] ?? 'Nu. 1.00 (Pegged)' }}">
+                                        <input type="text" name="rate_inr" class="form-control" value="{{ $settingsMap['rate_inr'] ?? 'Nu. 1.00' }}">
                                     </div>
-                                    <div class="col-md-4 form-group mb-0">
+                                    <div class="col-md-4 form-group mb-2">
                                         <label>EUR / BTN</label>
-                                        <input type="text" name="rate_eur" class="form-control" value="{{ $settingsMap['rate_eur'] ?? 'Nu. 89.20' }}">
+                                        <input type="text" name="rate_eur" class="form-control" value="{{ $settingsMap['rate_eur'] ?? 'Nu. 100.32' }}">
+                                    </div>
+                                    <div class="col-12 d-flex flex-wrap align-items-center justify-content-between pt-2 border-top">
+                                        <div class="custom-control custom-switch">
+                                            <input type="checkbox" class="custom-control-input" id="rate_auto_sync" name="rate_auto_sync" value="1" {{ (($settingsMap['rate_auto_sync'] ?? '1') === '1') ? 'checked' : '' }}>
+                                            <label class="custom-control-label font-weight-bold" for="rate_auto_sync">
+                                                Automatic Live FX Sync (USD/EUR → BTN)
+                                                @if(!empty($settingsMap['rate_last_synced_at']))
+                                                    <small class="text-muted font-weight-normal ml-1">Last: {{ $settingsMap['rate_last_synced_at'] }}</small>
+                                                @endif
+                                            </label>
+                                        </div>
+                                        <button type="submit" form="sync-live-rates-form" class="btn btn-xs btn-druk-gold font-weight-bold mt-2 mt-sm-0">
+                                            <i class="fas fa-sync-alt mr-1"></i> Sync Live FX Now
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -124,13 +138,17 @@
                             <div class="card-header"><h3 class="card-title font-weight-bold" style="color:#7A1C1C;">Opinion Message Section (Bilingual Dzongkha &amp; English)</h3></div>
                             <div class="card-body">
                                 <div class="row">
-                                    <div class="col-md-5 form-group">
+                                    <div class="col-md-4 form-group">
                                         <label>Author / Columnist Name</label>
                                         <input type="text" name="editor_name" class="form-control" value="{{ $settingsMap['editor_name'] ?? 'Dorji Wangchuk' }}">
                                     </div>
-                                    <div class="col-md-5 form-group">
-                                        <label>Role / Column Label</label>
-                                        <input type="text" name="editor_role" class="form-control" value="{{ $settingsMap['editor_role'] ?? 'Chief Opinion Columnist' }}">
+                                    <div class="col-md-3 form-group">
+                                        <label>Role (English)</label>
+                                        <input type="text" name="editor_role" class="form-control" value="{{ $settingsMap['editor_role'] ?? 'Editor-in-Chief' }}">
+                                    </div>
+                                    <div class="col-md-3 form-group">
+                                        <label>Role (Dzongkha)</label>
+                                        <input type="text" name="editor_role_dz" class="form-control" value="{{ $settingsMap['editor_role_dz'] ?? 'རྩོམ་སྒྲིག་འགོ་འཛིན།' }}">
                                     </div>
                                     <div class="col-md-2 form-group">
                                         <label>Initial</label>
@@ -264,6 +282,9 @@
                         <i class="fas fa-save mr-1"></i> Save All Newsroom Controls
                     </button>
                 </div>
+            </form>
+            <form id="sync-live-rates-form" action="{{ route('admin.newsroom.rates.sync') }}" method="POST" style="display:none;">
+                @csrf
             </form>
         </div>
     </section>
